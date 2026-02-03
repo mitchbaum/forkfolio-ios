@@ -14,9 +14,29 @@ class CreateController: UIViewController {
         view.backgroundColor = UIColor.lightBg
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.tintColor = UIColor.olive
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
         
         setupUI()
+        dismissKeyboardGesture()
     }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        navigationController?.setNavigationBarHidden(false, animated: false)
+
+    }
+    
+    let scrollView: UIScrollView = {
+        let scroll = UIScrollView()
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        return scroll
+    }()
+    let contentView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
     
     let forkfolioLabel: UILabel = {
         let label = UILabel()
@@ -54,6 +74,7 @@ class CreateController: UIViewController {
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.setLeftPaddingPoints(10)
+        textField.addDoneToolbar()
         textField.autocapitalizationType = .none
         textField.autocorrectionType = .no
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -69,6 +90,7 @@ class CreateController: UIViewController {
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.setLeftPaddingPoints(10)
+        textField.addDoneToolbar()
         textField.autocapitalizationType = .none
         textField.autocorrectionType = .no
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -84,6 +106,7 @@ class CreateController: UIViewController {
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.setLeftPaddingPoints(10)
+        textField.addDoneToolbar()
         textField.autocapitalizationType = .none
         textField.autocorrectionType = .no
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -100,11 +123,12 @@ class CreateController: UIViewController {
         textField.layer.cornerRadius = 11
         textField.isSecureTextEntry.toggle()
         textField.setLeftPaddingPoints(10)
+        textField.addDoneToolbar()
         textField.translatesAutoresizingMaskIntoConstraints = false
         return textField
     }()
     
-    let consfirmPasswordTextField: UITextField = {
+    let confirmPasswordTextField: UITextField = {
         let textField = UITextField()
         textField.attributedPlaceholder = NSAttributedString(string: "Confirm Password",
                                                              attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
@@ -114,6 +138,7 @@ class CreateController: UIViewController {
         textField.layer.cornerRadius = 11
         textField.isSecureTextEntry.toggle()
         textField.setLeftPaddingPoints(10)
+        textField.addDoneToolbar()
         textField.translatesAutoresizingMaskIntoConstraints = false
         return textField
     }()
@@ -140,6 +165,22 @@ class CreateController: UIViewController {
     
     
     private func setupUI() {
+        view.addSubview(scrollView)
+        scrollView.addSubview(contentView)
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+
+            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor)
+        ])
+        
         let logoContainer = UIView()
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
         logoContainer.addSubview(logInImageView)
@@ -153,54 +194,89 @@ class CreateController: UIViewController {
         ])
         headerStack.addArrangedSubview(forkfolioLabel)
         headerStack.addArrangedSubview(logoContainer)
-        view.addSubview(headerStack)
+        contentView.addSubview(headerStack)
         NSLayoutConstraint.activate([
             headerStack.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: -8),
-            headerStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 80)
+            headerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 160)
         ])
         
-        view.addSubview(displayNameTextField)
+        contentView.addSubview(displayNameTextField)
         displayNameTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        displayNameTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        displayNameTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
+        displayNameTextField.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        displayNameTextField.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
         displayNameTextField.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: 50).isActive = true
         
-        view.addSubview(usernameTextField)
+        contentView.addSubview(usernameTextField)
         usernameTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        usernameTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        usernameTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
+        usernameTextField.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        usernameTextField.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
         usernameTextField.topAnchor.constraint(equalTo: displayNameTextField.bottomAnchor, constant: 20).isActive = true
         
-        view.addSubview(emailTextField)
+        contentView.addSubview(emailTextField)
         emailTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        emailTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        emailTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
+        emailTextField.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        emailTextField.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
         emailTextField.topAnchor.constraint(equalTo: usernameTextField.bottomAnchor, constant: 20).isActive = true
         
-        view.addSubview(passwordTextField)
+        contentView.addSubview(passwordTextField)
         passwordTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        passwordTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        passwordTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
+        passwordTextField.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        passwordTextField.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
         passwordTextField.topAnchor.constraint(equalTo: emailTextField.bottomAnchor, constant: 20).isActive = true
         
-        view.addSubview(consfirmPasswordTextField)
-        consfirmPasswordTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        consfirmPasswordTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        consfirmPasswordTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
-        consfirmPasswordTextField.topAnchor.constraint(equalTo: passwordTextField.bottomAnchor, constant: 20).isActive = true
+        contentView.addSubview(confirmPasswordTextField)
+        confirmPasswordTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        confirmPasswordTextField.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        confirmPasswordTextField.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
+        confirmPasswordTextField.topAnchor.constraint(equalTo: passwordTextField.bottomAnchor, constant: 20).isActive = true
         
         
-        view.addSubview(createAccountButton)
+        contentView.addSubview(createAccountButton)
         createAccountButton.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        createAccountButton.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
-        createAccountButton.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
-        createAccountButton.topAnchor.constraint(equalTo: consfirmPasswordTextField.bottomAnchor, constant: 60).isActive = true
+        createAccountButton.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 32).isActive = true
+        createAccountButton.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -32).isActive = true
+        createAccountButton.topAnchor.constraint(equalTo: confirmPasswordTextField.bottomAnchor, constant: 60).isActive = true
         
-        view.addSubview(requiredLabel)
+        contentView.addSubview(requiredLabel)
         requiredLabel.topAnchor.constraint(equalTo: createAccountButton.bottomAnchor, constant: 20).isActive = true
-        requiredLabel.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor).isActive = true
-
+        requiredLabel.centerXAnchor.constraint(equalTo: contentView.centerXAnchor).isActive = true
+        requiredLabel.bottomAnchor.constraint(
+            equalTo: contentView.bottomAnchor
+        ).isActive = true
         
+    }
+    
+    private func dismissKeyboardGesture() {
+        // dismiss keyboard when user taps outside of keyboard
+        let tap = UITapGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
+        let swipeDown = UIPanGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
+        view.addGestureRecognizer(tap)
+        view.addGestureRecognizer(swipeDown)
+    }
+    
+    //Calls this function when the tap is recognized.
+    @objc func dismissKeyboard() {
+        //Causes the view (or one of its embedded text fields) to resign the first responder status.
+        view.endEditing(true)
+    }
+    
+    @objc func keyboardWillHide(_ notification: Notification) {
+        scrollView.contentInset.bottom = 0
+        scrollView.verticalScrollIndicatorInsets.bottom = 0
+        navigationController?.setNavigationBarHidden(false, animated: false)
+
+    }
+    
+    @objc func keyboardWillShow(_ notification: Notification) {
+        guard
+            let userInfo = notification.userInfo,
+            let keyboardFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        else { return }
+        navigationController?.setNavigationBarHidden(true, animated: false)
+
+        let bottomInset = keyboardFrame.height - view.safeAreaInsets.bottom + 40
+        scrollView.contentInset.bottom = bottomInset
+        scrollView.verticalScrollIndicatorInsets.bottom = bottomInset
     }
     
     
