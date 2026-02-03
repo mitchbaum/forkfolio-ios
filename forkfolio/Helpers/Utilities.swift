@@ -49,4 +49,28 @@ class Utilities {
         }
     }
     
+    static func showDialog(on viewController: UIViewController, title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Ok", style: .default))
+        viewController.present(alert, animated: true)
+    }
+    
+    static func showLoadingDialog(on viewController: UIViewController, message: String = "Loading...") -> UIAlertController {
+        let loadingAlert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.startAnimating()
+        loadingAlert.view.addSubview(spinner)
+        
+        let height = NSLayoutConstraint(item: loadingAlert.view!, attribute: .height, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 1, constant: 90)
+        loadingAlert.view.addConstraint(height)
+        
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: loadingAlert.view.centerXAnchor),
+            spinner.topAnchor.constraint(equalTo: loadingAlert.view.topAnchor, constant: 50)
+        ])
+        
+        viewController.present(loadingAlert, animated: true)
+        return loadingAlert
+    }
 }

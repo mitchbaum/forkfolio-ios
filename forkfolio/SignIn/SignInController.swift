@@ -17,6 +17,7 @@ class SignInController: BaseViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: false)
+        signinButton.addTarget(self, action: #selector(handleSignIn), for: .touchUpInside)
         createAccountButton.addTarget(self, action: #selector(handleCreate), for: .touchUpInside)
         forgotPasswordButton.addTarget(self, action: #selector(handleForgotPassoword), for: .touchUpInside)
 
@@ -29,13 +30,22 @@ class SignInController: BaseViewController {
         //        present(navigationController, animated: true, completion: nil)
     }
     
-    func validatefields() -> String? {
-        // validate the textfields
-        if usernameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" || passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" {
+    func validateFields() -> String? {
+        if usernameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" ||
+           passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" {
             return "Please fill in all fields."
         }
         return nil
     }
+    
+    @objc func handleSignIn(sender: UIButton) {
+        Utilities.animateView(sender) // add animation to the button
+        if let errorMessage = validateFields() {
+            return Utilities.showDialog(on: self, title: "Validation Failed", message: errorMessage)
+        }
+    }
+    
+    
     
     @objc func handleCreate(sender: UIButton) {
         Utilities.animateView(sender) // add animation to the button
@@ -85,7 +95,7 @@ class SignInController: BaseViewController {
     let forgotPasswordButton = ForkButton.noFill(title: "Forgot Password?")
     let signinButton = ForkButton.fill(title: "Sign In")
     let createAccountLabel = ForkLabel.make(text: "No account yet?")
-    lazy var createAccountButton = ForkButton.noFill(title: "Create Forkfolio")
+    let createAccountButton = ForkButton.noFill(title: "Create Forkfolio")
     
     let createAccountStack: UIStackView = {
         let stack = UIStackView()

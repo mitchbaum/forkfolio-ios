@@ -18,6 +18,73 @@ class CreateController: BaseViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
+        createAccountButton.addTarget(self, action: #selector(handleCreate), for: .touchUpInside)
+    }
+    
+    
+    func validateFields(displayName: String, username: String, email: String, password: String, confirmPassword: String) async -> String? {
+        if displayName.isEmpty || username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty {
+            return "Please fill in all fields."
+        }
+        if password != confirmPassword {
+            return "Passwords do not match."
+        }
+        let emailPattern = #"^\S+@\S+\.\S+$"#
+        let emailRegex = try! NSRegularExpression(pattern: emailPattern, options: .caseInsensitive)
+        let range = NSRange(location: 0, length: email.utf16.count)
+        if emailRegex.firstMatch(in: email, options: [], range: range) == nil {
+            return "Email address invalid."
+        }
+        return nil
+    }
+    
+    @objc func handleCreate(sender: UIButton) {
+        Utilities.animateView(sender) // add animation to the button
+        Task {
+            await handleCreateAsync()
+        }
+    }
+    
+    private func handleCreateAsync() async {
+        let displayName = displayNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let username = usernameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let email = emailTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let password = passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let confirmPassword = confirmPasswordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        
+        if let errorMessage = await validateFields(displayName: displayName, username: username, email: email, password: password, confirmPassword: confirmPassword) {
+            return Utilities.showDialog(on: self, title: "Validation Failed", message: errorMessage)
+        }
+        let loadingAlert = await MainActor.run {
+            Utilities.showLoadingDialog(on: self, message: "Creating Forkfolio...")
+        }
+        
+        let (success, error, user) = await Api.createUser(username: username, email: email, password: password, displayName: displayName)
+        
+        await MainActor.run {
+            loadingAlert.dismiss(animated: true) {
+                if let errorMessage = error {
+                    print("Error:", errorMessage)
+                    Utilities.showDialog(on: self, title: "Failed to Create Forkfolio", message: errorMessage)
+                }
+            }
+        }
+        if success, let userData = user {
+            print("User created successfully!")
+            
+            // Access user data from your API response
+            if let userId = userData["firebaseId"] as? Int {
+                print("Firebase ID:", userId)
+            }
+            if let username = userData["username"] as? String {
+                print("Username:", username)
+            }
+            
+            // Navigate to next screen
+            // navigationController?.pushViewController(HomeController(), animated: true)
+            
+        }
+        
     }
     
     let forkfolioLabel: UILabel = {
@@ -52,7 +119,7 @@ class CreateController: BaseViewController {
     let emailTextField = ForkTextField.make(placeholder: "Email")
     let passwordTextField = ForkTextField.make(placeholder: "Password", style: .secure)
     let confirmPasswordTextField = ForkTextField.make(placeholder: "Confirm Password", style: .secure)
-    lazy var createAccountButton = ForkButton.fill(title: "Create")
+    let createAccountButton = ForkButton.fill(title: "Create")
     let requiredLabel = ForkLabel.make(text: "All fields must be filled.")
     
     
