@@ -7,23 +7,17 @@
 
 import UIKit
 
-class SignInController: UIViewController {
+class SignInController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-    
-        view.backgroundColor = UIColor.lightBg
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-        
         setupUI()
-        dismissKeyboardGesture()
     }
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: false)
+        createAccountButton.addTarget(self, action: #selector(handleCreate), for: .touchUpInside)
     }
     
     func transitionToHome() {
@@ -45,18 +39,6 @@ class SignInController: UIViewController {
         Utilities.animateView(sender) // add animation to the button
         navigationController?.pushViewController(CreateController(), animated: true)
     }
-    
-    let scrollView: UIScrollView = {
-        let scroll = UIScrollView()
-        scroll.contentInsetAdjustmentBehavior = .never
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        return scroll
-    }()
-    let contentView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        return view
-    }()
     
     let forkfolioLabel: UILabel = {
         let label = UILabel()
@@ -85,77 +67,12 @@ class SignInController: UIViewController {
         return stack
     }()
     
-    let usernameTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Email or Username",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let passwordTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Password",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.isSecureTextEntry.toggle()
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let forgotPasswordButton: UIButton = {
-        let button = UIButton()
-        button.setTitle("Forgot Password?", for: .normal)
-        button.setTitleColor(UIColor.olive, for: .normal)
-        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-    
-    let signinButton: UIButton = {
-        let button = UIButton()
-        button.backgroundColor = UIColor.olive
-        button.layer.cornerRadius = 11
-        button.setTitle("Sign In", for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-    
-    let createAccountLabel: UILabel = {
-        let label = UILabel()
-        label.text = "No account yet?"
-        label.textColor = UIColor.brown
-        label.font = UIFont.systemFont(ofSize: 16.0)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
-
-    
-    lazy var createAccountButton: UIButton = {
-        let button = UIButton()
-        button.setTitle("Create Forkfolio", for: .normal)
-        button.setTitleColor(UIColor.olive, for: .normal)
-        button.addTarget(self, action: #selector(handleCreate(sender:)), for: .touchUpInside)
-        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-
+    let usernameTextField = ForkTextField.make(placeholder: "Email or Username")
+    let passwordTextField = ForkTextField.make(placeholder: "Password", style: .secure)
+    let forgotPasswordButton = ForkButton.noFill(title: "Forgot Password?")
+    let signinButton = ForkButton.fill(title: "Sign In")
+    let createAccountLabel = ForkLabel.make(text: "No account yet?")
+    lazy var createAccountButton = ForkButton.noFill(title: "Create Forkfolio")
     
     let createAccountStack: UIStackView = {
         let stack = UIStackView()
@@ -167,21 +84,15 @@ class SignInController: UIViewController {
     }()
     
     private func setupUI() {
+        let scrollView = KeyboardAwareScrollView()
         view.addSubview(scrollView)
-        scrollView.addSubview(contentView)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-
-            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
-            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
-            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
-
-            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor)
         ])
+        let contentView = scrollView.contentView
         
         let logoContainer = UIView()
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
@@ -233,40 +144,6 @@ class SignInController: UIViewController {
             createAccountStack.topAnchor.constraint(equalTo: signinButton.bottomAnchor, constant: 10)
             
         ])
-        createAccountStack.bottomAnchor.constraint(
-            equalTo: contentView.bottomAnchor
-        ).isActive = true
-        
-        
-    }
-    
-    private func dismissKeyboardGesture() {
-        // dismiss keyboard when user taps outside of keyboard
-        let tap = UITapGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
-        let swipeDown = UIPanGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
-        view.addGestureRecognizer(tap)
-        view.addGestureRecognizer(swipeDown)
-    }
-    
-    //Calls this function when the tap is recognized.
-    @objc func dismissKeyboard() {
-        //Causes the view (or one of its embedded text fields) to resign the first responder status.
-        view.endEditing(true)
-    }
-    
-    @objc func keyboardWillHide(_ notification: Notification) {
-        scrollView.contentInset.bottom = 0
-        scrollView.verticalScrollIndicatorInsets.bottom = 0
-    }
-    
-    @objc func keyboardWillShow(_ notification: Notification) {
-        guard
-            let userInfo = notification.userInfo,
-            let keyboardFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
-        else { return }
-
-        let bottomInset = keyboardFrame.height - view.safeAreaInsets.bottom + 40
-        scrollView.contentInset.bottom = bottomInset
-        scrollView.verticalScrollIndicatorInsets.bottom = bottomInset
+        createAccountStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor).isActive = true
     }
 }

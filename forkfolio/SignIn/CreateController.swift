@@ -7,36 +7,18 @@
 
 import UIKit
 
-class CreateController: UIViewController {
+class CreateController: BaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor.lightBg
         navigationItem.largeTitleDisplayMode = .never
-        navigationController?.navigationBar.tintColor = UIColor.olive
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-        
         setupUI()
-        dismissKeyboardGesture()
     }
+    
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
-
     }
-    
-    let scrollView: UIScrollView = {
-        let scroll = UIScrollView()
-        scroll.contentInsetAdjustmentBehavior = .never
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        return scroll
-    }()
-    let contentView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        return view
-    }()
     
     let forkfolioLabel: UILabel = {
         let label = UILabel()
@@ -65,121 +47,26 @@ class CreateController: UIViewController {
         return stack
     }()
     
-    let displayNameTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Display Name",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let usernameTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Username",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let emailTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Email",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let passwordTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Password",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.isSecureTextEntry.toggle()
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    let confirmPasswordTextField: UITextField = {
-        let textField = UITextField()
-        textField.attributedPlaceholder = NSAttributedString(string: "Confirm Password",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
-        textField.textColor = UIColor.brown
-        textField.layer.borderWidth = 2
-        textField.layer.borderColor = UIColor.olive.cgColor
-        textField.layer.cornerRadius = 11
-        textField.isSecureTextEntry.toggle()
-        textField.setLeftPaddingPoints(10)
-        textField.addDoneToolbar()
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    lazy var createAccountButton: UIButton = {
-        let button = UIButton()
-        button.backgroundColor = UIColor.olive
-        button.layer.cornerRadius = 11
-        button.setTitle("Create", for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-    
-    let requiredLabel: UILabel = {
-        let label = UILabel()
-        label.text = "All fields must be filled."
-        label.textColor = UIColor.brown
-        label.font = UIFont.systemFont(ofSize: 16.0)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+    let displayNameTextField = ForkTextField.make(placeholder: "Display Name")
+    let usernameTextField = ForkTextField.make(placeholder: "Username")
+    let emailTextField = ForkTextField.make(placeholder: "Email")
+    let passwordTextField = ForkTextField.make(placeholder: "Password", style: .secure)
+    let confirmPasswordTextField = ForkTextField.make(placeholder: "Confirm Password", style: .secure)
+    lazy var createAccountButton = ForkButton.fill(title: "Create")
+    let requiredLabel = ForkLabel.make(text: "All fields must be filled.")
     
     
     private func setupUI() {
+        let scrollView = KeyboardAwareScrollView()
+        scrollView.parentVC = self
         view.addSubview(scrollView)
-        scrollView.addSubview(contentView)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-
-            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
-            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
-            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
-
-            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor)
         ])
+        let contentView = scrollView.contentView
         
         let logoContainer = UIView()
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
@@ -240,46 +127,7 @@ class CreateController: UIViewController {
         contentView.addSubview(requiredLabel)
         requiredLabel.topAnchor.constraint(equalTo: createAccountButton.bottomAnchor, constant: 20).isActive = true
         requiredLabel.centerXAnchor.constraint(equalTo: contentView.centerXAnchor).isActive = true
-        requiredLabel.bottomAnchor.constraint(
-            equalTo: contentView.bottomAnchor
-        ).isActive = true
+        requiredLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor).isActive = true
         
     }
-    
-    private func dismissKeyboardGesture() {
-        // dismiss keyboard when user taps outside of keyboard
-        let tap = UITapGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
-        let swipeDown = UIPanGestureRecognizer(target: self, action: #selector(UIInputViewController.dismissKeyboard))
-        view.addGestureRecognizer(tap)
-        view.addGestureRecognizer(swipeDown)
-    }
-    
-    //Calls this function when the tap is recognized.
-    @objc func dismissKeyboard() {
-        //Causes the view (or one of its embedded text fields) to resign the first responder status.
-        view.endEditing(true)
-    }
-    
-    @objc func keyboardWillHide(_ notification: Notification) {
-        scrollView.contentInset.bottom = 0
-        scrollView.verticalScrollIndicatorInsets.bottom = 0
-        navigationController?.setNavigationBarHidden(false, animated: false)
-
-    }
-    
-    @objc func keyboardWillShow(_ notification: Notification) {
-        guard
-            let userInfo = notification.userInfo,
-            let keyboardFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
-        else { return }
-        navigationController?.setNavigationBarHidden(true, animated: false)
-
-        let bottomInset = keyboardFrame.height - view.safeAreaInsets.bottom + 40
-        scrollView.contentInset.bottom = bottomInset
-        scrollView.verticalScrollIndicatorInsets.bottom = bottomInset
-    }
-    
-    
-    
-    
 }
