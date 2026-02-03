@@ -23,6 +23,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let navController = CustomNavigationController(rootViewController: signInController)
             window.rootViewController = navController
             self.window = window
+            window.overrideUserInterfaceStyle = .light
             window.makeKeyAndVisible()
         }
     }

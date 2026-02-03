@@ -16,7 +16,6 @@ class BaseViewController: UIViewController {
 
     private func setupBaseUI() {
         view.backgroundColor = UIColor.lightBg
-        navigationController?.navigationBar.tintColor = UIColor.olive
         enableKeyboardDismissGesture()
     }
 

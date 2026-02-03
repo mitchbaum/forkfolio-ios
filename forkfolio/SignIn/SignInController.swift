@@ -18,6 +18,8 @@ class SignInController: BaseViewController {
         super.viewDidAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: false)
         createAccountButton.addTarget(self, action: #selector(handleCreate), for: .touchUpInside)
+        forgotPasswordButton.addTarget(self, action: #selector(handleForgotPassoword), for: .touchUpInside)
+
     }
     
     func transitionToHome() {
@@ -38,6 +40,17 @@ class SignInController: BaseViewController {
     @objc func handleCreate(sender: UIButton) {
         Utilities.animateView(sender) // add animation to the button
         navigationController?.pushViewController(CreateController(), animated: true)
+    }
+    
+    @objc func handleForgotPassoword() {
+        let forgotPasswordController = ForgotPasswordController()
+        let navController = CustomNavigationController(rootViewController: forgotPasswordController)
+        if let sheet = navController.sheetPresentationController {
+            sheet.detents = [.custom{ context in return 400 }, .large()] // Set to medium (half height) and large (full screen)
+            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
+            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+        }
+        self.present(navController, animated: true, completion: nil)
     }
     
     let forkfolioLabel: UILabel = {
