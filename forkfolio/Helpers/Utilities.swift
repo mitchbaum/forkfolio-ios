@@ -18,3 +18,16 @@ extension UITextField {
         self.rightViewMode = .always
     }
 }
+
+class Utilities {
+    static func animateView(_ viewToAnimate: UIView) {
+        UIView.animate(withDuration: 0.10, delay: 0, usingSpringWithDamping: 0.3, initialSpringVelocity: 0.6, options: .curveEaseIn, animations: {
+            viewToAnimate.transform = CGAffineTransform(scaleX: 0.90, y: 0.90)
+        }) { (_) in
+            UIView.animate(withDuration: 0.10, delay: 0, usingSpringWithDamping: 0.5, initialSpringVelocity: 2, options: .curveEaseIn, animations: {
+                viewToAnimate.transform = CGAffineTransform(scaleX: 1, y: 1)
+            }, completion: nil)
+        }
+    }
+    
+}

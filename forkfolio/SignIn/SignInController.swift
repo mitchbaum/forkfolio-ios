@@ -32,11 +32,16 @@ class SignInController: UIViewController {
         return nil
     }
     
+    @objc func handleCreate(sender: UIButton) {
+        Utilities.animateView(sender) // add animation to the button
+        navigationController?.pushViewController(CreateController(), animated: true)
+    }
+    
     let forkfolioLabel: UILabel = {
         let label = UILabel()
         label.text = "Forkfoli"
         label.font = UIFont(name: "Gloock-Regular", size: 58)
-        label.textColor = .black
+        label.textColor = UIColor.brown
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -59,41 +64,35 @@ class SignInController: UIViewController {
         return stack
     }()
     
-    
-    // create text field for username
     let usernameTextField: UITextField = {
         let textField = UITextField()
         textField.attributedPlaceholder = NSAttributedString(string: "Email or Username",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
-        textField.textColor = .white
+                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
+        textField.textColor = UIColor.brown
         textField.layer.borderWidth = 2
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.setLeftPaddingPoints(10)
         textField.autocapitalizationType = .none
         textField.autocorrectionType = .no
-        // enable autolayout, without this constraints wont load properly
         textField.translatesAutoresizingMaskIntoConstraints = false
         return textField
     }()
     
-    // create text field for password
     let passwordTextField: UITextField = {
         let textField = UITextField()
         textField.attributedPlaceholder = NSAttributedString(string: "Password",
-                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
-        textField.textColor = .white
+                                                             attributes: [NSAttributedString.Key.foregroundColor: UIColor.olive])
+        textField.textColor = UIColor.brown
         textField.layer.borderWidth = 2
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.isSecureTextEntry.toggle()
         textField.setLeftPaddingPoints(10)
-        // enable autolayout, without this constraints wont load properly
         textField.translatesAutoresizingMaskIntoConstraints = false
         return textField
     }()
     
-
     let forgotPasswordButton: UIButton = {
         let button = UIButton()
         button.setTitle("Forgot Password?", for: .normal)
@@ -102,11 +101,6 @@ class SignInController: UIViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-    
-    
-    
-    
     
     let signinButton: UIButton = {
         let button = UIButton()
@@ -122,17 +116,18 @@ class SignInController: UIViewController {
     let createAccountLabel: UILabel = {
         let label = UILabel()
         label.text = "No account yet?"
-        label.textColor = .black
+        label.textColor = UIColor.brown
         label.font = UIFont.systemFont(ofSize: 16.0)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
 
     
-    let createAccountButton: UIButton = {
+    lazy var createAccountButton: UIButton = {
         let button = UIButton()
         button.setTitle("Create Forkfolio", for: .normal)
         button.setTitleColor(UIColor.olive, for: .normal)
+        button.addTarget(self, action: #selector(handleCreate(sender:)), for: .touchUpInside)
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -148,10 +143,7 @@ class SignInController: UIViewController {
         return stack
     }()
     
-    
-    
     private func setupUI() {
-        
         let logoContainer = UIView()
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
         logoContainer.addSubview(logInImageView)
@@ -167,7 +159,7 @@ class SignInController: UIViewController {
         headerStack.addArrangedSubview(logoContainer)
         view.addSubview(headerStack)
         NSLayoutConstraint.activate([
-            headerStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            headerStack.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: -8),
             headerStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 80)
         ])
         

@@ -9,7 +9,7 @@ import UIKit
 class CustomNavigationController: UINavigationController {
     override var preferredStatusBarStyle: UIStatusBarStyle {
         // white color
-        return .lightContent
+        return .darkContent
     }
 }
 
