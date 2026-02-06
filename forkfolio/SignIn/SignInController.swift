@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import FirebaseAuth
 
 class SignInController: BaseViewController {
 
@@ -23,13 +24,6 @@ class SignInController: BaseViewController {
 
     }
     
-    func transitionToHome() {
-        //        let homeController = HomeController()
-        //        let navigationController = UINavigationController(rootViewController: homeController)
-        //        navigationController.modalPresentationStyle = .fullScreen
-        //        present(navigationController, animated: true, completion: nil)
-    }
-    
     func validateFields() -> String? {
         if usernameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" ||
            passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" {
@@ -43,8 +37,13 @@ class SignInController: BaseViewController {
         if let errorMessage = validateFields() {
             return Utilities.showDialog(on: self, title: "Validation Failed", message: errorMessage)
         }
+        Task {
+            let email = usernameTextField.text!.trimmingCharacters(in: .whitespacesAndNewlines)
+            let password = passwordTextField.text!.trimmingCharacters(in: .whitespacesAndNewlines)
+            await FirebaseOps.signInAsync(on: self, email: email, password: password)
+        }
+        
     }
-    
     
     
     @objc func handleCreate(sender: UIButton) {
@@ -56,7 +55,7 @@ class SignInController: BaseViewController {
         let forgotPasswordController = ForgotPasswordController()
         let navController = CustomNavigationController(rootViewController: forgotPasswordController)
         if let sheet = navController.sheetPresentationController {
-            sheet.detents = [.custom{ context in return 400 }, .large()] // Set to medium (half height) and large (full screen)
+            sheet.detents = [.custom{ context in return 250 }, .large()] // Set to medium (half height) and large (full screen)
             sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
             sheet.preferredCornerRadius = 16     // Optional: add corner radius
         }

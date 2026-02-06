@@ -59,7 +59,7 @@ class CreateController: BaseViewController {
             Utilities.showLoadingDialog(on: self, message: "Creating Forkfolio...")
         }
         
-        let (success, error, user) = await Api.createUser(username: username, email: email, password: password, displayName: displayName)
+        let (success, error, _) = await Api.createUser(username: username, email: email, password: password, displayName: displayName)
         
         await MainActor.run {
             loadingAlert.dismiss(animated: true) {
@@ -69,20 +69,10 @@ class CreateController: BaseViewController {
                 }
             }
         }
-        if success, let userData = user {
-            print("User created successfully!")
-            
-            // Access user data from your API response
-            if let userId = userData["firebaseId"] as? Int {
-                print("Firebase ID:", userId)
+        if success {
+            Task {
+                await FirebaseOps.signInAsync(on: self, email: email, password: password)
             }
-            if let username = userData["username"] as? String {
-                print("Username:", username)
-            }
-            
-            // Navigate to next screen
-            // navigationController?.pushViewController(HomeController(), animated: true)
-            
         }
         
     }

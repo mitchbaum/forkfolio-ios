@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import FirebaseCore
 class CustomNavigationController: UINavigationController {
     override var preferredStatusBarStyle: UIStatusBarStyle {
         // white color
@@ -16,6 +17,7 @@ class CustomNavigationController: UINavigationController {
 func setupNavigationBarAppearance() {
     let appearance = UINavigationBar.appearance()
     appearance.titleTextAttributes = [.foregroundColor: UIColor.brown]
+    appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.brown]
     // Also change the back button color
     appearance.tintColor = UIColor.olive
 }
@@ -29,6 +31,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         setupNavigationBarAppearance()
+        FirebaseApp.configure()
         return true
     }
 
