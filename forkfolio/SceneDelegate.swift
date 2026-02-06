@@ -19,8 +19,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let windowScene = scene as? UIWindowScene {
             let window = UIWindow(windowScene: windowScene)
             
-            let homeController = HomeController()
-            let navController = CustomNavigationController(rootViewController: homeController)
+            let mainTabBarController = MainTabBarController()
+            let navController = CustomNavigationController(rootViewController: mainTabBarController)
             window.rootViewController = navController
             self.window = window
             window.overrideUserInterfaceStyle = .light

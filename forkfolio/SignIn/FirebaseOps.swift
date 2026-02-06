@@ -10,8 +10,8 @@ import UIKit
 
 class FirebaseOps {
     static func transitionToHome(on viewController: UIViewController) {
-        let homeController = HomeController()
-        let navigationController = UINavigationController(rootViewController: homeController)
+        let mainTabBarController = MainTabBarController()
+        let navigationController = UINavigationController(rootViewController: mainTabBarController)
         navigationController.modalPresentationStyle = .fullScreen
         viewController.present(navigationController, animated: true, completion: nil)
     }
