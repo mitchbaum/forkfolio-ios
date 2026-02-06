@@ -8,7 +8,7 @@
 import UIKit
 import FirebaseAuth
 
-class SignInController: BaseViewController {
+class SignInController: BaseFormViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()

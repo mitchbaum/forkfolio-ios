@@ -7,7 +7,7 @@
 
 import UIKit
 
-class CreateController: BaseViewController {
+class CreateController: BaseFormViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()

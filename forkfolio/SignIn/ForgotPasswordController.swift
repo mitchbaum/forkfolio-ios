@@ -7,7 +7,7 @@
 
 import UIKit
 
-class ForgotPasswordController: BaseViewController {
+class ForgotPasswordController: BaseFormViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()

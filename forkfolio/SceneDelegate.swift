@@ -20,8 +20,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let window = UIWindow(windowScene: windowScene)
             
             let mainTabBarController = MainTabBarController()
-            let navController = CustomNavigationController(rootViewController: mainTabBarController)
-            window.rootViewController = navController
+            window.rootViewController = mainTabBarController
             self.window = window
             window.overrideUserInterfaceStyle = .light
             window.makeKeyAndVisible()

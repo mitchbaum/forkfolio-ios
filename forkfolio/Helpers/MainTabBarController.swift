@@ -15,28 +15,28 @@ class MainTabBarController: UITabBarController {
     }
     
     func setUpTabs() {
-        let home = UINavigationController(rootViewController: HomeController())
+        let home = CustomNavigationController(rootViewController: HomeController())
         home.tabBarItem = UITabBarItem(
             title: "",
             image: UIImage(systemName: "house.fill"),
             tag: 0
         )
 
-        let cookbooks = UINavigationController(rootViewController: HomeController())
+        let cookbooks = CustomNavigationController(rootViewController: HomeController())
         cookbooks.tabBarItem = UITabBarItem(
             title: "",
             image: UIImage(systemName: "books.vertical.fill"),
             tag: 1
         )
         
-        let add = UINavigationController(rootViewController: HomeController())
+        let add = CustomNavigationController(rootViewController: HomeController())
         add.tabBarItem = UITabBarItem(
             title: "",
             image: UIImage(systemName: "document.badge.plus.fill"),
             tag: 2
         )
 
-        let user = UINavigationController(rootViewController: HomeController())
+        let user = CustomNavigationController(rootViewController: HomeController())
         user.tabBarItem = UITabBarItem(
             title: "",
             image: UIImage(systemName: "person.fill"),
@@ -44,9 +44,5 @@ class MainTabBarController: UITabBarController {
         )
 
         viewControllers = [home, add, cookbooks, user]
-
-        tabBar.tintColor = UIColor.olive           // selected
-        tabBar.unselectedItemTintColor = UIColor.brown
-        tabBar.backgroundColor = UIColor.lightBg
     }
 }
