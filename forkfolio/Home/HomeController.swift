@@ -14,6 +14,12 @@ struct HomeRecipe {
     let imageURL: String?
 }
 
+enum RecipeSort: String, CaseIterable {
+    case alphabetical = "Alphabetical"
+    case lastModified = "Last Modified"
+    case oldestFirst = "Oldest First"
+    case newestFirst = "Newest First"
+}
 
 class HomeController: UIViewController, UISearchResultsUpdating {
     var recipes: [HomeRecipe] = []
@@ -23,12 +29,22 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         return searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
     }
     
+    var selectedSort: RecipeSort = .newestFirst
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "My Recipes"
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
+        let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
+        sortButton.tintColor = UIColor.olive
+        navigationItem.rightBarButtonItem = sortButton
         view.backgroundColor = UIColor.lightBg
+        
+        if let saved = UserDefaults.standard.string(forKey: "recipeSort"),
+           let sort = RecipeSort(rawValue: saved) {
+            selectedSort = sort
+        }
         
         setupUI()
         setupSearch()
@@ -47,6 +63,46 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         signInController.modalPresentationStyle = .fullScreen
         present(signInController, animated: true, completion: nil)
     }
+    
+    @objc func sortTapped() {
+        let vc = SortController(selected: selectedSort)
+        vc.onSelect = { [weak self] newSort in
+            self?.selectedSort = newSort
+            UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")
+            self?.applySort()
+        }
+        let nav = UINavigationController(rootViewController: vc)
+
+        if let sheet = nav.sheetPresentationController {
+            sheet.detents = [.custom { _ in 250 }]
+            sheet.prefersGrabberVisible = true
+            sheet.preferredCornerRadius = 16
+        }
+
+        present(nav, animated: true)
+    }
+    
+    private func applySort() {
+        switch selectedSort {
+            case .alphabetical:
+                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+
+            case .lastModified:
+                //recipes.sort { $0.lastModified > $1.lastModified }
+                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+
+            case .oldestFirst:
+                //recipes.sort { $0.createdAt < $1.createdAt }
+                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+
+            case .newestFirst:
+                //recipes.sort { $0.createdAt > $1.createdAt }
+                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            }
+
+        collectionView.reloadData()
+    }
+
     
     
     private func loadRecipes() {
@@ -112,7 +168,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
 
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = true
-
         definesPresentationContext = true
     }
     
