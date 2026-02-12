@@ -15,9 +15,13 @@ struct HomeRecipe {
 }
 
 
-class HomeController: UIViewController {
-    
+class HomeController: UIViewController, UISearchResultsUpdating {
     var recipes: [HomeRecipe] = []
+    var filteredRecipes: [HomeRecipe] = []
+    var searchController: UISearchController!
+    var isSearching: Bool {
+        return searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -27,6 +31,7 @@ class HomeController: UIViewController {
         view.backgroundColor = UIColor.lightBg
         
         setupUI()
+        setupSearch()
         loadRecipes()
         
     }
@@ -58,6 +63,12 @@ class HomeController: UIViewController {
         collectionView.reloadData()
     }
     
+    func updateSearchResults(for searchController: UISearchController) {
+        guard let query = searchController.searchBar.text?.lowercased() else { return }
+        filteredRecipes = recipes.filter { $0.title.lowercased().contains(query) }
+        collectionView.reloadData()
+    }
+    
     lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = 12
@@ -67,6 +78,7 @@ class HomeController: UIViewController {
         cv.translatesAutoresizingMaskIntoConstraints = false
         cv.contentInsetAdjustmentBehavior = .automatic
         cv.backgroundColor = .clear
+        cv.keyboardDismissMode = .onDrag
         cv.showsVerticalScrollIndicator = false
         cv.showsHorizontalScrollIndicator = false
         cv.delegate = self
@@ -84,6 +96,24 @@ class HomeController: UIViewController {
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+    
+    func setupSearch() {
+        searchController = UISearchController(searchResultsController: nil)
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+
+        // Style
+        searchController.searchBar.backgroundColor = UIColor.lightBg
+        let searchTextField = searchController.searchBar.searchTextField
+        searchTextField.layer.backgroundColor = UIColor.lightBg.cgColor
+        searchTextField.backgroundColor = UIColor.lightBg
+        searchTextField.textColor = UIColor.brown
+
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = true
+
+        definesPresentationContext = true
     }
     
     

@@ -10,13 +10,14 @@ import UIKit
 extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        recipes.count
+        return isSearching ? filteredRecipes.count : recipes.count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
 
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: RecipeCell.reuseID, for: indexPath) as! RecipeCell
-        cell.configure(with: recipes[indexPath.item])
+        let recipe = isSearching ? filteredRecipes[indexPath.item] : recipes[indexPath.item]
+        cell.configure(with: recipe)
         return cell
     }
     
