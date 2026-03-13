@@ -15,4 +15,13 @@ struct ForkLabel {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }
+    
+    static func accent(text: String) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = .secondaryLabel
+        label.font = .systemFont(ofSize: 15, weight: .regular)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }
 }

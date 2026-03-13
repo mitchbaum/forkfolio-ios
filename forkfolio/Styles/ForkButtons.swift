@@ -39,6 +39,16 @@ struct ForkButton {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }
+    
+    static func chevron(target: Any?, action: Selector) -> UIButton {
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: "chevron.forward")
+        config.baseForegroundColor = UIColor.olive
+        let btn = UIButton(configuration: config)
+        btn.addTarget(target, action: action, for: .touchUpInside)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
+    }
 }
 
 

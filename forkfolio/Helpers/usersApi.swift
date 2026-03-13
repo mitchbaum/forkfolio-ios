@@ -6,7 +6,29 @@
 //
 import UIKit
 
-class Api {
+class usersApi {
+    static func fetchUser(firebaseId: String) async -> (success: Bool, error: String?, user: Account?) {
+        guard let url = URL(string: "http://localhost:3003/users/\(firebaseId)") else { return (false, "Invalid URL", nil)}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error", nil)
+            }
+
+            let user = try JSONDecoder.api.decode(Account.self, from: data)
+            
+            return (true, nil, user)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
+    
     static func createUser(username: String, email: String, password: String, displayName: String) async -> (success: Bool, error: String?, user: [String: Any]?) {
         guard let url = URL(string: "http://localhost:3003/users/new") else {
             return (false, "Invalid URL", nil)

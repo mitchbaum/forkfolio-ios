@@ -59,7 +59,7 @@ class CreateController: BaseFormViewController {
             Utilities.showLoadingDialog(on: self, message: "Creating Forkfolio...")
         }
         
-        let (success, error, _) = await Api.createUser(username: username, email: email, password: password, displayName: displayName)
+        let (success, error, _) = await usersApi.createUser(username: username, email: email, password: password, displayName: displayName)
         
         await MainActor.run {
             loadingAlert.dismiss(animated: true) {
