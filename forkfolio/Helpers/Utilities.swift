@@ -5,6 +5,15 @@
 //  Created by Mitch Baumgartner on 2/2/26.
 //
 import UIKit
+extension RecipeCreateController: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        Utilities.textViewDidBeginEditing(textView)
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+        Utilities.textViewDidEndEditing(textView)
+    }
+}
 
 extension UITextField {
     func setLeftPaddingPoints(_ amount:CGFloat){
@@ -72,5 +81,19 @@ class Utilities {
         
         viewController.present(loadingAlert, animated: true)
         return loadingAlert
+    }
+    
+    static func textViewDidBeginEditing(_ textView: UITextView) {
+        if textView.textColor == UIColor.olive {
+            textView.text = ""
+            textView.textColor = UIColor.brown
+        }
+    }
+    
+    static func textViewDidEndEditing(_ textView: UITextView) {
+        if textView.text.isEmpty {
+            textView.text = "Begin typing..."
+            textView.textColor = UIColor.olive
+        }
     }
 }

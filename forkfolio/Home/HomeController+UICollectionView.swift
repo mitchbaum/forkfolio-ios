@@ -32,7 +32,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         let recipe = recipes[indexPath.item]
-        let detailVC = RecipeDetailController(recipe: recipe)
+        let detailVC = RecipeDetailsController(recipe: recipe)
         navigationController?.pushViewController(detailVC, animated: true)
     }
 }

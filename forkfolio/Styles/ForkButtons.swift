@@ -10,10 +10,20 @@ import UIKit
 
 struct ForkButton {
 
-    static func fill(title: String) -> UIButton {
+    static func fill(title: String, imageName: String? = nil) -> UIButton {
         let button = UIButton()
         button.backgroundColor = UIColor.olive
         button.layer.cornerRadius = 11
+        if let imageName = imageName {
+            let image = UIImage(systemName: imageName)
+            button.setImage(image, for: .normal)
+            button.tintColor = .white
+            button.imageView?.contentMode = .scaleAspectFit
+            button.semanticContentAttribute = .forceLeftToRight
+            // Padding between image and title
+            button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
+            button.titleEdgeInsets = UIEdgeInsets(top: 4, left: 4, bottom: 0, right: -4)
+        }
         button.setTitle(title, for: .normal)
         button.setTitleColor(.white, for: .normal)
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)

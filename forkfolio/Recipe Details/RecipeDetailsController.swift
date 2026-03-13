@@ -7,7 +7,7 @@
 
 import UIKit
 
-class RecipeDetailController: UIViewController {
+class RecipeDetailsController: UIViewController {
 
     private let recipe: HomeRecipe
 

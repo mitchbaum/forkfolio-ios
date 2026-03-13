@@ -20,7 +20,7 @@ struct ForkTextField {
 
         textField.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [.foregroundColor: UIColor.olive])
         textField.textColor = .brown
-        textField.layer.borderWidth = 2
+        textField.layer.borderWidth = 1
         textField.layer.borderColor = UIColor.olive.cgColor
         textField.layer.cornerRadius = 11
         textField.setLeftPaddingPoints(10)
