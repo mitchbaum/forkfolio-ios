@@ -57,13 +57,6 @@ class RecipeCreateController: BaseFormViewController {
         let newIndex = IndexPath(row: steps.count - 1, section: 0)
         stepsTableView.insertRows(at: [newIndex], with: .automatic)
         updateTableHeight()
- 
-        // Focus the new cell's text field
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            if let cell = self.stepsTableView.cellForRow(at: newIndex) as? CreateStepsCell {
-                cell.textField.becomeFirstResponder()
-            }
-        }
     }
 
     let photoButton: UIButton = {
@@ -101,16 +94,7 @@ class RecipeCreateController: BaseFormViewController {
     let titleTextField = ForkTextField.make(placeholder: "Title")
     let importButton = ForkButton.fill(title: "Import Recipe", imageName: "square.and.arrow.down")
 
-          
-    let ingredientsLabel: UILabel = {
-        let lbl = UILabel()
-        lbl.text = "Ingredients"
-        lbl.font = .systemFont(ofSize: 18, weight: .semibold)
-        lbl.textColor = UIColor.brown
-        lbl.translatesAutoresizingMaskIntoConstraints = false
-        return lbl
-    }()
-     
+    let ingredientsLabel = ForkLabel.make(text: "Ingredients")
     lazy var addIngredientButton: UIButton = {
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor.olive
@@ -186,20 +170,20 @@ class RecipeCreateController: BaseFormViewController {
         return textView
     }()
  
-    private let contentView: UIView = {
-        let v = UIView()
-        v.translatesAutoresizingMaskIntoConstraints = false
-        return v
-    }()
  
     private var ingredientsTableHeightConstraint: NSLayoutConstraint!
     private var stepsTableHeightConstraint: NSLayoutConstraint!
 
     func setupUI() {
         let scrollView = KeyboardAwareScrollView()
-        scrollView.parentVC = self
         view.addSubview(scrollView)
-        scrollView.addSubview(contentView)
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        let contentView = scrollView.contentView
  
         // Photo + title stack
         let photoStack = UIStackView(arrangedSubviews: [photoButton, buildRightStack()])
@@ -236,12 +220,6 @@ class RecipeCreateController: BaseFormViewController {
         stepsTableHeightConstraint = stepsTableView.heightAnchor.constraint(equalToConstant: 44)
 
         NSLayoutConstraint.activate([
-            // Scroll view
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
- 
             // Content view
             contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
             contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
@@ -288,7 +266,7 @@ class RecipeCreateController: BaseFormViewController {
             notesTextView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             notesTextView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             notesTextView.heightAnchor.constraint(equalToConstant: 100),
-            notesTextView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -110)
+            notesTextView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
         ])
     }
  

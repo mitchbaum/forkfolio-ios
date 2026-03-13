@@ -49,15 +49,38 @@ final class KeyboardAwareScrollView: UIScrollView {
     }
 
     @objc private func keyboardWillShow(_ notification: Notification) {
+
         guard
             let userInfo = notification.userInfo,
             let keyboardFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
         else { return }
 
-        let bottomInset = keyboardFrame.height - safeAreaInsets.bottom + 40
+        // Read the first responder frame BEFORE changing contentInset
+        guard let firstResponder = findFirstResponder(in: contentView),
+              let window = window else { return }
+        let fieldFrameInWindow = firstResponder.convert(firstResponder.bounds, to: window)
+
+        // Now apply inset
+        let bottomInset = keyboardFrame.height
         contentInset.bottom = bottomInset
         verticalScrollIndicatorInsets.bottom = bottomInset
-        parentVC?.navigationController?.setNavigationBarHidden(true, animated: false)
+
+        let keyboardTop = keyboardFrame.minY
+        let overlap = fieldFrameInWindow.maxY + 6 - keyboardTop
+
+        if overlap > 0 {
+            contentOffset.y += overlap
+        }
+
+            
+    }
+    
+    private func findFirstResponder(in view: UIView) -> UIView? {
+        if view.isFirstResponder { return view }
+        for subview in view.subviews {
+            if let responder = findFirstResponder(in: subview) { return responder }
+        }
+        return nil
     }
 
     @objc private func keyboardWillHide(_ notification: Notification) {
@@ -65,5 +88,9 @@ final class KeyboardAwareScrollView: UIScrollView {
         verticalScrollIndicatorInsets.bottom = 0
         parentVC?.navigationController?.setNavigationBarHidden(false, animated: false)
 
+    }
+    override func scrollRectToVisible(_ rect: CGRect, animated: Bool) {
+        // Block UIKit's automatic scroll-to-visible for text fields
+        // We handle this manually in keyboardWillShow
     }
 }
