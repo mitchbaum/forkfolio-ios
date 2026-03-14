@@ -6,6 +6,17 @@
 //
 import UIKit
 
+extension UIView {
+    func setAccentText(_ text: String) {
+        if let label = self as? UILabel {
+            label.text = text
+        } else if let stack = self as? UIStackView,
+                  let label = stack.arrangedSubviews.compactMap({ $0 as? UILabel }).first {
+            label.text = text
+        }
+    }
+}
+
 struct ForkLabel {
     static func make(text: String) -> UILabel {
         let label = UILabel()
@@ -16,12 +27,27 @@ struct ForkLabel {
         return label
     }
     
-    static func accent(text: String) -> UILabel {
+    static func accent(text: String, icon: String? = nil) -> UIView {
         let label = UILabel()
         label.text = text
         label.textColor = .secondaryLabel
         label.font = .systemFont(ofSize: 15, weight: .regular)
         label.translatesAutoresizingMaskIntoConstraints = false
-        return label
+        guard let iconName = icon else { return label }
+        
+        let imageView = UIImageView(image: UIImage(systemName: iconName))
+        imageView.tintColor = .secondaryLabel
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.widthAnchor.constraint(equalToConstant: 16).isActive = true
+        imageView.heightAnchor.constraint(equalToConstant: 16).isActive = true
+
+        let stack = UIStackView(arrangedSubviews: [imageView, label])
+        stack.axis = .horizontal
+        stack.spacing = 6
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        return stack
     }
 }

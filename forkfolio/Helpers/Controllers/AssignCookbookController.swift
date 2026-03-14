@@ -1,0 +1,62 @@
+//
+//  AssignCookbookController.swift
+//  forkfolio
+//
+//  Created by Mitch Baumgartner on 3/14/26.
+//
+
+import UIKit
+
+class AssignCookbookController: UITableViewController {
+    var onAssign: (([String]) -> Void)?
+    var cookbooks = ["Lunch", "Dinner", "Special Occasion", "Desserts", "Family Secrets"]
+    var assignedCookbooks: [String]
+    
+    init(assigned: [String]) {
+       self.assignedCookbooks = assigned
+       super.init(style: .plain)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        navigationItem.title = "Assign Cookbook"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(handleDone))
+        view.backgroundColor = UIColor.lightBg
+        tableView.separatorColor = UIColor.lightBg
+    }
+    
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        cookbooks.count
+    }
+    
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let book = cookbooks[indexPath.row]
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.textLabel?.text = book
+        cell.accessoryType = assignedCookbooks.contains(book)  ? .checkmark : .none
+        cell.tintColor = UIColor.olive
+        cell.textLabel?.textColor = UIColor.brown
+        cell.backgroundColor = UIColor.lightBg
+
+        return cell
+    }
+    
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        let book = cookbooks[indexPath.row]
+        if let index = assignedCookbooks.firstIndex(of: book) {
+            assignedCookbooks.remove(at: index)
+        } else {
+            assignedCookbooks.append(book)
+        }
+        tableView.reloadRows(at: [indexPath], with: .automatic)
+    }
+
+    @objc func handleDone() {
+        onAssign?(assignedCookbooks)
+        dismiss(animated: true, completion: nil)
+    }
+    
+}

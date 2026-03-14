@@ -87,10 +87,10 @@ class AccountController: BaseFormViewController {
     func updateUI() {
         // use self.account here
         cardNameLabel.text = account?.name
-        nameAccentLabel.text = account?.name
-        cardUsernameAccentLabel.text = "@\(account?.username ?? "")"
-        usernameAccentLabel.text = "@\(account?.username ?? "")"
-        emailAccentLabel.text = account?.email
+        nameAccentLabel.setAccentText(account?.name ?? "")
+        cardUsernameAccentLabel.setAccentText("@\(account?.username ?? "")")
+        usernameAccentLabel.setAccentText("@\(account?.username ?? "")")
+        emailAccentLabel.setAccentText(account?.email ?? "")
     }
     
     

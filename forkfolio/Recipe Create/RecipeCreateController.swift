@@ -11,12 +11,14 @@ class RecipeCreateController: BaseFormViewController {
 
     var ingredients: [String] = [""]
     var steps: [String] = [""]
+    var cookbooks: [String] = []
 
     
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "Create Recipe"
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
+        cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         ingredientsTableView.setEditing(true, animated: false)
         stepsTableView.setEditing(true, animated: false)
         notesTextView.delegate = self
@@ -34,6 +36,24 @@ class RecipeCreateController: BaseFormViewController {
         }
         // TODO: persist recipe
         print("Saving recipe: \(title), ingredients: \(filledIngredients)")
+    }
+    
+    
+    @objc private func assignCookbook() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let vc = AssignCookbookController(assigned: cookbooks)
+        vc.onAssign = { [weak self] assignedCookbooks in
+            self?.cookbooks = assignedCookbooks
+            print("assigned Cookbooks", self?.cookbooks)
+            if assignedCookbooks.count > 0 {
+                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.joined(separator: ", ")
+                self?.cookbookLabel.setAccentText(cbLabel)
+            } else {
+                self?.cookbookLabel.setAccentText("Cookbook Not Assigned")
+            }
+        }
+        let nav = UINavigationController(rootViewController: vc)
+        present(nav, animated: true)
     }
     
     @objc private func addIngredient() {
@@ -92,7 +112,9 @@ class RecipeCreateController: BaseFormViewController {
     }()
      
     let titleTextField = ForkTextField.make(placeholder: "Title")
-    let importButton = ForkButton.fill(title: "Import Recipe", imageName: "square.and.arrow.down")
+    let cookbookLabel = ForkLabel.accent(text: "Cookbook Not Assigned", icon: "books.vertical.fill")
+    let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
+    let importButton = ForkButton.fill(title: "Import", imageName: "square.and.arrow.down.fill")
 
     let ingredientsLabel = ForkLabel.make(text: "Ingredients")
     lazy var addIngredientButton: UIButton = {
@@ -113,6 +135,7 @@ class RecipeCreateController: BaseFormViewController {
         tv.delegate = self
         tv.separatorStyle = .singleLine
         tv.separatorColor = UIColor.olive
+        tv.backgroundColor = UIColor.lightBg
         tv.isScrollEnabled = false
         tv.layer.cornerRadius = 11
         tv.layer.borderWidth = 1
@@ -141,6 +164,7 @@ class RecipeCreateController: BaseFormViewController {
         tv.register(CreateStepsCell.self, forCellReuseIdentifier: CreateStepsCell.reuseID)
         tv.dataSource = self
         tv.delegate = self
+        tv.backgroundColor = UIColor.lightBg
         tv.separatorStyle = .singleLine
         tv.separatorColor = UIColor.olive
         tv.isScrollEnabled = false
@@ -270,16 +294,40 @@ class RecipeCreateController: BaseFormViewController {
         ])
     }
  
-     func buildRightStack() -> UIStackView {
-        let stack = UIStackView(arrangedSubviews: [titleTextField, importButton])
-        stack.axis = .vertical
-        stack.spacing = 10
-        stack.alignment = .fill
-        stack.distribution = .fill
+     func buildRightStack() -> UIView {
+         let view = UIView()
+         view.translatesAutoresizingMaskIntoConstraints = false
+         
+         let topStack = UIStackView(arrangedSubviews: [titleTextField, cookbookLabel])
+         topStack.axis = .vertical
+         topStack.spacing = 5
+         topStack.alignment = .fill
+         topStack.distribution = .fill
+         topStack.translatesAutoresizingMaskIntoConstraints = false
+         view.addSubview(topStack)
+         
+         let bottomStack = UIStackView(arrangedSubviews: [cookbookButton, importButton])
+         bottomStack.axis = .horizontal
+         bottomStack.spacing = 10
+         bottomStack.alignment = .fill
+         bottomStack.distribution = .fillEqually
+         bottomStack.translatesAutoresizingMaskIntoConstraints = false
+         view.addSubview(bottomStack)
+         titleTextField.heightAnchor.constraint(equalToConstant: 44).isActive = true
+         cookbookLabel.heightAnchor.constraint(equalToConstant: 30).isActive = true
+
+         NSLayoutConstraint.activate([
+           topStack.topAnchor.constraint(equalTo: view.topAnchor),
+           topStack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+           topStack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+           bottomStack.topAnchor.constraint(equalTo: topStack.bottomAnchor, constant: 5),
+           bottomStack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+           bottomStack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+           bottomStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+       ])
  
-        titleTextField.heightAnchor.constraint(equalToConstant: 44).isActive = true
- 
-        return stack
+         return view
     }
     
     func updateTableHeight() {
