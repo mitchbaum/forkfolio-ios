@@ -7,14 +7,17 @@
 
 import UIKit
 
-class SortController: UITableViewController {
-    
-    var selectedSort: RecipeSort
-    var onSelect: ((RecipeSort) -> Void)?
+class SortController<T: RawRepresentable & CaseIterable & Equatable>: UITableViewController where T.RawValue == String, T.AllCases: RandomAccessCollection {
 
-    init(selected: RecipeSort) {
-       self.selectedSort = selected
-       super.init(style: .plain)
+    var selectedSort: T
+    var onSelect: ((T) -> Void)?
+    var title_: String
+
+
+    init(selected: T, title: String) {
+        self.selectedSort = selected
+        self.title_ = title
+        super.init(style: .plain)
     }
     
     required init?(coder: NSCoder) { fatalError() }
@@ -22,18 +25,18 @@ class SortController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        navigationItem.title = "Sort Recipes"
+        navigationItem.title = title_
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
         view.backgroundColor = UIColor.lightBg
         tableView.separatorColor = UIColor.lightBg
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        RecipeSort.allCases.count
+        T.allCases.count
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let option = RecipeSort.allCases[indexPath.row]
+        let option = T.allCases[T.allCases.index(T.allCases.startIndex, offsetBy: indexPath.row)]
         let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
         cell.textLabel?.text = option.rawValue
         cell.accessoryType = option == selectedSort ? .checkmark : .none
@@ -45,7 +48,7 @@ class SortController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let option = RecipeSort.allCases[indexPath.row]
+        let option = T.allCases[T.allCases.index(T.allCases.startIndex, offsetBy: indexPath.row)]
         onSelect?(option)
         dismiss(animated: true)
     }

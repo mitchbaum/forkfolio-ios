@@ -65,7 +65,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     }
     
     @objc func sortTapped() {
-        let vc = SortController(selected: selectedSort)
+        let vc = SortController(selected: selectedSort, title: "Sort Recipes")
         vc.onSelect = { [weak self] newSort in
             self?.selectedSort = newSort
             UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")

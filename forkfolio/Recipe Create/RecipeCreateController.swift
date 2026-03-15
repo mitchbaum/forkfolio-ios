@@ -116,7 +116,7 @@ class RecipeCreateController: BaseFormViewController {
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
     let importButton = ForkButton.fill(title: "Import", imageName: "square.and.arrow.down.fill")
 
-    let ingredientsLabel = ForkLabel.make(text: "Ingredients")
+    let ingredientsLabel = ForkLabel.makeBig(text: "Ingredients")
     lazy var addIngredientButton: UIButton = {
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor.olive
@@ -146,7 +146,7 @@ class RecipeCreateController: BaseFormViewController {
     }()
     
     
-    let stepsLabel = ForkLabel.make(text: "Steps")
+    let stepsLabel = ForkLabel.makeBig(text: "Steps")
      
     lazy var addStepButton: UIButton = {
         var config = UIButton.Configuration.filled()
@@ -176,7 +176,7 @@ class RecipeCreateController: BaseFormViewController {
         return tv
     }()
     
-    let notesLabel = ForkLabel.make(text: "Notes")
+    let notesLabel = ForkLabel.makeBig(text: "Notes")
 
     let notesTextView: UITextView = {
         let textView = UITextView()

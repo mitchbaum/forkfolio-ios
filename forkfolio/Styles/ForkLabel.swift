@@ -27,6 +27,15 @@ struct ForkLabel {
         return label
     }
     
+    static func makeBig(text: String) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = UIColor.brown
+        label.font = UIFont.systemFont(ofSize: 18, weight: .medium)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }
+    
     static func accent(text: String, icon: String? = nil) -> UIView {
         let label = UILabel()
         label.text = text

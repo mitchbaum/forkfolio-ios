@@ -1,0 +1,111 @@
+//
+//  CookbooksController.swift
+//  forkfolio
+//
+//  Created by Mitch Baumgartner on 3/14/26.
+//
+import UIKit
+
+enum CookbooksSort: String, CaseIterable {
+    case alphabetical = "Alphabetical"
+    case lastModified = "Last Modified"
+    case oldestFirst = "Oldest First"
+    case newestFirst = "Newest First"
+}
+class CookbooksController: UITableViewController, UISearchResultsUpdating {
+
+    var cookbooks = ["Lunch", "Dinner", "Special Occasion", "Desserts", "Family Secrets"]
+    var filteredCookbooks: [String] = []
+
+
+    var searchController: UISearchController!
+    var isSearching: Bool {
+        return searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
+    }
+    var selectedSort: CookbooksSort = .newestFirst
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        navigationItem.title = "My Cookbooks"
+        navigationItem.largeTitleDisplayMode = .always
+        navigationController?.navigationBar.prefersLargeTitles = true
+        let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
+        sortButton.tintColor = UIColor.olive
+        navigationItem.rightBarButtonItem = sortButton
+        tableView.backgroundColor = UIColor.lightBg
+        tableView.register(CookbookCell.self, forCellReuseIdentifier: CookbookCell.reuseID)
+
+        
+        if let saved = UserDefaults.standard.string(forKey: "cookbooksSort"),
+           let sort = CookbooksSort(rawValue: saved) {
+            selectedSort = sort
+        }
+        
+//        setupUI()
+        setupSearch()
+//        loadCookbooks()
+        
+    }
+    
+    @objc func sortTapped() {
+        let vc = SortController(selected: selectedSort, title: "Sort Cookbooks")
+        vc.onSelect = { [weak self] newSort in
+            self?.selectedSort = newSort
+            UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")
+            self?.applySort()
+        }
+        let nav = UINavigationController(rootViewController: vc)
+
+        if let sheet = nav.sheetPresentationController {
+            sheet.detents = [.custom { _ in 250 }]
+            sheet.prefersGrabberVisible = true
+            sheet.preferredCornerRadius = 16
+        }
+
+        present(nav, animated: true)
+    }
+    
+    private func applySort() {
+//        switch selectedSort {
+//            case .alphabetical:
+//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+//
+//            case .lastModified:
+//                //recipes.sort { $0.lastModified > $1.lastModified }
+//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+//
+//            case .oldestFirst:
+//                //recipes.sort { $0.createdAt < $1.createdAt }
+//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+//
+//            case .newestFirst:
+//                //recipes.sort { $0.createdAt > $1.createdAt }
+//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+//            }
+//
+//        tableView.reloadData()
+    }
+    
+    func updateSearchResults(for searchController: UISearchController) {
+        guard let query = searchController.searchBar.text?.lowercased() else { return }
+        filteredCookbooks = cookbooks.filter { $0.lowercased().contains(query) }
+        tableView.reloadData()
+    }
+    
+    func setupSearch() {
+        searchController = UISearchController(searchResultsController: nil)
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+
+        // Style
+        searchController.searchBar.backgroundColor = UIColor.lightBg
+        let searchTextField = searchController.searchBar.searchTextField
+        searchTextField.layer.backgroundColor = UIColor.lightBg.cgColor
+        searchTextField.backgroundColor = UIColor.lightBg
+        searchTextField.textColor = UIColor.brown
+
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = true
+        definesPresentationContext = true
+    }
+}
