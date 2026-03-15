@@ -22,6 +22,7 @@ enum RecipeSort: String, CaseIterable {
 }
 
 class HomeController: UIViewController, UISearchResultsUpdating {
+    var controllerTitle: String = "My Recipes"
     var recipes: [HomeRecipe] = []
     var filteredRecipes: [HomeRecipe] = []
     var searchController: UISearchController!
@@ -33,7 +34,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.title = "My Recipes"
+        navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
         let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))

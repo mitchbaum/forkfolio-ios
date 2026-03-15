@@ -10,6 +10,10 @@ import UIKit
 extension CookbooksController {
  
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
+        let recipesController = HomeController()
+        recipesController.controllerTitle = cookbook
+        navigationController?.pushViewController(recipesController, animated: true)
         tableView.deselectRow(at: indexPath, animated: true)
     }
     

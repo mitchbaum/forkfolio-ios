@@ -40,6 +40,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         plusButton.tintColor = UIColor.olive
         navigationItem.rightBarButtonItems = [plusButton, sortButton]
         tableView.backgroundColor = UIColor.lightBg
+        tableView.separatorColor = .clear
         tableView.register(CookbookCell.self, forCellReuseIdentifier: CookbookCell.reuseID)
 
         
