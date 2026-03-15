@@ -41,6 +41,14 @@ extension CookbooksController {
         let edit = UIContextualAction(style: .normal, title: "Edit") { [weak self] _, _, completion in
             let cookbook = self!.isSearching ? self!.filteredCookbooks[indexPath.item] : self!.cookbooks[indexPath.item]
             print("Opening cookbook: \(cookbook ?? "")")
+            let editCookbookController = EditCookbookController(editingCookbook: cookbook)
+            let navController = CustomNavigationController(rootViewController: editCookbookController)
+            if let sheet = navController.sheetPresentationController {
+                sheet.detents = [.custom{ context in return 300 }, .large()] // Set to medium (half height) and large (full screen)
+                sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
+                sheet.preferredCornerRadius = 16     // Optional: add corner radius
+            }
+            self!.present(navController, animated: true, completion: nil)
             completion(true)
         }
         edit.backgroundColor = UIColor.olive

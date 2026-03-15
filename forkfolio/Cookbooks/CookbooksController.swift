@@ -30,8 +30,15 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
         let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
+        let plusButton = UIBarButtonItem(
+            image: UIImage(systemName: "plus"),
+            style: .plain,
+            target: self,
+            action: #selector(handleAddCookbook)
+        )
         sortButton.tintColor = UIColor.olive
-        navigationItem.rightBarButtonItem = sortButton
+        plusButton.tintColor = UIColor.olive
+        navigationItem.rightBarButtonItems = [plusButton, sortButton]
         tableView.backgroundColor = UIColor.lightBg
         tableView.register(CookbookCell.self, forCellReuseIdentifier: CookbookCell.reuseID)
 
@@ -45,6 +52,18 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         setupSearch()
 //        loadCookbooks()
         
+    }
+    
+    @objc func handleAddCookbook() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let editCookbookController = EditCookbookController(editingCookbook: nil)
+        let nav = UINavigationController(rootViewController: editCookbookController)
+        if let sheet = nav.sheetPresentationController {
+            sheet.detents = [.custom{ context in return 300 }, .large()] // Set to medium (half height) and large (full screen)
+            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
+            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+        }
+        self.present(nav, animated: true, completion: nil)
     }
     
     @objc func sortTapped() {
