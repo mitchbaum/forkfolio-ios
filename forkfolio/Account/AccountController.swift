@@ -67,7 +67,7 @@ class AccountController: BaseFormViewController {
     func handleFetchAccount() async  {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let (success, error, user) = await usersApi.fetchUser(firebaseId: uid)
-        print(success, error, user)
+        print(user)
         if let errorMessage = error {
             print("Error:", errorMessage)
             Utilities.showDialog(on: self, title: "Account Details Error", message: errorMessage)
@@ -93,19 +93,43 @@ class AccountController: BaseFormViewController {
         emailAccentLabel.setAccentText(account?.email ?? "")
     }
     
+    @objc func handleResetPassword() {
+        let alert = UIAlertController(title: "Reset Password", message: "Send password recovery instructions to your email.\n\n\(account?.email ?? "")", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Send Link", style: .default) { [weak self] _ in
+            Task {
+                await FirebaseOps.resetPassword(on: self!, email: self?.account?.email ?? "")
+            }
+        })
+        present(alert, animated: true)
+    }
+    
+    @objc func handleEditAccount() {
+        let editAccountController = EditAccountController(editingAccount: account)
+        let navController = CustomNavigationController(rootViewController: editAccountController)
+        if let sheet = navController.sheetPresentationController {
+            sheet.detents = [.custom{ context in return 300 }, .large()] // Set to medium (half height) and large (full screen)
+            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
+            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+        }
+        self.present(navController, animated: true, completion: nil)
+    }
     
     @objc func handleSignOut() {
-        do {
-            try Auth.auth().signOut()
-            let signInVC = SignInController()
-            let nav = UINavigationController(rootViewController: signInVC)
-            nav.modalPresentationStyle = .fullScreen
-            view.window?.rootViewController = nav
-            view.window?.makeKeyAndVisible()
-        } catch let err {
-            print("Failed to sign out with error ", err)
-
-        }
+        let alert = UIAlertController(title: "Sign Out", message: "Are you sure?", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Sign Out", style: .destructive) { [weak self] _ in
+            do {
+                try Auth.auth().signOut()
+                let nav = UINavigationController(rootViewController: SignInController())
+                nav.modalPresentationStyle = .fullScreen
+                self?.view.window?.rootViewController = nav
+                self?.view.window?.makeKeyAndVisible()
+            } catch let err {
+                print("Failed to sign out with error ", err)
+            }
+        })
+        present(alert, animated: true)
     }
     
     @objc func handleDarkModeToggle(_ sender: UISwitch) {
@@ -140,18 +164,18 @@ class AccountController: BaseFormViewController {
     
     let emailLabel = ForkLabel.make(text: "Email")
     let emailAccentLabel = ForkLabel.accent(text: "fake@forkfolio.com")
-    lazy var emailChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
+    lazy var emailChevron = ForkButton.chevron(target: self, action: #selector(handleEditAccount))
     
     let usernameLabel = ForkLabel.make(text: "Username")
     let usernameAccentLabel = ForkLabel.accent(text: "@username")
-    lazy var usernameChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
+    lazy var usernameChevron = ForkButton.chevron(target: self, action: #selector(handleEditAccount))
     
     let nameLabel = ForkLabel.make(text: "Display Name")
     let nameAccentLabel = ForkLabel.accent(text: "Missing Name")
-    lazy var nameChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
+    lazy var nameChevron = ForkButton.chevron(target: self, action: #selector(handleEditAccount))
 
     let passwordLabel = ForkLabel.make(text: "Password")
-    lazy var passwordChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
+    lazy var passwordChevron = ForkButton.chevron(target: self, action: #selector(handleResetPassword))
         
     let logoutLabel = ForkLabel.make(text: "Logout")
     lazy var logoutChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
