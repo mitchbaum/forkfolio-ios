@@ -22,7 +22,7 @@ class RecipeCell: UICollectionViewCell {
     func configure(with recipe: HomeRecipe) {
         textOverlay.text = recipe.title
         
-        guard let urlString = recipe.imageURL, let url = URL(string: urlString) else { return }
+        guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
         
         // Fetch image asynchronously
         URLSession.shared.dataTask(with: url) { data, response, error in

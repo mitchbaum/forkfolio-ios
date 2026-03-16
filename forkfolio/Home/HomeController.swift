@@ -11,7 +11,13 @@ import FirebaseAuth
 struct HomeRecipe {
     let id: String
     let title: String
-    let imageURL: String?
+    let imageUrl: String?
+    let ownerId: String
+    let ingredients: [String]
+    let steps: [String]
+    let notes: String?
+    let createdAt: Date
+    let updatedAt: Date
 }
 
 enum RecipeSort: String, CaseIterable {
@@ -37,6 +43,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
+        navigationItem.backBarButtonItem = UIBarButtonItem(title: controllerTitle, style: .plain, target: nil, action: nil)
         let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
         sortButton.tintColor = UIColor.olive
         navigationItem.rightBarButtonItem = sortButton
@@ -108,13 +115,25 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     private func loadRecipes() {
         recipes = [
-            HomeRecipe(id: "1", title: "Pasta", imageURL: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg"),
-            HomeRecipe(id: "2", title: "Burger", imageURL: "https://assets.epicurious.com/photos/556dd2d1d8348b711704fee9/1:1/w_1920,c_limit/56389604_insanity-burger_6x4.jpg"),
-            HomeRecipe(id: "3", title: "Sandwich", imageURL: nil),
-            HomeRecipe(id: "4", title: "Pizza", imageURL: "https://feelgoodfoodie.net/wp-content/uploads/2021/02/Sheet-Pan-Pizza-6.jpg"),
-            HomeRecipe(id: "5", title: "French Fries with Ketchup and Mustard", imageURL: nil),
-            HomeRecipe(id: "6", title: "Ice Cream", imageURL: "https://barefeetinthekitchen.com/wp-content/uploads/2018/05/Easiest-Ice-Cream-1-1-of-1-1024x731.jpg"),
-            HomeRecipe(id: "7", title: "Muffins", imageURL: nil)
+            HomeRecipe(id: "1", title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
+                                                                                                                                                                                          "2 tablespoons butter", "3 cloves garlic, minced",
+                                                                                                                                                                                          "2 tablespoons all-purpose flour", "1 cup chicken broth",
+                                                                                                                                                                                          "¾ cup milk", "¼ teaspoon dried parsley", "¼ teaspoon salt, or to taste",
+                                                                                                                                                                                          "¼ teaspoon ground black pepper, or to taste",
+                                                                                                                                                                                          "¼ cup grated Parmesan cheese"
+                                                                                                                                                                                        ], steps: [ "Bring a large pot of lightly salted water to a boil. Cook pasta in boiling water, stirring occasionally, until tender yet firm to the bite, 8 to 10 minutes. Drain.",
+                                                                                                                                                                                                    "Meanwhile, melt butter in a medium saucepan over medium heat. Add garlic and cook until fragrant, 1 to 2 minutes.",
+                                                                                                                                                                                                    "Whisk in flour until smooth and bubbly, about 1 minute.",
+                                                                                                                                                                                                    "Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.",
+                                                                                                                                                                                                    "Stir in parsley, salt, and pepper. Remove from heat and stir in Parmesan cheese until melted.",
+                                                                                                                                                                                                    "Toss cooked pasta with the sauce and serve."
+                                                                                                                                                                                                  ], notes: "Dont forget to warm up the overn! Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.",  createdAt: Date(), updatedAt: Date()),
+//            HomeRecipe(id: "2", title: "Burger", imageUrl: "https://assets.epicurious.com/photos/556dd2d1d8348b711704fee9/1:1/w_1920,c_limit/56389604_insanity-burger_6x4.jpg"),
+//            HomeRecipe(id: "3", title: "Sandwich", imageUrl: nil),
+//            HomeRecipe(id: "4", title: "Pizza", imageUrl: "https://feelgoodfoodie.net/wp-content/uploads/2021/02/Sheet-Pan-Pizza-6.jpg"),
+//            HomeRecipe(id: "5", title: "French Fries with Ketchup and Mustard", imageUrl: nil),
+//            HomeRecipe(id: "6", title: "Ice Cream", imageUrl: "https://barefeetinthekitchen.com/wp-content/uploads/2018/05/Easiest-Ice-Cream-1-1-of-1-1024x731.jpg"),
+//            HomeRecipe(id: "7", title: "Muffins", imageUrl: nil)
 
         ]
         collectionView.reloadData()

@@ -60,8 +60,8 @@ class CookbookCell: UITableViewCell {
         NSLayoutConstraint.activate([
             // Shadow view fills cell with insets for spacing between cards
             shadowView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
-            shadowView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
-            shadowView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -8),
+            shadowView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            shadowView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             shadowView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
 
             // Card fills shadow view

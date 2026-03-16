@@ -20,9 +20,11 @@ struct ForkButton {
             button.tintColor = .white
             button.imageView?.contentMode = .scaleAspectFit
             button.semanticContentAttribute = .forceLeftToRight
-            // Padding between image and title
-            button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
-            button.titleEdgeInsets = UIEdgeInsets(top: 2, left: 4, bottom: 0, right: -4)
+            if title != nil {
+                // Padding between image and title
+                button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
+                button.titleEdgeInsets = UIEdgeInsets(top: 2, left: 4, bottom: 0, right: -4)
+            }
         }
         if let title = title {
             button.setTitle(title, for: .normal)

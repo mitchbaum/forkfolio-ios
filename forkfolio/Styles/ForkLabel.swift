@@ -36,7 +36,7 @@ struct ForkLabel {
         return label
     }
     
-    static func accent(text: String, icon: String? = nil) -> UIView {
+    static func accent(text: String, icon: String? = nil, isSystemIcon: Bool = true ) -> UIView {
         let label = UILabel()
         label.text = text
         label.textColor = .secondaryLabel
@@ -44,7 +44,8 @@ struct ForkLabel {
         label.translatesAutoresizingMaskIntoConstraints = false
         guard let iconName = icon else { return label }
         
-        let imageView = UIImageView(image: UIImage(systemName: iconName))
+        let image = isSystemIcon ? UIImage(systemName: iconName) : UIImage(named: iconName)?.withRenderingMode(.alwaysTemplate)
+        let imageView = UIImageView(image: image)
         imageView.tintColor = .secondaryLabel
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false

@@ -14,6 +14,7 @@ extension CookbooksController {
         let recipesController = HomeController()
         recipesController.controllerTitle = cookbook
         navigationController?.pushViewController(recipesController, animated: true)
+        navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
         tableView.deselectRow(at: indexPath, animated: true)
     }
     
