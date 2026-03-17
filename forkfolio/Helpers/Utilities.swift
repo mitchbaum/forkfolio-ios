@@ -5,15 +5,6 @@
 //  Created by Mitch Baumgartner on 2/2/26.
 //
 import UIKit
-extension RecipeCreateController: UITextViewDelegate {
-    func textViewDidBeginEditing(_ textView: UITextView) {
-        Utilities.textViewDidBeginEditing(textView)
-    }
-    
-    func textViewDidEndEditing(_ textView: UITextView) {
-        Utilities.textViewDidEndEditing(textView)
-    }
-}
 
 extension UITextField {
     func setLeftPaddingPoints(_ amount:CGFloat){

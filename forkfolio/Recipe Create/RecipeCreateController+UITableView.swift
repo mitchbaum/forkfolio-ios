@@ -6,21 +6,31 @@
 //
 import UIKit
 
-
 extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
  
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         tableView === stepsTableView ? steps.count : ingredients.count
-
     }
  
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if tableView === stepsTableView {
             let cell = tableView.dequeueReusableCell(withIdentifier: CreateStepsCell.reuseID, for: indexPath) as! CreateStepsCell
+            if editingRecipe != nil {
+                cell.textField.textColor = UIColor.brown
+            }
             cell.textField.text = steps[indexPath.row]
             cell.textField.tag = indexPath.row
             cell.showsReorderControl = true
-            cell.textField.addTarget(self, action: #selector(stepsTextChanged(_:)), for: .editingChanged)
+            cell.onTextChanged = { [weak self] text in
+                self?.steps[indexPath.row] = text
+            }
+            cell.onHeightChanged = { [weak self] in
+                UIView.performWithoutAnimation {
+                    tableView.beginUpdates()
+                    tableView.endUpdates()
+                    self?.updateTableHeight()
+                }
+            }
             cell.onDelete = { [weak self] in
                 guard let self, self.steps.count > 1 else { return }
                 self.steps.remove(at: indexPath.row)
@@ -29,19 +39,33 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
                 tableView.reloadData()
                 self.updateTableHeight()
             }
+            cell.configure(index: indexPath.row)
             return cell
         } else {
             let cell = tableView.dequeueReusableCell(withIdentifier: CreateIngredientCell.reuseID, for: indexPath) as! CreateIngredientCell
+            if editingRecipe != nil {
+                cell.textField.textColor = UIColor.brown
+            }
             cell.textField.text = ingredients[indexPath.row]
             cell.textField.tag = indexPath.row
             cell.showsReorderControl = true
-            cell.textField.addTarget(self, action: #selector(ingredientTextChanged(_:)), for: .editingChanged)
+            cell.onTextChanged = { [weak self] text in
+                self?.ingredients[indexPath.row] = text
+            }
+            cell.onHeightChanged = { [weak self] in
+                UIView.performWithoutAnimation {
+                    tableView.beginUpdates()
+                    tableView.endUpdates()
+                    self?.updateTableHeight()
+                }
+            }
             cell.onDelete = { [weak self] in
                 guard let self, self.ingredients.count > 1 else { return }
                 self.ingredients.remove(at: indexPath.row)
                 tableView.deleteRows(at: [indexPath], with: .automatic)
                 self.updateTableHeight()
             }
+            cell.configure(index: indexPath.row)
             return cell
             
         }
@@ -64,16 +88,12 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
         return false
     }
-
  
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat { 44 }
- 
-    @objc private func ingredientTextChanged(_ textField: UITextField) {
-        ingredients[textField.tag] = textField.text ?? ""
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return UITableView.automaticDimension
     }
-    
-    @objc private func stepsTextChanged(_ textField: UITextField) {
-        steps[textField.tag] = textField.text ?? ""
+    func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 44
     }
 }
  

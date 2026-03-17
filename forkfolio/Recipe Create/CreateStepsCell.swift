@@ -5,18 +5,37 @@
 //  Created by Mitch Baumgartner on 3/12/26.
 //
 import UIKit
-
+extension CreateStepsCell: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        Utilities.textViewDidBeginEditing(textView)
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+        Utilities.textViewDidEndEditing(textView)
+    }
+    
+    func textViewDidChange(_ textView: UITextView) {
+        onTextChanged?(textView.text)
+        onHeightChanged?()
+    }
+}
 class CreateStepsCell: UITableViewCell {
     static let reuseID = "CreateStepsCell"
+    
+    var onTextChanged: ((String) -> Void)?
+    var onHeightChanged: (() -> Void)?
  
-    let textField: UITextField = {
-        let tf = UITextField()
-        tf.attributedPlaceholder = NSAttributedString(string: "e.g. Preheat oven to 350 F", attributes: [.foregroundColor: UIColor.olive])
-        tf.textColor = .brown
-        tf.font = .systemFont(ofSize: 15)
-        tf.borderStyle = .none
-        tf.translatesAutoresizingMaskIntoConstraints = false
-        return tf
+    let textField: UITextView = {
+        let tv = UITextView()
+        tv.textContainerInset = UIEdgeInsets(top: 13, left: 0, bottom: 13, right: 0)
+        tv.textContainer.lineFragmentPadding = 0
+        tv.textColor = UIColor.olive
+        tv.backgroundColor = UIColor.lightBg
+        tv.isScrollEnabled = false
+        tv.font = .systemFont(ofSize: 15)
+        tv.borderStyle = .none
+        tv.translatesAutoresizingMaskIntoConstraints = false
+        return tv
     }()
     
  
@@ -36,7 +55,15 @@ class CreateStepsCell: UITableViewCell {
         selectionStyle = .none
         backgroundColor = UIColor.lightBg
         contentView.backgroundColor = UIColor.lightBg
+        textField.delegate = self
         setupViews()
+    }
+    
+    func configure(index: Int) {
+        if textField.text.isEmpty {
+            textField.text = "e.g. Preheat oven to 350 F"
+            textField.textColor = UIColor.olive
+        }
     }
  
     required init?(coder: NSCoder) { fatalError() }
@@ -56,7 +83,9 @@ class CreateStepsCell: UITableViewCell {
             textField.leadingAnchor.constraint(equalTo: deleteButton.trailingAnchor, constant: 8),
             textField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             textField.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            textField.heightAnchor.constraint(equalToConstant: 44)
+            textField.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            textField.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+
         ])
     }
  

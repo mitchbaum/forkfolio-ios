@@ -63,7 +63,9 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func editTapped() {
-        print("going to edit controller")
+        let recipeCreateController = RecipeCreateController(editing: recipe)
+        let navController = CustomNavigationController(rootViewController: recipeCreateController)
+        self.present(navController, animated: true, completion: nil)
     }
     
     let coverImage: UIImageView = {
@@ -96,9 +98,6 @@ class RecipeDetailsController: UIViewController {
         tv.separatorColor = UIColor.olive
         tv.backgroundColor = UIColor.blue
         tv.isScrollEnabled = false
-        tv.layer.cornerRadius = 11
-        tv.layer.borderWidth = 1
-        tv.layer.borderColor = UIColor.olive.cgColor
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
         return tv
@@ -114,9 +113,6 @@ class RecipeDetailsController: UIViewController {
         tv.separatorStyle = .singleLine
         tv.separatorColor = UIColor.olive
         tv.isScrollEnabled = false
-        tv.layer.cornerRadius = 11
-        tv.layer.borderWidth = 1
-        tv.layer.borderColor = UIColor.olive.cgColor
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
         return tv
@@ -187,7 +183,7 @@ class RecipeDetailsController: UIViewController {
             ingredientsLabel.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 16),
             ingredientsLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
  
-            ingredientsTableView.topAnchor.constraint(equalTo: ingredientsLabel.bottomAnchor, constant: 8),
+            ingredientsTableView.topAnchor.constraint(equalTo: ingredientsLabel.bottomAnchor, constant: 4),
             ingredientsTableView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             ingredientsTableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             ingredientsTableHeightConstraint,
@@ -195,7 +191,7 @@ class RecipeDetailsController: UIViewController {
             stepsLabel.topAnchor.constraint(equalTo: ingredientsTableView.bottomAnchor, constant: 16),
             stepsLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
  
-            stepsTableView.topAnchor.constraint(equalTo: stepsLabel.bottomAnchor, constant: 8),
+            stepsTableView.topAnchor.constraint(equalTo: stepsLabel.bottomAnchor, constant: 4),
             stepsTableView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             stepsTableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             stepsTableHeightConstraint,

@@ -6,56 +6,6 @@
 //
 import UIKit
 
-class DetailsStepCell: UITableViewCell {
-    static let reuseID = "DetailsStepCell"
-
-    let numberLabel: UILabel = {
-        let lbl = UILabel()
-        lbl.font = .systemFont(ofSize: 15, weight: .semibold)
-        lbl.textColor = UIColor.olive
-        lbl.textAlignment = .center
-        lbl.translatesAutoresizingMaskIntoConstraints = false
-        return lbl
-    }()
-
-    let stepLabel: UILabel = {
-        let lbl = UILabel()
-        lbl.font = .systemFont(ofSize: 15)
-        lbl.textColor = UIColor.brown
-        lbl.numberOfLines = 0
-        lbl.translatesAutoresizingMaskIntoConstraints = false
-        return lbl
-    }()
-
-    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-        selectionStyle = .none
-        backgroundColor = UIColor.lightBg
-        contentView.backgroundColor = UIColor.lightBg
-
-        contentView.addSubview(numberLabel)
-        contentView.addSubview(stepLabel)
-
-        NSLayoutConstraint.activate([
-            numberLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
-            numberLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
-            numberLabel.widthAnchor.constraint(equalToConstant: 24),
-
-            stepLabel.leadingAnchor.constraint(equalTo: numberLabel.trailingAnchor, constant: 8),
-            stepLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            stepLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
-            stepLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-
-    func configure(index: Int, step: String) {
-        numberLabel.text = "\(index)."
-        stepLabel.text = step
-    }
-}
-
 class DetailsIngredientCell: UITableViewCell {
     static let reuseID = "DetailsIngredientCell"
 
@@ -91,7 +41,7 @@ class DetailsIngredientCell: UITableViewCell {
         checkbox.addTarget(self, action: #selector(toggleCheck), for: .touchUpInside)
 
         NSLayoutConstraint.activate([
-            checkbox.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
+            checkbox.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             checkbox.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             checkbox.widthAnchor.constraint(equalToConstant: 32),
             checkbox.heightAnchor.constraint(equalToConstant: 32),
@@ -127,5 +77,55 @@ class DetailsIngredientCell: UITableViewCell {
         var config = checkbox.configuration
         config?.image = UIImage(systemName: imageName)
         checkbox.configuration = config
+    }
+}
+
+class DetailsStepCell: UITableViewCell {
+    static let reuseID = "DetailsStepCell"
+
+    let numberLabel: UILabel = {
+        let lbl = UILabel()
+        lbl.font = .systemFont(ofSize: 15, weight: .semibold)
+        lbl.textColor = UIColor.olive
+        lbl.textAlignment = .center
+        lbl.translatesAutoresizingMaskIntoConstraints = false
+        return lbl
+    }()
+
+    let stepLabel: UILabel = {
+        let lbl = UILabel()
+        lbl.font = .systemFont(ofSize: 15)
+        lbl.textColor = UIColor.brown
+        lbl.numberOfLines = 0
+        lbl.translatesAutoresizingMaskIntoConstraints = false
+        return lbl
+    }()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        selectionStyle = .none
+        backgroundColor = UIColor.lightBg
+        contentView.backgroundColor = UIColor.lightBg
+
+        contentView.addSubview(numberLabel)
+        contentView.addSubview(stepLabel)
+
+        NSLayoutConstraint.activate([
+            numberLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            numberLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            numberLabel.widthAnchor.constraint(equalToConstant: 24),
+
+            stepLabel.leadingAnchor.constraint(equalTo: numberLabel.trailingAnchor, constant: 8),
+            stepLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            stepLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            stepLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func configure(index: Int, step: String) {
+        numberLabel.text = "\(index)."
+        stepLabel.text = step
     }
 }

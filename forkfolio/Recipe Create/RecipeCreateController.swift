@@ -7,22 +7,71 @@
 
 import UIKit
 
+extension RecipeCreateController: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        Utilities.textViewDidBeginEditing(textView)
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+        Utilities.textViewDidEndEditing(textView)
+    }
+}
+
 class RecipeCreateController: BaseFormViewController {
 
+    var editingRecipe: HomeRecipe?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
     var cookbooks: [String] = []
 
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    init(editing: HomeRecipe?) {
+        self.editingRecipe = editing
+        if editing != nil {
+            titleTextField.text = editingRecipe?.title
+            ingredients = editingRecipe?.ingredients ?? [""]
+            steps = editingRecipe?.steps ?? [""]
+            notesTextView.text = editingRecipe?.notes
+            notesTextView.textColor = UIColor.brown
+        }
+        super.init(nibName: nil, bundle: nil)
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.title = "Create Recipe"
+        navigationItem.title = "\(editingRecipe != nil ? "Edit" : "Create") Recipe"
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         ingredientsTableView.setEditing(true, animated: false)
         stepsTableView.setEditing(true, animated: false)
         notesTextView.delegate = self
         setupUI()
+        if let recipe = editingRecipe {
+            navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
+            loadImage(with: recipe)
+        }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        updateTableHeight()
+    }
+    
+    func loadImage(with recipe: HomeRecipe) {
+        guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
+        // Fetch image asynchronously
+        URLSession.shared.dataTask(with: url) { data, response, error in
+            guard let data = data, error == nil, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                var config = UIButton.Configuration.plain()
+                config.background.image = image
+                config.background.imageContentMode = .scaleAspectFill
+                self.photoButton.configuration = config
+                self.photoButton.clipsToBounds = true
+                self.photoButton.layer.cornerRadius = 11
+            }
+        }.resume()
     }
     
     @objc private func saveTapped() {
@@ -140,6 +189,7 @@ class RecipeCreateController: BaseFormViewController {
         tv.layer.cornerRadius = 11
         tv.layer.borderWidth = 1
         tv.layer.borderColor = UIColor.olive.cgColor
+        tv.estimatedRowHeight = 44
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
         return tv
@@ -171,13 +221,13 @@ class RecipeCreateController: BaseFormViewController {
         tv.layer.cornerRadius = 11
         tv.layer.borderWidth = 1
         tv.layer.borderColor = UIColor.olive.cgColor
+        tv.estimatedRowHeight = 44
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
         return tv
     }()
     
     let notesLabel = ForkLabel.makeBig(text: "Notes")
-
     let notesTextView: UITextView = {
         let textView = UITextView()
         textView.text = "e.g. Really good with warm bread."
@@ -185,11 +235,9 @@ class RecipeCreateController: BaseFormViewController {
         textView.backgroundColor = UIColor.lightBg
         textView.tintColor = UIColor.olive
         textView.font = UIFont.systemFont(ofSize: 17)
-        textView.layer.borderWidth = 1;
-        textView.layer.borderColor = UIColor.olive.cgColor
-        textView.textContainerInset = UIEdgeInsets(top: 8, left: 5, bottom: 8, right: 5)
+        textView.textContainerInset = UIEdgeInsets(top: 0, left: 2, bottom: 8, right: 2)
         textView.layer.cornerRadius = 11;
-        textView.isScrollEnabled = true
+        textView.isScrollEnabled = false
         textView.translatesAutoresizingMaskIntoConstraints = false
         return textView
     }()
@@ -289,7 +337,6 @@ class RecipeCreateController: BaseFormViewController {
             notesTextView.topAnchor.constraint(equalTo: notesLabel.bottomAnchor, constant: 10),
             notesTextView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             notesTextView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            notesTextView.heightAnchor.constraint(equalToConstant: 100),
             notesTextView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
         ])
     }
@@ -331,11 +378,21 @@ class RecipeCreateController: BaseFormViewController {
     }
     
     func updateTableHeight() {
-        let rowHeight: CGFloat = 44
-        ingredientsTableHeightConstraint.constant = CGFloat(ingredients.count) * rowHeight
-        stepsTableHeightConstraint.constant = CGFloat(steps.count) * rowHeight
-
-        UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+        DispatchQueue.main.async {
+            let ingredientsHeight = (0..<self.ingredientsTableView.numberOfRows(inSection: 0)).reduce(0) { total, row in
+                total + self.ingredientsTableView.rectForRow(at: IndexPath(row: row, section: 0)).height
+            }
+            let stepsHeight = (0..<self.stepsTableView.numberOfRows(inSection: 0)).reduce(0) { total, row in
+                total + self.stepsTableView.rectForRow(at: IndexPath(row: row, section: 0)).height
+            }
+            self.ingredientsTableHeightConstraint?.constant = ingredientsHeight
+            self.stepsTableHeightConstraint?.constant = stepsHeight
+           
+            UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+        }
+    }
+    @objc func handleCancel() {
+        dismiss(animated: true, completion: nil)
     }
 }
 
