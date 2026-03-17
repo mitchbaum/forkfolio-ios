@@ -43,6 +43,7 @@ class RecipeCreateController: BaseFormViewController {
         navigationItem.title = "\(editingRecipe != nil ? "Edit" : "Create") Recipe"
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
+        importButton.addTarget(self, action: #selector(handleOpenImportOptions), for: .touchUpInside)
         ingredientsTableView.setEditing(true, animated: false)
         stepsTableView.setEditing(true, animated: false)
         notesTextView.delegate = self
@@ -118,6 +119,40 @@ class RecipeCreateController: BaseFormViewController {
 //                cell.textField.becomeFirstResponder()
 //            }
 //        }
+    }
+    
+    @objc func handleOpenImportOptions() {
+        let url = UIAlertAction(title: "URL", style: .default) { action in
+            self.showImportAlert(viewController: self, title: "Import Recipe", message: "Paste a recipe URL below")
+        }
+        
+        // change color of alert text
+        url.setValue(UIColor.olive, forKey: "titleTextColor")
+        
+        let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
+        cancelAction.setValue(UIColor.olive, forKey: "titleTextColor")
+
+        optionMenu.addAction(url)
+        optionMenu.addAction(cancelAction)
+        self.present(optionMenu, animated: true, completion: nil)
+    }
+    
+    func showImportAlert(viewController: UIViewController, title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addTextField { textField in
+            textField.placeholder = "Website recipe URL..."
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Import", style: .default) { _ in
+            guard let text = alert.textFields?.first?.text, !text.isEmpty else { return }
+            self.handleImport(url: text)
+        })
+        viewController.present(alert, animated: true)
+    }
+    
+    func handleImport(url: String) {
+        print("calling api with url: \(url)")
     }
     
     @objc func handlePrivacyToggle(_ sender: UISwitch) {
