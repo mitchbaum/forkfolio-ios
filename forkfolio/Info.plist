@@ -5,12 +5,16 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>Gloock-Regular.ttf</string>
+		<string>SourceSansPro-Light.ttf</string>
+		<string>SourceSansPro-Regular.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIAppFonts</key>
 		<array>
 			<string>Gloock-Regular.ttf</string>
+			<string>SourceSansPro-Regular.ttf</string>
+			<string>SourceSansPro-Light.ttf</string>
 		</array>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>

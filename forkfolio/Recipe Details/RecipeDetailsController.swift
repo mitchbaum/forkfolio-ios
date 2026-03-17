@@ -61,7 +61,7 @@ class RecipeDetailsController: UIViewController {
             }
         }.resume()
     }
-    
+
     @objc func editTapped() {
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
@@ -83,7 +83,7 @@ class RecipeDetailsController: UIViewController {
     let forkedByLabel = ForkLabel.accent(text: "Fake Person", icon: "logo-simple", isSystemIcon: false)
     let forkedDate = ForkLabel.accent(text: "--", icon: "clock")
     let cookbookLabel = ForkLabel.accent(text: "Cookbook Not Assigned", icon: "books.vertical.fill")
-    let authorLabel = ForkLabel.accent(text: "Author Big", icon: "pencil.tip.crop.circle")
+    let privacyLabel = ForkLabel.accent(text: "Private", icon: "lock.fill")
     let cookbookButton = ForkButton.fill(title: nil, imageName: "books.vertical.fill")
     let linkButton = ForkButton.fill(title: nil, imageName: "cursorarrow.rays")
     let shareButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.up.fill")
@@ -211,7 +211,7 @@ class RecipeDetailsController: UIViewController {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
         
-        let topStack = UIStackView(arrangedSubviews: [forkedByLabel, forkedDate, cookbookLabel, authorLabel])
+        let topStack = UIStackView(arrangedSubviews: [forkedByLabel, forkedDate, cookbookLabel, privacyLabel])
         topStack.axis = .vertical
         topStack.spacing = 5
         topStack.alignment = .fill
@@ -229,7 +229,7 @@ class RecipeDetailsController: UIViewController {
         forkedByLabel.heightAnchor.constraint(equalToConstant: 17).isActive = true
         cookbookLabel.heightAnchor.constraint(equalToConstant: 17).isActive = true
         forkedDate.heightAnchor.constraint(equalToConstant: 17).isActive = true
-        authorLabel.heightAnchor.constraint(equalToConstant: 17).isActive = true
+        privacyLabel.heightAnchor.constraint(equalToConstant: 17).isActive = true
         
         NSLayoutConstraint.activate([
             topStack.topAnchor.constraint(equalTo: view.topAnchor),

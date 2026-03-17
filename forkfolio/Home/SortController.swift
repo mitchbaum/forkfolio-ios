@@ -42,6 +42,7 @@ class SortController<T: RawRepresentable & CaseIterable & Equatable>: UITableVie
         cell.accessoryType = option == selectedSort ? .checkmark : .none
         cell.tintColor = UIColor.olive
         cell.textLabel?.textColor = UIColor.brown
+        cell.textLabel?.font = UIFont(name: "SourceSansPro-Regular", size: 16)!
         cell.backgroundColor = UIColor.lightBg
 
         return cell

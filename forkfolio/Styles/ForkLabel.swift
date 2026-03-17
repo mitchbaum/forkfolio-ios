@@ -18,29 +18,29 @@ extension UIView {
 }
 
 struct ForkLabel {
-    static func make(text: String) -> UILabel {
+    static func make(text: String, font: UIFont = UIFont(name: "Gloock-Regular", size: 16)!) -> UILabel {
         let label = UILabel()
         label.text = text
         label.textColor = UIColor.brown
-        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        label.font = font
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }
     
-    static func makeBig(text: String) -> UILabel {
+    static func makeBig(text: String, font: UIFont = UIFont(name: "Gloock-Regular", size: 18)!) -> UILabel {
         let label = UILabel()
         label.text = text
         label.textColor = UIColor.brown
-        label.font = UIFont.systemFont(ofSize: 18, weight: .medium)
+        label.font = font
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }
     
-    static func accent(text: String, icon: String? = nil, isSystemIcon: Bool = true ) -> UIView {
+    static func accent(text: String, fontStyle: String = "Regular", icon: String? = nil, isSystemIcon: Bool = true, iconSize: CGFloat = 16, color: UIColor = .secondaryLabel ) -> UIView {
         let label = UILabel()
         label.text = text
-        label.textColor = .secondaryLabel
-        label.font = .systemFont(ofSize: 15, weight: .regular)
+        label.textColor = color
+        label.font = UIFont(name: "SourceSansPro-\(fontStyle)", size: 15)!
         label.translatesAutoresizingMaskIntoConstraints = false
         guard let iconName = icon else { return label }
         
@@ -49,8 +49,8 @@ struct ForkLabel {
         imageView.tintColor = .secondaryLabel
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.widthAnchor.constraint(equalToConstant: 16).isActive = true
-        imageView.heightAnchor.constraint(equalToConstant: 16).isActive = true
+        imageView.widthAnchor.constraint(equalToConstant: iconSize).isActive = true
+        imageView.heightAnchor.constraint(equalToConstant: iconSize).isActive = true
 
         let stack = UIStackView(arrangedSubviews: [imageView, label])
         stack.axis = .horizontal

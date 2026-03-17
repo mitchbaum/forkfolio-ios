@@ -72,12 +72,13 @@ class SignInController: BaseFormViewController {
     }()
     
     lazy var logInImageView: UIImageView = {
-        let imageView = UIImageView(image: #imageLiteral(resourceName: "logo"))
+        let image = UIImage(named: "logo")?.withRenderingMode(.alwaysTemplate)
+        let imageView = UIImageView(image: image)
+        imageView.tintColor = UIColor.brown
         imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.contentMode = .scaleAspectFill
         imageView.isUserInteractionEnabled = true
         return imageView
-        
     }()
     
     let headerStack: UIStackView = {

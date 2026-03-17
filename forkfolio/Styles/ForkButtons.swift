@@ -23,13 +23,13 @@ struct ForkButton {
             if title != nil {
                 // Padding between image and title
                 button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
-                button.titleEdgeInsets = UIEdgeInsets(top: 2, left: 4, bottom: 0, right: -4)
+                button.titleEdgeInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: -4)
             }
         }
         if let title = title {
             button.setTitle(title, for: .normal)
             button.setTitleColor(.white, for: .normal)
-            button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16.0)
+            button.titleLabel?.font = UIFont(name: "SourceSansPro-Regular", size: 18)!
         }
         
         button.translatesAutoresizingMaskIntoConstraints = false

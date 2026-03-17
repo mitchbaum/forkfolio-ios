@@ -144,7 +144,7 @@ class AccountController: BaseFormViewController {
     
     let cardNameLabel: UILabel = {
         let lbl = UILabel()
-        lbl.font = .systemFont(ofSize: 20, weight: .semibold)
+        lbl.font = UIFont(name: "SourceSansPro-Regular", size: 20)!
         lbl.textColor = UIColor.brown
         lbl.text = "Missing Name"
         lbl.translatesAutoresizingMaskIntoConstraints = false
@@ -157,9 +157,9 @@ class AccountController: BaseFormViewController {
     let myRecipesLayoutLabel = ForkLabel.make(text: "My Recipes Card View")
     lazy var myRecipesLayoutToggle = AccountRow.toggle(target: self, action: #selector(handleMyRecipesLayoutToggle))
     
-    let cardUsernameAccentLabel = ForkLabel.accent(text: "@username")
-    let recipeCountLabel = ForkLabel.accent(text: "45 Created")
-    let recipeSavedLabel = ForkLabel.accent(text: "10 Saved")
+    let cardUsernameAccentLabel = ForkLabel.accent(text: "@username", fontStyle: "Light")
+    let recipeCountLabel = ForkLabel.accent(text: "45 Recipes Forked", fontStyle: "Light")
+    let recipeSavedLabel = ForkLabel.accent(text: "10 Recipes Starred", fontStyle: "Light")
     
     
     let emailLabel = ForkLabel.make(text: "Email")
@@ -271,7 +271,7 @@ class AccountController: BaseFormViewController {
             contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
             
             // top card
-            accountCard.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
+            accountCard.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
             accountCard.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             accountCard.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             accountCard.heightAnchor.constraint(equalToConstant: 70),

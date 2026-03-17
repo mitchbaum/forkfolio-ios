@@ -55,6 +55,7 @@ func setupNavigationBarAppearance() {
         tabBar.scrollEdgeAppearance = tabAppearance
     }
     tabBar.tintColor = UIColor.olive // selected icon / text color
+    
 }
 
 

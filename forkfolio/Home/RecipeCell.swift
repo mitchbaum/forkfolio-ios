@@ -58,6 +58,7 @@ class RecipeCell: UICollectionViewCell {
         label.text = "--"
         label.textColor = UIColor.brown
         label.textAlignment = .center
+        label.font = UIFont(name: "SourceSansPro-Light", size: 16)!
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         label.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)

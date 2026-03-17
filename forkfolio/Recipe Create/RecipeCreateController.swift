@@ -120,6 +120,11 @@ class RecipeCreateController: BaseFormViewController {
 //        }
     }
     
+    @objc func handlePrivacyToggle(_ sender: UISwitch) {
+        print("recipe is private", sender.isOn)
+    }
+
+    
     @objc private func addStep() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         steps.append("")
@@ -142,7 +147,7 @@ class RecipeCreateController: BaseFormViewController {
         config.baseForegroundColor = UIColor.brown
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
             var a = attrs
-            a.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+            a.font = UIFont(name: "SourceSansPro-Regular", size: 12)!
             return a
         }
         btn.configuration = config
@@ -165,6 +170,16 @@ class RecipeCreateController: BaseFormViewController {
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
     let importButton = ForkButton.fill(title: "Import", imageName: "square.and.arrow.down.fill")
 
+    let privacyLabel = ForkLabel.makeBig(text: "Private")
+    lazy var privacyToggle: UISwitch = {
+        let toggle = UISwitch()
+        toggle.onTintColor = UIColor.olive
+        toggle.addTarget(target, action: #selector(handlePrivacyToggle), for: .valueChanged)
+        toggle.translatesAutoresizingMaskIntoConstraints = false
+        return toggle
+    }()
+    
+    
     let ingredientsLabel = ForkLabel.makeBig(text: "Ingredients")
     lazy var addIngredientButton: UIButton = {
         var config = UIButton.Configuration.filled()
@@ -263,6 +278,7 @@ class RecipeCreateController: BaseFormViewController {
         photoStack.spacing = 12
         photoStack.alignment = .fill
         photoStack.translatesAutoresizingMaskIntoConstraints = false
+    
  
         // Ingredients header row
         let ingredientsHeader = UIStackView(arrangedSubviews: [addIngredientButton, ingredientsLabel])
@@ -281,6 +297,8 @@ class RecipeCreateController: BaseFormViewController {
  
         contentView.addSubview(photoStack)
         contentView.addSubview(selectedPhotoView)
+        contentView.addSubview(privacyLabel)
+        contentView.addSubview(privacyToggle)
         contentView.addSubview(ingredientsHeader)
         contentView.addSubview(ingredientsTableView)
         contentView.addSubview(stepsHeader)
@@ -300,7 +318,7 @@ class RecipeCreateController: BaseFormViewController {
             contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
  
             // Photo + title row
-            photoStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
+            photoStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
             photoStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             photoStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             photoStack.heightAnchor.constraint(equalToConstant: 120),
@@ -313,8 +331,14 @@ class RecipeCreateController: BaseFormViewController {
             selectedPhotoView.widthAnchor.constraint(equalToConstant: 120),
             selectedPhotoView.heightAnchor.constraint(equalToConstant: 120),
  
+            privacyLabel.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 16),
+            privacyLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            
+            privacyToggle.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 16),
+            privacyToggle.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            
             // Ingredients section
-            ingredientsHeader.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 28),
+            ingredientsHeader.topAnchor.constraint(equalTo: privacyLabel.bottomAnchor, constant: 16),
             ingredientsHeader.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
  
             ingredientsTableView.topAnchor.constraint(equalTo: ingredientsHeader.bottomAnchor, constant: 10),
