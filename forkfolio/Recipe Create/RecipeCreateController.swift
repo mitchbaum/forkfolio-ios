@@ -112,12 +112,12 @@ class RecipeCreateController: BaseFormViewController {
         ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
         updateTableHeight()
  
-        // Focus the new cell's text field
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            if let cell = self.ingredientsTableView.cellForRow(at: newIndex) as? CreateIngredientCell {
-                cell.textField.becomeFirstResponder()
-            }
-        }
+//        // Focus the new cell's text field
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+//            if let cell = self.ingredientsTableView.cellForRow(at: newIndex) as? CreateIngredientCell {
+//                cell.textField.becomeFirstResponder()
+//            }
+//        }
     }
     
     @objc private func addStep() {

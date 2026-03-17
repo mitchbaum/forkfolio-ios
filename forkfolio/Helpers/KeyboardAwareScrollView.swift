@@ -11,7 +11,8 @@ final class KeyboardAwareScrollView: UIScrollView {
 
     weak var parentVC: UIViewController?
     let contentView = UIView()
-
+    private var keyboardFrame: CGRect = .zero
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -42,6 +43,8 @@ final class KeyboardAwareScrollView: UIScrollView {
     private func registerForKeyboardNotifications() {
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleTextDidChange), name: UITextView.textDidChangeNotification, object: nil)
+
     }
 
     deinit {
@@ -49,31 +52,58 @@ final class KeyboardAwareScrollView: UIScrollView {
     }
 
     @objc private func keyboardWillShow(_ notification: Notification) {
-
         guard
             let userInfo = notification.userInfo,
-            let keyboardFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+            let kbFrame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
         else { return }
 
-        // Read the first responder frame BEFORE changing contentInset
-        guard let firstResponder = findFirstResponder(in: contentView),
-              let window = window else { return }
-        let fieldFrameInWindow = firstResponder.convert(firstResponder.bounds, to: window)
-
-        // Now apply inset
-        let bottomInset = keyboardFrame.height
+        keyboardFrame = kbFrame
+        let bottomInset = kbFrame.height
         contentInset.bottom = bottomInset
         verticalScrollIndicatorInsets.bottom = bottomInset
 
-        let keyboardTop = keyboardFrame.minY
-        let overlap = fieldFrameInWindow.maxY + 6 - keyboardTop
-
-        if overlap > 0 {
-            contentOffset.y += overlap
-        }
-
-            
+        scrollToCursor()
     }
+    
+    private func scrollToCursor() {
+        guard let window = window else { return }
+
+        // If active responder is a UITextView, use its cursor rect for precision
+        if let textView = findFirstResponder(in: contentView) as? UITextView,
+           let selectedRange = textView.selectedTextRange {
+            let cursorRect = textView.caretRect(for: selectedRange.end)
+            // Guard against NaN/infinite values from CoreGraphics
+            guard cursorRect.origin.x.isFinite,
+                  cursorRect.origin.y.isFinite,
+                  cursorRect.size.width.isFinite,
+                  cursorRect.size.height.isFinite else { return }
+
+            let cursorInWindow = textView.convert(cursorRect, to: window)
+            let keyboardTop = keyboardFrame.minY
+            let overlap = cursorInWindow.maxY + 16 - keyboardTop
+
+            if overlap > 0 {
+                contentOffset.y += overlap
+            }
+        } else if let firstResponder = findFirstResponder(in: contentView) {
+            // Fallback for UITextField
+            let fieldFrameInWindow = firstResponder.convert(firstResponder.bounds, to: window)
+            let keyboardTop = keyboardFrame.minY
+            let overlap = fieldFrameInWindow.maxY + 16 - keyboardTop
+
+            if overlap > 0 {
+                contentOffset.y += overlap
+            }
+        }
+    }
+    
+    @objc private func handleTextDidChange(_ notification: Notification) {
+            guard keyboardFrame != .zero else { return }
+            // small delay to let the textView finish its layout after the new line
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                self.scrollToCursor()
+            }
+        }
     
     private func findFirstResponder(in view: UIView) -> UIView? {
         if view.isFirstResponder { return view }
