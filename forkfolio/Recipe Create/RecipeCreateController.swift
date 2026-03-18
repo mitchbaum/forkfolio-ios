@@ -6,8 +6,9 @@
 //
 
 import UIKit
+import PhotosUI
 
-extension RecipeCreateController: UITextViewDelegate {
+extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDelegate {
     func textViewDidBeginEditing(_ textView: UITextView) {
         Utilities.textViewDidBeginEditing(textView)
     }
@@ -15,11 +16,29 @@ extension RecipeCreateController: UITextViewDelegate {
     func textViewDidEndEditing(_ textView: UITextView) {
         Utilities.textViewDidEndEditing(textView)
     }
+    
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        dismiss(animated: true)
+        guard let result = results.first else { return }
+        result.itemProvider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+            guard let image = object as? UIImage else { return }
+            DispatchQueue.main.async {
+                self?.selectedImage = image
+                var config = UIButton.Configuration.plain()
+                config.background.image = image
+                config.background.imageContentMode = .scaleAspectFill
+                self?.photoButton.configuration = config
+                self?.photoButton.clipsToBounds = true
+                self?.photoButton.layer.cornerRadius = 11
+            }
+        }
+    }
 }
 
 class RecipeCreateController: BaseFormViewController {
 
     var editingRecipe: HomeRecipe?
+    var selectedImage: UIImage?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
     var cookbooks: [Cookbook] = []
@@ -48,6 +67,7 @@ class RecipeCreateController: BaseFormViewController {
         super.viewDidLoad()
         navigationItem.title = "\(editingRecipe != nil ? "Edit" : "Create") Recipe"
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
+        photoButton.addTarget(self, action: #selector(photoTapped), for: .touchUpInside)
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         importButton.addTarget(self, action: #selector(handleOpenImportOptions), for: .touchUpInside)
         ingredientsTableView.setEditing(true, animated: false)
@@ -92,9 +112,20 @@ class RecipeCreateController: BaseFormViewController {
             
         }
         // TODO: persist recipe
+        // saved image from user
+        let imageData = selectedImage?.jpegData(compressionQuality: 0.8)
+        
         print("Saving recipe: \(title), ingredients: \(filledIngredients)")
     }
     
+    @objc private func photoTapped() {
+        var config = PHPickerConfiguration()
+        config.selectionLimit = 1
+        config.filter = .images
+        let picker = PHPickerViewController(configuration: config)
+        picker.delegate = self
+        present(picker, animated: true)
+    }
     
     @objc private func assignCookbook() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
