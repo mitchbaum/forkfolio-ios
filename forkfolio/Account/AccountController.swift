@@ -107,10 +107,9 @@ class AccountController: BaseFormViewController {
     @objc func handleEditAccount() {
         let editAccountController = EditAccountController(editingAccount: account)
         let navController = CustomNavigationController(rootViewController: editAccountController)
-        if let sheet = navController.sheetPresentationController {
-            sheet.detents = [.custom{ context in return 300 }, .large()] // Set to medium (half height) and large (full screen)
-            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
-            sheet.preferredCornerRadius = 16     // Optional: add corner radius
+        editAccountController.onSave = { [weak self] updatedUser in
+            self?.account = updatedUser
+            self?.updateUI()
         }
         self.present(navController, animated: true, completion: nil)
     }
@@ -239,15 +238,15 @@ class AccountController: BaseFormViewController {
         
         let darkModeRow = AccountRow.row(darkModeLabel, darkModeToggle)
         let myRecipesLayoutRow = AccountRow.row(myRecipesLayoutLabel, myRecipesLayoutToggle)
-        let emailRow = AccountRow.row(emailLabel, emailAccentLabel, emailChevron)
-        let usernameRow = AccountRow.row(usernameLabel, usernameAccentLabel, usernameChevron)
         let displayNameRow = AccountRow.row(nameLabel, nameAccentLabel, nameChevron)
+        let usernameRow = AccountRow.row(usernameLabel, usernameAccentLabel, usernameChevron)
+        let emailRow = AccountRow.row(emailLabel, emailAccentLabel, emailChevron)
         let passwordRow = AccountRow.row(passwordLabel, passwordChevron)
         let logoutRow = AccountRow.row(logoutLabel, logoutChevron)
         
         
         // bottom options stack
-        let optionsStack = UIStackView(arrangedSubviews: [darkModeRow, myRecipesLayoutRow, emailRow, usernameRow, displayNameRow, passwordRow, logoutRow])
+        let optionsStack = UIStackView(arrangedSubviews: [darkModeRow, myRecipesLayoutRow, displayNameRow, usernameRow, emailRow, passwordRow, logoutRow])
         optionsStack.axis = .vertical
         optionsStack.spacing = 12
         optionsStack.alignment = .fill
