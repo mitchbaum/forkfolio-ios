@@ -32,8 +32,13 @@ class RecipeCreateController: BaseFormViewController {
             titleTextField.text = editingRecipe?.title
             ingredients = editingRecipe?.ingredients ?? [""]
             steps = editingRecipe?.steps ?? [""]
-            notesTextView.text = editingRecipe?.notes
-            notesTextView.textColor = UIColor.brown
+            if let notes = editingRecipe?.notes, !notes.isEmpty {
+                notesTextView.text = notes
+                notesTextView.textColor = UIColor.brown
+            } else {
+                notesTextView.text = "Begin typing..."
+                notesTextView.textColor = UIColor.olive
+            }
         }
         super.init(nibName: nil, bundle: nil)
     }

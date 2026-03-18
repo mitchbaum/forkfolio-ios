@@ -9,11 +9,11 @@ import UIKit
 
 class EditAccountController: BaseFormViewController {
     
-    let account: Account?
+    let account: User?
     
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     
-    init(editingAccount: Account?) {
+    init(editingAccount: User?) {
         self.account = editingAccount
         if editingAccount != nil {
             usernameTextField.text = account?.username

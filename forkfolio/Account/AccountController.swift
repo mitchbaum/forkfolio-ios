@@ -8,7 +8,7 @@
 import UIKit
 import FirebaseAuth
 
-struct Account: Codable {
+struct User: Codable {
     let id: Int
     let firebaseId: String
     let email: String
@@ -51,7 +51,7 @@ struct AccountRow {
 }
 class AccountController: BaseFormViewController {
     
-    var account: Account?
+    var account: User?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -76,7 +76,7 @@ class AccountController: BaseFormViewController {
             self.account = user
 
         } else {
-            self.account = Account(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date())
+            self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date())
         }
         // Update UI on main thread
         DispatchQueue.main.async {

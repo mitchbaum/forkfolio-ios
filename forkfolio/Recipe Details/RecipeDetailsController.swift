@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import FirebaseAuth
 
 class RecipeDetailsController: UIViewController {
 
@@ -28,10 +29,7 @@ class RecipeDetailsController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor.lightBg
         navigationItem.title = recipe.title
-        let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))
-        editButton.tintColor = UIColor.olive
-        navigationItem.rightBarButtonItem = editButton
-        
+
         setupUI()
         configure(with: recipe)
     }
@@ -46,7 +44,12 @@ class RecipeDetailsController: UIViewController {
     }
     
     func configure(with recipe: HomeRecipe) {
-
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        if recipe.ownerId == uid {
+            let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))
+            editButton.tintColor = UIColor.olive
+            navigationItem.rightBarButtonItem = editButton
+        }
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill
