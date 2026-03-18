@@ -21,18 +21,8 @@ class RecipeCell: UICollectionViewCell {
     
     func configure(with recipe: HomeRecipe) {
         textOverlay.text = recipe.title
-        
-        guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
-        
-        // Fetch image asynchronously
-        URLSession.shared.dataTask(with: url) { data, response, error in
-            guard let data = data, error == nil, let image = UIImage(data: data) else { return }
-            DispatchQueue.main.async {
-                self.coverImage.image = image
-                self.coverImage.contentMode = .scaleAspectFill
-
-            }
-        }.resume()
+        coverImage.contentMode = .scaleAspectFill
+        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
     }
     
     let contentContainer: UIView = {
@@ -58,7 +48,7 @@ class RecipeCell: UICollectionViewCell {
         label.text = "--"
         label.textColor = UIColor.brown
         label.textAlignment = .center
-        label.font = UIFont(name: "SourceSansPro-Light", size: 16)!
+        label.font = UIFont(name: "SourceSansPro-Light", size: 15)!
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         label.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)

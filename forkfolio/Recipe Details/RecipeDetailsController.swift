@@ -49,17 +49,8 @@ class RecipeDetailsController: UIViewController {
 
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
-        guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
-        
-        // Fetch image asynchronously
-        URLSession.shared.dataTask(with: url) { data, response, error in
-            guard let data = data, error == nil, let image = UIImage(data: data) else { return }
-            DispatchQueue.main.async {
-                self.coverImage.image = image
-                self.coverImage.contentMode = .scaleAspectFill
-
-            }
-        }.resume()
+        coverImage.contentMode = .scaleAspectFill
+        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
     }
 
     @objc func editTapped() {
@@ -96,7 +87,7 @@ class RecipeDetailsController: UIViewController {
         tv.delegate = self
         tv.separatorStyle = .singleLine
         tv.separatorColor = UIColor.olive
-        tv.backgroundColor = UIColor.blue
+        tv.backgroundColor = UIColor.lightBg
         tv.isScrollEnabled = false
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
@@ -127,9 +118,7 @@ class RecipeDetailsController: UIViewController {
         textView.backgroundColor = UIColor.lightBg
         textView.tintColor = UIColor.olive
         textView.font = UIFont.systemFont(ofSize: 15)
-        textView.layer.borderWidth = 1;
-        textView.layer.borderColor = UIColor.olive.cgColor
-        textView.textContainerInset = UIEdgeInsets(top: 8, left: 5, bottom: 8, right: 5)
+        textView.textContainerInset = UIEdgeInsets(top: 0, left: 2, bottom: 8, right: 2)
         textView.layer.cornerRadius = 11;
         textView.isScrollEnabled = false
         textView.translatesAutoresizingMaskIntoConstraints = false
