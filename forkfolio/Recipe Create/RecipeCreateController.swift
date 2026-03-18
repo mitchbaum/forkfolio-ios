@@ -30,6 +30,7 @@ class RecipeCreateController: BaseFormViewController {
         self.editingRecipe = editing
         if editing != nil {
             titleTextField.text = editingRecipe?.title
+            importButton.isHidden = true
             ingredients = editingRecipe?.ingredients ?? [""]
             steps = editingRecipe?.steps ?? [""]
             if let notes = editingRecipe?.notes, !notes.isEmpty {
@@ -55,6 +56,7 @@ class RecipeCreateController: BaseFormViewController {
         setupUI()
         if let recipe = editingRecipe {
             navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
+            privacyToggle.isOn = editingRecipe?.isPrivate == true
             loadImage(with: recipe)
         }
     }

@@ -65,6 +65,7 @@ class RecipeDetailsController: UIViewController {
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
+        privacyLabel.setAccent(text: recipe.isPrivate ? "Private" : "Public", icon: recipe.isPrivate ? "lock.fill" : "lock.open.fill")
     }
     
     @objc private func assignCookbook() {

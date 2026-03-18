@@ -15,6 +15,20 @@ extension UIView {
             label.text = text
         }
     }
+    
+    func setAccentIcon(_ iconName: String, isSystemIcon: Bool = true) {
+        guard let stack = self as? UIStackView,
+              let imageView = stack.arrangedSubviews.compactMap({ $0 as? UIImageView }).first else { return }
+        let image = isSystemIcon
+            ? UIImage(systemName: iconName)
+            : UIImage(named: iconName)?.withRenderingMode(.alwaysTemplate)
+        imageView.image = image
+    }
+
+    func setAccent(text: String, icon: String, isSystemIcon: Bool = true) {
+        setAccentText(text)
+        setAccentIcon(icon, isSystemIcon: isSystemIcon)
+    }
 }
 
 struct ForkLabel {
