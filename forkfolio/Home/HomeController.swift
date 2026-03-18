@@ -12,6 +12,7 @@ struct HomeRecipe {
     let id: Int
     let title: String
     let imageUrl: String?
+    let recipeUrl: String?
     let ownerId: String
     let ingredients: [String]
     let steps: [String]
@@ -110,7 +111,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     private func loadRecipes() {
         recipes = [
-            HomeRecipe(id: 1, title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
+            HomeRecipe(id: 1, title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", recipeUrl: "https://www.smartschoolhouse.com/easy-recipe/chicken-and-broccoli-pasta",  ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
                                                                                                                                                                                           "2 tablespoons butter", "3 cloves garlic, minced",
                                                                                                                                                                                           "2 tablespoons all-purpose flour", "1 cup chicken broth",
                                                                                                                                                                                           "¾ cup milk", "¼ teaspoon dried parsley", "¼ teaspoon salt, or to taste",

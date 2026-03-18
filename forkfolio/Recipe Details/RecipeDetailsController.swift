@@ -47,6 +47,8 @@ class RecipeDetailsController: UIViewController {
         stepsTableView.layoutIfNeeded()
         stepsTableHeightConstraint.constant = stepsTableView.contentSize.height
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
+        linkButton.addTarget(self, action: #selector(openUrl), for: .touchUpInside)
+        shareButton.addTarget(self, action: #selector(openShare), for: .touchUpInside)
 
         ingredientsTableView.layoutIfNeeded()
         ingredientsTableHeightConstraint.constant = ingredientsTableView.contentSize.height
@@ -80,6 +82,18 @@ class RecipeDetailsController: UIViewController {
         }
         let nav = UINavigationController(rootViewController: vc)
         present(nav, animated: true)
+    }
+    
+    @objc func openUrl() {
+        guard let urlString = recipe.recipeUrl, let url = URL(string: urlString) else { return }
+        UIApplication.shared.open(url)
+    }
+    
+    @objc func openShare() {
+        guard let urlString = recipe.recipeUrl, let url = URL(string: urlString) else { return }
+        let activityItems: [Any] = ["Check out my Fork! \(recipe.title)", url]
+        let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        present(activityVC, animated: true)
     }
 
     @objc func editTapped() {
