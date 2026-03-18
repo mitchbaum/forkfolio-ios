@@ -100,7 +100,7 @@ class RecipeDetailsController: UIViewController {
         tv.register(DetailsStepCell.self, forCellReuseIdentifier: DetailsStepCell.reuseID)
         tv.dataSource = self
         tv.delegate = self
-        tv.backgroundColor = UIColor.red
+        tv.backgroundColor = UIColor.lightBg
         tv.separatorStyle = .singleLine
         tv.separatorColor = UIColor.olive
         tv.isScrollEnabled = false

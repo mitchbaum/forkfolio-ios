@@ -12,7 +12,7 @@ extension CookbooksController {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
         let recipesController = HomeController()
-        recipesController.controllerTitle = cookbook
+        recipesController.controllerTitle = cookbook.title
         navigationController?.pushViewController(recipesController, animated: true)
         navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
         tableView.deselectRow(at: indexPath, animated: true)
@@ -36,16 +36,16 @@ extension CookbooksController {
     }
  
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-            let cell = tableView.dequeueReusableCell(withIdentifier: CookbookCell.reuseID, for: indexPath) as! CookbookCell
-            let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
-            cell.title.text = cookbook
-            return cell
+        let cell = tableView.dequeueReusableCell(withIdentifier: CookbookCell.reuseID, for: indexPath) as! CookbookCell
+        let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
+        cell.title.text = cookbook.title
+        return cell
     }
     
     override func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let edit = UIContextualAction(style: .normal, title: "Edit") { [weak self] _, _, completion in
             let cookbook = self!.isSearching ? self!.filteredCookbooks[indexPath.item] : self!.cookbooks[indexPath.item]
-            print("Opening cookbook: \(cookbook ?? "")")
+            print("Opening cookbook: \(cookbook.title ?? "")")
             let editCookbookController = EditCookbookController(editingCookbook: cookbook)
             let navController = CustomNavigationController(rootViewController: editCookbookController)
             if let sheet = navController.sheetPresentationController {

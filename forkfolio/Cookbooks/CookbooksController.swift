@@ -6,6 +6,13 @@
 //
 import UIKit
 
+struct Cookbook {
+    let id: Int
+    let ownerId: String
+    let title: String
+    let createdAt: Date
+    let updatedAt: Date
+}
 enum CookbooksSort: String, CaseIterable {
     case alphabetical = "Alphabetical"
     case lastModified = "Last Modified"
@@ -14,8 +21,14 @@ enum CookbooksSort: String, CaseIterable {
 }
 class CookbooksController: UITableViewController, UISearchResultsUpdating {
 
-    var cookbooks = ["Lunch", "Dinner", "Special Occasion", "Desserts", "Family Secrets"]
-    var filteredCookbooks: [String] = []
+    var cookbooks: [Cookbook] = [
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Dinner", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Special Occasion", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Desserts", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Family Secrets", createdAt: Date(), updatedAt: Date())
+    ]
+    var filteredCookbooks: [Cookbook] = []
 
 
     var searchController: UISearchController!
@@ -86,29 +99,22 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
     }
     
     private func applySort() {
-//        switch selectedSort {
-//            case .alphabetical:
-//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-//
-//            case .lastModified:
-//                //recipes.sort { $0.lastModified > $1.lastModified }
-//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-//
-//            case .oldestFirst:
-//                //recipes.sort { $0.createdAt < $1.createdAt }
-//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-//
-//            case .newestFirst:
-//                //recipes.sort { $0.createdAt > $1.createdAt }
-//                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-//            }
-//
-//        tableView.reloadData()
+        switch selectedSort {
+            case .alphabetical:
+                cookbooks.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            case .lastModified:
+                cookbooks.sort { $0.updatedAt > $1.updatedAt }
+            case .oldestFirst:
+                cookbooks.sort { $0.createdAt < $1.createdAt }
+            case .newestFirst:
+                cookbooks.sort { $0.createdAt > $1.createdAt }
+            }
+        tableView.reloadData()
     }
     
     func updateSearchResults(for searchController: UISearchController) {
         guard let query = searchController.searchBar.text?.lowercased() else { return }
-        filteredCookbooks = cookbooks.filter { $0.lowercased().contains(query) }
+        filteredCookbooks = cookbooks.filter { $0.title.lowercased().contains(query) }
         tableView.reloadData()
     }
     

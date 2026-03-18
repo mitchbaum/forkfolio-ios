@@ -9,14 +9,14 @@ import UIKit
 
 class EditCookbookController: BaseFormViewController {
     
-    let cookbook: String?
+    let cookbook: Cookbook?
     
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     
-    init(editingCookbook: String?) {
+    init(editingCookbook: Cookbook?) {
         self.cookbook = editingCookbook
         if editingCookbook != nil {
-            titleTextField.text = editingCookbook
+            titleTextField.text = editingCookbook?.title
         }
         super.init(nibName: nil, bundle: nil)
     }

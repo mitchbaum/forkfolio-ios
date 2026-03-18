@@ -9,13 +9,14 @@ import UIKit
 import FirebaseAuth
 
 struct HomeRecipe {
-    let id: String
+    let id: Int
     let title: String
     let imageUrl: String?
     let ownerId: String
     let ingredients: [String]
     let steps: [String]
     let notes: String?
+    let isPrivate: Bool
     let createdAt: Date
     let updatedAt: Date
 }
@@ -94,20 +95,13 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         switch selectedSort {
             case .alphabetical:
                 recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-
             case .lastModified:
-                //recipes.sort { $0.lastModified > $1.lastModified }
-                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-
+                recipes.sort { $0.updatedAt > $1.updatedAt }
             case .oldestFirst:
-                //recipes.sort { $0.createdAt < $1.createdAt }
-                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-
+                recipes.sort { $0.createdAt < $1.createdAt }
             case .newestFirst:
-                //recipes.sort { $0.createdAt > $1.createdAt }
-                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+                recipes.sort { $0.createdAt > $1.createdAt }
             }
-
         collectionView.reloadData()
     }
 
@@ -115,7 +109,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     private func loadRecipes() {
         recipes = [
-            HomeRecipe(id: "1", title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
+            HomeRecipe(id: 1, title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
                                                                                                                                                                                           "2 tablespoons butter", "3 cloves garlic, minced",
                                                                                                                                                                                           "2 tablespoons all-purpose flour", "1 cup chicken broth",
                                                                                                                                                                                           "¾ cup milk", "¼ teaspoon dried parsley", "¼ teaspoon salt, or to taste",
@@ -127,13 +121,13 @@ class HomeController: UIViewController, UISearchResultsUpdating {
                                                                                                                                                                                                     "Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.",
                                                                                                                                                                                                     "Stir in parsley, salt, and pepper. Remove from heat and stir in Parmesan cheese until melted.",
                                                                                                                                                                                                     "Toss cooked pasta with the sauce and serve."
-                                                                                                                                                                                                  ], notes: "Dont forget to warm up the overn! Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.",  createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "2", title: "Burger", imageUrl: "https://assets.epicurious.com/photos/556dd2d1d8348b711704fee9/1:1/w_1920,c_limit/56389604_insanity-burger_6x4.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "3", title: "Sandwich", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "4", title: "Pizza", imageUrl: "https://feelgoodfoodie.net/wp-content/uploads/2021/02/Sheet-Pan-Pizza-6.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "5", title: "French Fries with Ketchup and Mustard", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "6", title: "Ice Cream", imageUrl: "https://barefeetinthekitchen.com/wp-content/uploads/2018/05/Easiest-Ice-Cream-1-1-of-1-1024x731.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date()),
-            HomeRecipe(id: "7", title: "Muffins", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", createdAt: Date(), updatedAt: Date())
+                                                                                                                                                                                                  ], notes: "Dont forget to warm up the overn! Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.", isPrivate: false,  createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 2, title: "Burger", imageUrl: "https://assets.epicurious.com/photos/556dd2d1d8348b711704fee9/1:1/w_1920,c_limit/56389604_insanity-burger_6x4.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"",  isPrivate: false, createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 3, title: "Sandwich", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"",  isPrivate: false, createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 4, title: "Pizza", imageUrl: "https://feelgoodfoodie.net/wp-content/uploads/2021/02/Sheet-Pan-Pizza-6.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"",  isPrivate: false, createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 5, title: "French Fries with Ketchup and Mustard", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"",  isPrivate: false, createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 6, title: "Ice Cream", imageUrl: "https://barefeetinthekitchen.com/wp-content/uploads/2018/05/Easiest-Ice-Cream-1-1-of-1-1024x731.jpg", ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", isPrivate: true, createdAt: Date(), updatedAt: Date()),
+            HomeRecipe(id: 7, title: "Muffins", imageUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes:"", isPrivate: true, createdAt: Date(), updatedAt: Date())
 
         ]
         collectionView.reloadData()
