@@ -22,7 +22,7 @@ class RecipeCreateController: BaseFormViewController {
     var editingRecipe: HomeRecipe?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
-    var cookbooks: [String] = []
+    var cookbooks: [Cookbook] = []
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
@@ -101,7 +101,7 @@ class RecipeCreateController: BaseFormViewController {
             self?.cookbooks = assignedCookbooks
             print("assigned Cookbooks", self?.cookbooks)
             if assignedCookbooks.count > 0 {
-                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.joined(separator: ", ")
+                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
                 self?.cookbookLabel.setAccentText(cbLabel)
             } else {
                 self?.cookbookLabel.setAccentText("Cookbook Not Assigned")

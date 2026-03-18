@@ -8,11 +8,17 @@
 import UIKit
 
 class AssignCookbookController: UITableViewController {
-    var onAssign: (([String]) -> Void)?
-    var cookbooks = ["Lunch", "Dinner", "Special Occasion", "Desserts", "Family Secrets"]
-    var assignedCookbooks: [String]
+    var onAssign: (([Cookbook]) -> Void)?
+    var cookbooks: [Cookbook] = [
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 2, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Dinner", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 3, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Special Occasion", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 4, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Desserts", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 5, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Family Secrets", createdAt: Date(), updatedAt: Date())
+    ]
+    var assignedCookbooks: [Cookbook]
     
-    init(assigned: [String]) {
+    init(assigned: [Cookbook]) {
        self.assignedCookbooks = assigned
        super.init(style: .plain)
     }
@@ -34,8 +40,8 @@ class AssignCookbookController: UITableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let book = cookbooks[indexPath.row]
         let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-        cell.textLabel?.text = book
-        cell.accessoryType = assignedCookbooks.contains(book)  ? .checkmark : .none
+        cell.textLabel?.text = book.title
+        cell.accessoryType = assignedCookbooks.contains(where: { $0.id == book.id })  ? .checkmark : .none
         cell.tintColor = UIColor.olive
         cell.textLabel?.textColor = UIColor.brown
         cell.backgroundColor = UIColor.lightBg
@@ -46,7 +52,7 @@ class AssignCookbookController: UITableViewController {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let book = cookbooks[indexPath.row]
-        if let index = assignedCookbooks.firstIndex(of: book) {
+        if let index = assignedCookbooks.firstIndex(where: { $0.id == book.id}) {
             assignedCookbooks.remove(at: index)
         } else {
             assignedCookbooks.append(book)

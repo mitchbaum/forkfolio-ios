@@ -12,6 +12,14 @@ class RecipeDetailsController: UIViewController {
 
     let recipe: HomeRecipe
 
+    var cookbooks: [Cookbook] = [
+        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 2, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Dinner", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 3, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Special Occasion", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 4, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Desserts", createdAt: Date(), updatedAt: Date()),
+        Cookbook(id: 5, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Family Secrets", createdAt: Date(), updatedAt: Date())
+    ]
+    
     private var ingredientsTableHeightConstraint: NSLayoutConstraint!
     private var stepsTableHeightConstraint: NSLayoutConstraint!
 
@@ -38,6 +46,7 @@ class RecipeDetailsController: UIViewController {
         super.viewDidLayoutSubviews()
         stepsTableView.layoutIfNeeded()
         stepsTableHeightConstraint.constant = stepsTableView.contentSize.height
+        cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
 
         ingredientsTableView.layoutIfNeeded()
         ingredientsTableHeightConstraint.constant = ingredientsTableView.contentSize.height
@@ -54,6 +63,23 @@ class RecipeDetailsController: UIViewController {
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
+    }
+    
+    @objc private func assignCookbook() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let vc = AssignCookbookController(assigned: recipe.cookbooks)
+        vc.onAssign = { [weak self] assignedCookbooks in
+            self?.cookbooks = assignedCookbooks
+            print("assigned Cookbooks", self?.cookbooks)
+            if assignedCookbooks.count > 0 {
+                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
+                self?.cookbookLabel.setAccentText(cbLabel)
+            } else {
+                self?.cookbookLabel.setAccentText("Cookbook Not Assigned")
+            }
+        }
+        let nav = UINavigationController(rootViewController: vc)
+        present(nav, animated: true)
     }
 
     @objc func editTapped() {
