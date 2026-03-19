@@ -6,7 +6,7 @@
 //
 import UIKit
 
-struct Cookbook {
+struct Cookbook: Codable {
     let id: Int
     let ownerId: String
     let title: String

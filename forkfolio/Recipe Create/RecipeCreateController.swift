@@ -7,6 +7,7 @@
 
 import UIKit
 import PhotosUI
+import FirebaseAuth
 
 extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDelegate {
     func textViewDidBeginEditing(_ textView: UITextView) {
@@ -37,7 +38,7 @@ extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDele
 
 class RecipeCreateController: BaseFormViewController {
 
-    var editingRecipe: HomeRecipe?
+    var editingRecipe: Recipe?
     var selectedImage: UIImage?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
@@ -45,7 +46,7 @@ class RecipeCreateController: BaseFormViewController {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    init(editing: HomeRecipe?) {
+    init(editing: Recipe?) {
         self.editingRecipe = editing
         if editing != nil {
             titleTextField.text = editingRecipe?.title
@@ -86,7 +87,7 @@ class RecipeCreateController: BaseFormViewController {
         updateTableHeight()
     }
     
-    func loadImage(with recipe: HomeRecipe) {
+    func loadImage(with recipe: Recipe) {
         guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
         // Fetch image asynchronously
         URLSession.shared.dataTask(with: url) { data, response, error in
@@ -109,13 +110,28 @@ class RecipeCreateController: BaseFormViewController {
         let filledIngredients = ingredients.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard !filledIngredients.isEmpty else {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Please add at least one ingredient.")
-            
         }
+        let filledSteps = steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let notes = notesTextView.text == "e.g. Really good with warm bread." || notesTextView.text == "Begin typing..." ? "" : notesTextView.text ?? ""
         // TODO: persist recipe
         // saved image from user
         let imageData = selectedImage?.jpegData(compressionQuality: 0.8)
         
         print("Saving recipe: \(title), ingredients: \(filledIngredients)")
+        
+        Task {
+            // TODO: save cookbook Ids
+            let cookbookIds = [1, 3]
+            guard let uid = Auth.auth().currentUser?.uid else { return }
+            let (success, error, recipe) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
+            if let errorMessage = error {
+                Utilities.showDialog(on: self, title: "Failed to Save User", message: errorMessage)
+            }
+            if success, let recipe {
+                print("saved:", recipe)
+                dismiss(animated: true, completion: nil)
+            }
+        }
     }
     
     @objc private func photoTapped() {

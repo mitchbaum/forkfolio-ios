@@ -19,7 +19,7 @@ class RecipeCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func configure(with recipe: HomeRecipe) {
+    func configure(with recipe: Recipe) {
         textOverlay.text = recipe.title
         coverImage.contentMode = .scaleAspectFill
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
@@ -39,6 +39,7 @@ class RecipeCell: UICollectionViewCell {
         imageView.clipsToBounds = true
         imageView.contentMode = .scaleAspectFit
         imageView.layer.cornerRadius = 12
+        imageView.alpha = 0.90
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()

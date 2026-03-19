@@ -10,7 +10,7 @@ import FirebaseAuth
 
 class RecipeDetailsController: UIViewController {
 
-    let recipe: HomeRecipe
+    let recipe: Recipe
 
     var cookbooks: [Cookbook] = [
         Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
@@ -24,7 +24,7 @@ class RecipeDetailsController: UIViewController {
     private var stepsTableHeightConstraint: NSLayoutConstraint!
 
     
-    init(recipe: HomeRecipe) {
+    init(recipe: Recipe) {
         self.recipe = recipe
         super.init(nibName: nil, bundle: nil)
     }
@@ -54,7 +54,7 @@ class RecipeDetailsController: UIViewController {
         ingredientsTableHeightConstraint.constant = ingredientsTableView.contentSize.height
     }
     
-    func configure(with recipe: HomeRecipe) {
+    func configure(with recipe: Recipe) {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if recipe.ownerId == uid {
             let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))

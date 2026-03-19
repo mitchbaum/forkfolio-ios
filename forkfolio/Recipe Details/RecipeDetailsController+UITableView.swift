@@ -11,17 +11,19 @@ import UIKit
 extension RecipeDetailsController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        tableView === stepsTableView ? recipe.steps.count : recipe.ingredients.count
+        tableView === stepsTableView ? (recipe.steps?.count ?? 1) : (recipe.ingredients?.count ?? 1)
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if tableView === stepsTableView {
             let cell = tableView.dequeueReusableCell(withIdentifier: DetailsStepCell.reuseID, for: indexPath) as! DetailsStepCell
-            cell.configure(index: indexPath.row + 1, step: recipe.steps[indexPath.row])
+            let step = recipe.steps?[indexPath.row] ?? ""
+            cell.configure(index: indexPath.row + 1, step: step)
             return cell
         } else {
             let cell = tableView.dequeueReusableCell(withIdentifier: DetailsIngredientCell.reuseID, for: indexPath) as! DetailsIngredientCell
-            cell.configure(ingredient: recipe.ingredients[indexPath.row])
+            let ingredient = recipe.ingredients?[indexPath.row] ?? ""
+            cell.configure(ingredient: ingredient)
             return cell
             
         }
