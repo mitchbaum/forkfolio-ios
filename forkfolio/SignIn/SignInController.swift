@@ -54,11 +54,6 @@ class SignInController: BaseFormViewController {
     @objc func handleForgotPassoword() {
         let forgotPasswordController = ForgotPasswordController()
         let navController = CustomNavigationController(rootViewController: forgotPasswordController)
-        if let sheet = navController.sheetPresentationController {
-            sheet.detents = [.custom{ context in return 250 }, .large()] // Set to medium (half height) and large (full screen)
-            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
-            sheet.preferredCornerRadius = 16     // Optional: add corner radius
-        }
         self.present(navController, animated: true, completion: nil)
     }
     

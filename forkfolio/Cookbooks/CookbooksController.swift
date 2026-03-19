@@ -72,11 +72,6 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let editCookbookController = EditCookbookController(editingCookbook: nil)
         let nav = UINavigationController(rootViewController: editCookbookController)
-        if let sheet = nav.sheetPresentationController {
-            sheet.detents = [.custom{ context in return 300 }, .large()] // Set to medium (half height) and large (full screen)
-            sheet.prefersGrabberVisible = true   // Show grabber at the top of the modal
-            sheet.preferredCornerRadius = 16     // Optional: add corner radius
-        }
         self.present(nav, animated: true, completion: nil)
     }
     
@@ -91,7 +86,6 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
 
         if let sheet = nav.sheetPresentationController {
             sheet.detents = [.custom { _ in 250 }]
-            sheet.prefersGrabberVisible = true
             sheet.preferredCornerRadius = 16
         }
 

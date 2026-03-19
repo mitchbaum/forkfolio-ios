@@ -86,7 +86,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
 
         if let sheet = nav.sheetPresentationController {
             sheet.detents = [.custom { _ in 250 }]
-            sheet.prefersGrabberVisible = true
             sheet.preferredCornerRadius = 16
         }
 

@@ -23,8 +23,7 @@ class EditCookbookController: BaseFormViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        navigationItem.title = "Edit Cookbook"
+        navigationItem.title = "\(cookbook != nil ? "Edit" : "Create") Cookbook"
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .plain, target: self, action: #selector(handleSave))
 
