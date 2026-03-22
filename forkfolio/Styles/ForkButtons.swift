@@ -7,6 +7,11 @@
 
 import UIKit
 
+extension UIButton {
+    func setFillTitle(_ title: String) {
+        setTitle(title, for: .normal)
+    }
+}
 
 struct ForkButton {
 

@@ -150,10 +150,10 @@ class RecipeCreateController: BaseFormViewController {
             self?.cookbooks = assignedCookbooks
             print("assigned Cookbooks", self?.cookbooks)
             if assignedCookbooks.count > 0 {
-                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
-                self?.cookbookLabel.setAccentText(cbLabel)
+                let cbLabel = assignedCookbooks.count > 1 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
+                self?.cookbookButton.setFillTitle(cbLabel)
             } else {
-                self?.cookbookLabel.setAccentText("Cookbook Not Assigned")
+                self?.cookbookButton.setFillTitle("Assign")
             }
         }
         let nav = UINavigationController(rootViewController: vc)
@@ -255,11 +255,10 @@ class RecipeCreateController: BaseFormViewController {
     }()
      
     let titleTextField = ForkTextField.make(placeholder: "Title")
-    let cookbookLabel = ForkLabel.accent(text: "Cookbook Not Assigned", icon: "books.vertical.fill")
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
     let importButton = ForkButton.fill(title: "Import", imageName: "square.and.arrow.down.fill")
 
-    let privacyLabel = ForkLabel.makeBig(text: "Private")
+    let privacyLabel = ForkLabel.make(text: "Private")
     lazy var privacyToggle: UISwitch = {
         let toggle = UISwitch()
         toggle.onTintColor = UIColor.olive
@@ -386,8 +385,6 @@ class RecipeCreateController: BaseFormViewController {
  
         contentView.addSubview(photoStack)
         contentView.addSubview(selectedPhotoView)
-        contentView.addSubview(privacyLabel)
-        contentView.addSubview(privacyToggle)
         contentView.addSubview(ingredientsHeader)
         contentView.addSubview(ingredientsTableView)
         contentView.addSubview(stepsHeader)
@@ -419,15 +416,9 @@ class RecipeCreateController: BaseFormViewController {
             selectedPhotoView.leadingAnchor.constraint(equalTo: photoStack.leadingAnchor),
             selectedPhotoView.widthAnchor.constraint(equalToConstant: 120),
             selectedPhotoView.heightAnchor.constraint(equalToConstant: 120),
- 
-            privacyLabel.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 16),
-            privacyLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            
-            privacyToggle.topAnchor.constraint(equalTo: photoStack.bottomAnchor, constant: 16),
-            privacyToggle.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             
             // Ingredients section
-            ingredientsHeader.topAnchor.constraint(equalTo: privacyLabel.bottomAnchor, constant: 16),
+            ingredientsHeader.topAnchor.constraint(equalTo: selectedPhotoView.bottomAnchor, constant: 16),
             ingredientsHeader.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
  
             ingredientsTableView.topAnchor.constraint(equalTo: ingredientsHeader.bottomAnchor, constant: 10),
@@ -458,7 +449,14 @@ class RecipeCreateController: BaseFormViewController {
          let view = UIView()
          view.translatesAutoresizingMaskIntoConstraints = false
          
-         let topStack = UIStackView(arrangedSubviews: [titleTextField, cookbookLabel])
+         let privacyRow = UIStackView(arrangedSubviews: [privacyLabel, privacyToggle])
+         privacyRow.axis = .horizontal
+         privacyRow.alignment = .center
+         privacyRow.distribution = .fill
+         privacyRow.spacing = 8
+         privacyRow.translatesAutoresizingMaskIntoConstraints = false
+         
+         let topStack = UIStackView(arrangedSubviews: [titleTextField, privacyRow])
          topStack.axis = .vertical
          topStack.spacing = 5
          topStack.alignment = .fill
@@ -474,7 +472,7 @@ class RecipeCreateController: BaseFormViewController {
          bottomStack.translatesAutoresizingMaskIntoConstraints = false
          view.addSubview(bottomStack)
          titleTextField.heightAnchor.constraint(equalToConstant: 44).isActive = true
-         cookbookLabel.heightAnchor.constraint(equalToConstant: 30).isActive = true
+         privacyRow.heightAnchor.constraint(equalToConstant: 30).isActive = true
 
          NSLayoutConstraint.activate([
            topStack.topAnchor.constraint(equalTo: view.topAnchor),
