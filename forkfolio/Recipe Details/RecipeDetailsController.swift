@@ -7,7 +7,16 @@
 
 import UIKit
 import FirebaseAuth
-
+extension RecipeDetailsController: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }
+        if scrollView.contentOffset.y > 10 {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
+        } else {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title ?? "", style: .plain, target: nil, action: nil)
+        }
+    }
+}
 class RecipeDetailsController: UIViewController {
 
     let recipe: Recipe
@@ -52,6 +61,20 @@ class RecipeDetailsController: UIViewController {
 
         ingredientsTableView.layoutIfNeeded()
         ingredientsTableHeightConstraint.constant = ingredientsTableView.contentSize.height
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let previousVC = navigationController?.viewControllers.dropLast().last {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title, style: .plain, target: nil, action: nil)
+        }
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if let previousVC = navigationController?.viewControllers.dropLast().last {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title, style: .plain, target: nil, action: nil)
+        }
     }
     
     func configure(with recipe: Recipe) {
@@ -171,6 +194,7 @@ class RecipeDetailsController: UIViewController {
     
     func setupUI() {
         let scrollView = KeyboardAwareScrollView()
+        scrollView.delegate = self
         view.addSubview(scrollView)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),

@@ -8,7 +8,7 @@
 import UIKit
 
 extension CookbooksController {
- 
+    
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
         let recipesController = HomeController()
@@ -54,5 +54,6 @@ extension CookbooksController {
         edit.backgroundColor = UIColor.olive
         return UISwipeActionsConfiguration(actions: [edit])
     }
+    
  
 }

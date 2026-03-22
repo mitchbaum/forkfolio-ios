@@ -51,7 +51,8 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         sortButton.tintColor = UIColor.olive
         navigationItem.rightBarButtonItem = sortButton
         view.backgroundColor = UIColor.lightBg
-        
+        collectionView.delegate = self
+
         if let saved = UserDefaults.standard.string(forKey: "recipeSort"),
            let sort = RecipeSort(rawValue: saved) {
             selectedSort = sort
@@ -132,6 +133,15 @@ class HomeController: UIViewController, UISearchResultsUpdating {
 
         ]
         collectionView.reloadData()
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }
+        if scrollView.contentOffset.y > -120.0 {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
+        } else {
+            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title ?? "", style: .plain, target: nil, action: nil)
+        }
     }
     
     func updateSearchResults(for searchController: UISearchController) {
