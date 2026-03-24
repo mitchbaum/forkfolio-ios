@@ -111,8 +111,8 @@ class AccountController: BaseFormViewController {
     @objc func handleEditAccount() {
         let editAccountController = EditAccountController(editingAccount: account)
         let navController = CustomNavigationController(rootViewController: editAccountController)
-        editAccountController.onSave = { [weak self] updatedUser in
-            self?.account = updatedUser
+        editAccountController.onSave = { [weak self] resUser in
+            self?.account = resUser
             self?.updateUI()
         }
         self.present(navController, animated: true, completion: nil)

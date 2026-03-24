@@ -6,11 +6,13 @@
 //
 
 import UIKit
+import FirebaseAuth
 
 class EditCookbookController: BaseFormViewController {
     
     let cookbook: Cookbook?
-    
+    var onSave: ((Cookbook) -> Void)?
+
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     
     init(editingCookbook: Cookbook?) {
@@ -32,8 +34,26 @@ class EditCookbookController: BaseFormViewController {
     
     
     @objc func handleSave(sender: UIButton) {
+        guard let title = titleTextField.text, !title.isEmpty else {
+            return Utilities.showDialog(on: self, title: "Save Failed", message: "Cookbook title cannot be blank")
+        }
         Task {
-           print("saving cookbook")
+            guard let uid = Auth.auth().currentUser?.uid else { return }
+            let (success, error, res): (Bool, String?, Cookbook?)
+            if let cookbook = self.cookbook {
+                (success, error, res) = await cookbooksApi.updateCookbook(cookbookId: cookbook.id, ownerId: uid, title: title)
+            } else {
+                (success, error, res) = await cookbooksApi.createCookbook(ownerId: uid, title: title)
+            }
+            if let errorMessage = error {
+                Utilities.showDialog(on: self, title: "Failed to Save Cookbook", message: errorMessage)
+            }
+            if success, let res {
+                await MainActor.run {
+                    onSave?(res)
+                    dismiss(animated: true)
+                }
+            }
         }
     }
     

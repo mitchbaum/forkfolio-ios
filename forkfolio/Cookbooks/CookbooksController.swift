@@ -43,12 +43,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
         let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
-        let plusButton = UIBarButtonItem(
-            image: UIImage(systemName: "plus"),
-            style: .plain,
-            target: self,
-            action: #selector(handleAddCookbook)
-        )
+        let plusButton = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(handleAddCookbook))
         sortButton.tintColor = UIColor.olive
         plusButton.tintColor = UIColor.olive
         navigationItem.rightBarButtonItems = [plusButton, sortButton]
@@ -72,6 +67,10 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let editCookbookController = EditCookbookController(editingCookbook: nil)
         let nav = UINavigationController(rootViewController: editCookbookController)
+        editCookbookController.onSave = { [weak self] newCookbook in
+            self?.cookbooks.append(newCookbook)
+            self?.tableView.reloadData()
+        }
         self.present(nav, animated: true, completion: nil)
     }
     

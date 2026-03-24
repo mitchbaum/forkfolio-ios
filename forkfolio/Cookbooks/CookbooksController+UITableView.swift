@@ -45,9 +45,17 @@ extension CookbooksController {
     override func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let edit = UIContextualAction(style: .normal, title: "Edit") { [weak self] _, _, completion in
             let cookbook = self!.isSearching ? self!.filteredCookbooks[indexPath.item] : self!.cookbooks[indexPath.item]
-            print("Opening cookbook: \(cookbook.title ?? "")")
             let editCookbookController = EditCookbookController(editingCookbook: cookbook)
             let navController = CustomNavigationController(rootViewController: editCookbookController)
+            editCookbookController.onSave = { [weak self] editedCookbook in
+                if let index = self?.cookbooks.firstIndex(where: { $0.id == editedCookbook.id }) {
+                    self?.cookbooks[index] = editedCookbook
+                }
+                if let index = self?.filteredCookbooks.firstIndex(where: { $0.id == editedCookbook.id }) {
+                    self?.filteredCookbooks[index] = editedCookbook
+                }
+                self?.tableView.reloadData()
+            }
             self!.present(navController, animated: true, completion: nil)
             completion(true)
         }
