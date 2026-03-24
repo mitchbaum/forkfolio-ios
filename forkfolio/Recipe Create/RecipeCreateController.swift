@@ -150,7 +150,7 @@ class RecipeCreateController: BaseFormViewController {
             self?.cookbooks = assignedCookbooks
             print("assigned Cookbooks", self?.cookbooks)
             if assignedCookbooks.count > 0 {
-                let cbLabel = assignedCookbooks.count > 1 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
+                let cbLabel = assignedCookbooks.count > 1 ? "\(assignedCookbooks.count) Assigned" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
                 self?.cookbookButton.setFillTitle(cbLabel)
             } else {
                 self?.cookbookButton.setFillTitle("Assign")
@@ -256,7 +256,7 @@ class RecipeCreateController: BaseFormViewController {
      
     let titleTextField = ForkTextField.make(placeholder: "Title")
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
-    let importButton = ForkButton.fill(title: "Import", imageName: "square.and.arrow.down.fill")
+    let importButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.down.fill")
 
     let privacyLabel = ForkLabel.make(text: "Private")
     lazy var privacyToggle: UISwitch = {
@@ -449,14 +449,15 @@ class RecipeCreateController: BaseFormViewController {
          let view = UIView()
          view.translatesAutoresizingMaskIntoConstraints = false
          
-         let privacyRow = UIStackView(arrangedSubviews: [privacyLabel, privacyToggle])
-         privacyRow.axis = .horizontal
-         privacyRow.alignment = .center
-         privacyRow.distribution = .fill
-         privacyRow.spacing = 8
-         privacyRow.translatesAutoresizingMaskIntoConstraints = false
-         
-         let topStack = UIStackView(arrangedSubviews: [titleTextField, privacyRow])
+         let btnRow = UIStackView(arrangedSubviews: [cookbookButton, importButton])
+         btnRow.axis = .horizontal
+         btnRow.spacing = 10
+         btnRow.alignment = .fill
+         btnRow.distribution = .fill
+         btnRow.translatesAutoresizingMaskIntoConstraints = false
+         importButton.widthAnchor.constraint(equalToConstant: 50).isActive = true
+
+         let topStack = UIStackView(arrangedSubviews: [titleTextField, btnRow])
          topStack.axis = .vertical
          topStack.spacing = 5
          topStack.alignment = .fill
@@ -464,15 +465,15 @@ class RecipeCreateController: BaseFormViewController {
          topStack.translatesAutoresizingMaskIntoConstraints = false
          view.addSubview(topStack)
          
-         let bottomStack = UIStackView(arrangedSubviews: [cookbookButton, importButton])
+         let bottomStack = UIStackView(arrangedSubviews: [privacyLabel, privacyToggle])
          bottomStack.axis = .horizontal
-         bottomStack.spacing = 10
-         bottomStack.alignment = .fill
-         bottomStack.distribution = .fillEqually
+         bottomStack.alignment = .center
+         bottomStack.distribution = .fill
+         bottomStack.spacing = 8
          bottomStack.translatesAutoresizingMaskIntoConstraints = false
          view.addSubview(bottomStack)
-         titleTextField.heightAnchor.constraint(equalToConstant: 44).isActive = true
-         privacyRow.heightAnchor.constraint(equalToConstant: 30).isActive = true
+         titleTextField.heightAnchor.constraint(equalToConstant: 42).isActive = true
+         btnRow.heightAnchor.constraint(equalToConstant: 36).isActive = true
 
          NSLayoutConstraint.activate([
            topStack.topAnchor.constraint(equalTo: view.topAnchor),
