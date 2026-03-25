@@ -12,6 +12,7 @@ struct Cookbook: Codable {
     let title: String
     let createdAt: Date
     let updatedAt: Date
+    let recipeCount: Int
 }
 enum CookbooksSort: String, CaseIterable {
     case alphabetical = "Alphabetical"
@@ -21,13 +22,7 @@ enum CookbooksSort: String, CaseIterable {
 }
 class CookbooksController: UITableViewController, UISearchResultsUpdating {
 
-    var cookbooks: [Cookbook] = [
-        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 2, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Dinner", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 3, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Special Occasion", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 4, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Desserts", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 5, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Family Secrets", createdAt: Date(), updatedAt: Date())
-    ]
+    var cookbooks: [Cookbook] = CookbookStore.shared.cookbooks
     var filteredCookbooks: [Cookbook] = []
 
 
@@ -63,12 +58,19 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        cookbooks = CookbookStore.shared.cookbooks
+        tableView.reloadData()
+    }
+    
     @objc func handleAddCookbook() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let editCookbookController = EditCookbookController(editingCookbook: nil)
         let nav = UINavigationController(rootViewController: editCookbookController)
         editCookbookController.onSave = { [weak self] newCookbook in
-            self?.cookbooks.append(newCookbook)
+            CookbookStore.shared.add(newCookbook)
+            self?.cookbooks = CookbookStore.shared.cookbooks
             self?.tableView.reloadData()
         }
         self.present(nav, animated: true, completion: nil)

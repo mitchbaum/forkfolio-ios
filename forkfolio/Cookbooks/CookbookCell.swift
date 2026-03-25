@@ -38,7 +38,7 @@ class CookbookCell: UITableViewCell {
         return imageView
     }()
     let title = ForkLabel.makeBig(text: "Placeholder")
-    let subtitle = ForkLabel.accent(text: "14 Recipes", icon: nil)
+    let subtitle = ForkLabel.accent(text: "-- Recipes", icon: nil)
  
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)

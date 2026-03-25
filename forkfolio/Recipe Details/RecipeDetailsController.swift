@@ -21,14 +21,7 @@ class RecipeDetailsController: UIViewController {
 
     let recipe: Recipe
 
-    var cookbooks: [Cookbook] = [
-        Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 2, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Dinner", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 3, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Special Occasion", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 4, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Desserts", createdAt: Date(), updatedAt: Date()),
-        Cookbook(id: 5, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Family Secrets", createdAt: Date(), updatedAt: Date())
-    ]
-    
+    var assignedCookbooks: [Cookbook] = []
     private var ingredientsTableHeightConstraint: NSLayoutConstraint!
     private var stepsTableHeightConstraint: NSLayoutConstraint!
 
@@ -68,6 +61,10 @@ class RecipeDetailsController: UIViewController {
         if let previousVC = navigationController?.viewControllers.dropLast().last {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title, style: .plain, target: nil, action: nil)
         }
+        assignedCookbooks = assignedCookbooks.compactMap { assigned in
+            CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
+        }
+        assignedLabelText()
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -84,6 +81,7 @@ class RecipeDetailsController: UIViewController {
             editButton.tintColor = UIColor.olive
             navigationItem.rightBarButtonItem = editButton
         }
+        assignedCookbooks = recipe.cookbooks
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill
@@ -93,19 +91,23 @@ class RecipeDetailsController: UIViewController {
     
     @objc private func assignCookbook() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let vc = AssignCookbookController(assigned: recipe.cookbooks)
-        vc.onAssign = { [weak self] assignedCookbooks in
-            self?.cookbooks = assignedCookbooks
-            print("assigned Cookbooks", self?.cookbooks)
-            if assignedCookbooks.count > 0 {
-                let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
-                self?.cookbookLabel.setAccentText(cbLabel)
-            } else {
-                self?.cookbookLabel.setAccentText("Cookbook Not Assigned")
-            }
+        let vc = AssignCookbookController(assigned: assignedCookbooks)
+        vc.onAssign = { [weak self] assignedCookbooksRes in
+            self?.assignedCookbooks = assignedCookbooksRes
+            print("assigned Cookbooks", self?.assignedCookbooks)
+            self?.assignedLabelText()
         }
         let nav = UINavigationController(rootViewController: vc)
         present(nav, animated: true)
+    }
+    
+    func assignedLabelText() {
+        if assignedCookbooks.count > 0 {
+            let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
+            cookbookLabel.setAccentText(cbLabel)
+        } else {
+            cookbookLabel.setAccentText("Cookbook Not Assigned")
+        }
     }
     
     @objc func openUrl() {

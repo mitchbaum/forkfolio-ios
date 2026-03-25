@@ -8,6 +8,28 @@
 import UIKit
 
 class cookbooksApi {
+    static func fetchCookbooks() async -> (success: Bool, error: String?, cookbooks: [Cookbook]?) {
+        guard let url = URL(string: "http://localhost:3003/cookbook") else { return (false, "Invalid URL", nil)}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error", nil)
+            }
+            
+            let cookbooks = try JSONDecoder.api.decode([Cookbook].self, from: data)
+            
+            return (true, nil, cookbooks)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
     static func updateCookbook(cookbookId: Int, ownerId: String, title: String) async -> (success: Bool, error: String?, cookbook: Cookbook?) {
         guard let url = URL(string: "http://localhost:3003/cookbook/edit/\(cookbookId)") else { return (false, "Invalid URL", nil) }
         do {

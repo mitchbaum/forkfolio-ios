@@ -42,7 +42,7 @@ class RecipeCreateController: BaseFormViewController {
     var selectedImage: UIImage?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
-    var cookbooks: [Cookbook] = []
+    var assignedCookbooks: [Cookbook] = []
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
@@ -85,6 +85,10 @@ class RecipeCreateController: BaseFormViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         updateTableHeight()
+        assignedCookbooks = assignedCookbooks.compactMap { assigned in
+            CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
+        }
+        assignedButtonText()
     }
     
     func loadImage(with recipe: Recipe) {
@@ -121,7 +125,7 @@ class RecipeCreateController: BaseFormViewController {
         
         Task {
             // TODO: save cookbook Ids
-            let cookbookIds = [1, 3]
+            let cookbookIds = assignedCookbooks.map { $0.id }
             guard let uid = Auth.auth().currentUser?.uid else { return }
             let (success, error, recipe) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
             if let errorMessage = error {
@@ -145,19 +149,23 @@ class RecipeCreateController: BaseFormViewController {
     
     @objc private func assignCookbook() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let vc = AssignCookbookController(assigned: cookbooks)
-        vc.onAssign = { [weak self] assignedCookbooks in
-            self?.cookbooks = assignedCookbooks
-            print("assigned Cookbooks", self?.cookbooks)
-            if assignedCookbooks.count > 0 {
-                let cbLabel = assignedCookbooks.count > 1 ? "\(assignedCookbooks.count) Assigned" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
-                self?.cookbookButton.setFillTitle(cbLabel)
-            } else {
-                self?.cookbookButton.setFillTitle("Assign")
-            }
+        let vc = AssignCookbookController(assigned: assignedCookbooks)
+        vc.onAssign = { [weak self] assignedCookbooksRes in
+            self?.assignedCookbooks = assignedCookbooksRes
+            print("assigned Cookbooks", self?.assignedCookbooks)
+            self?.assignedButtonText()
         }
         let nav = UINavigationController(rootViewController: vc)
         present(nav, animated: true)
+    }
+    
+    func assignedButtonText() {
+        if assignedCookbooks.count > 0 {
+            let cbLabel = assignedCookbooks.count > 1 ? "\(assignedCookbooks.count) Assigned" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
+            cookbookButton.setFillTitle(cbLabel)
+        } else {
+            cookbookButton.setFillTitle("Assign")
+        }
     }
     
     @objc private func addIngredient() {

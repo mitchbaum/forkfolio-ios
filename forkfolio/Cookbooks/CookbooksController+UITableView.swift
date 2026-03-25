@@ -27,7 +27,7 @@ extension CookbooksController {
         if cookbooks.count == 0 {
             label.text = "\n\n\n Tap the plus button to create a cookbook!"
         }
-        label.textColor = UIColor.gray
+        label.textColor = UIColor.brown
         label.textAlignment = .center
         label.numberOfLines = 0
         label.contentMode = .scaleToFill
@@ -39,6 +39,8 @@ extension CookbooksController {
         let cell = tableView.dequeueReusableCell(withIdentifier: CookbookCell.reuseID, for: indexPath) as! CookbookCell
         let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
         cell.title.text = cookbook.title
+        let plural = cookbook.recipeCount == 1 ? "Recipe" : "Recipes"
+        cell.subtitle.setAccentText("\(cookbook.recipeCount) \(plural)")
         return cell
     }
     
@@ -48,12 +50,9 @@ extension CookbooksController {
             let editCookbookController = EditCookbookController(editingCookbook: cookbook)
             let navController = CustomNavigationController(rootViewController: editCookbookController)
             editCookbookController.onSave = { [weak self] editedCookbook in
-                if let index = self?.cookbooks.firstIndex(where: { $0.id == editedCookbook.id }) {
-                    self?.cookbooks[index] = editedCookbook
-                }
-                if let index = self?.filteredCookbooks.firstIndex(where: { $0.id == editedCookbook.id }) {
-                    self?.filteredCookbooks[index] = editedCookbook
-                }
+                CookbookStore.shared.update(editedCookbook)
+                self?.cookbooks = CookbookStore.shared.cookbooks
+                self?.filteredCookbooks = self?.filteredCookbooks.map { $0.id == editedCookbook.id ? editedCookbook : $0 } ?? []
                 self?.tableView.reloadData()
             }
             self!.present(navController, animated: true, completion: nil)
