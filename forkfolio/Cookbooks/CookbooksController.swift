@@ -12,7 +12,7 @@ struct Cookbook: Codable {
     let title: String
     let createdAt: Date
     let updatedAt: Date
-    let recipeCount: Int
+    let recipeCount: Int?
 }
 enum CookbooksSort: String, CaseIterable {
     case alphabetical = "Alphabetical"

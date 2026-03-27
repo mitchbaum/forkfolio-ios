@@ -64,7 +64,6 @@ class CreateController: BaseFormViewController {
         await MainActor.run {
             loadingAlert.dismiss(animated: true) {
                 if let errorMessage = error {
-                    print("Error:", errorMessage)
                     Utilities.showDialog(on: self, title: "Failed to Create Forkfolio", message: errorMessage)
                 }
             }

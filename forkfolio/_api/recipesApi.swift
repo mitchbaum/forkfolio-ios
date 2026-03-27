@@ -8,7 +8,77 @@
 import UIKit
 
 class recipesApi {
-    static func createRecipe(ownerId: String, title: String, imageUrl: String?, ingredients: [String]?, steps: [String]?, notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
+    static func fetchRecipes() async -> (success: Bool, error: String?, recipes: [Recipe]?) {
+        guard let url = URL(string: "http://localhost:3003/recipe") else { return (false, "Invalid URL", nil)}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error", nil)
+            }
+            
+            let recipes = try JSONDecoder.api.decode([Recipe].self, from: data)
+            
+            return (true, nil, recipes)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
+    static func updateRecipe(recipeId: Int, title: String, imageUrl: String?, ingredients: [String]?, steps: [String]?, notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
+        guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)") else { return (false, "Invalid URL", nil) }
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+            
+            // Create JSON body matching your API's expected structure
+            var body: [String: Any] = [
+                "imageUrl": imageUrl as Any, // as Any defaults to null
+                "isPrivate": isPrivate,
+            ]
+            
+            // optional props here. Will be included if defined
+            if let notes = notes, !notes.isEmpty { body["notes"] = notes }
+            if let imageUrl = imageUrl { body["imageUrl"] = imageUrl }
+            if let sourceUrl = recipeUrl { body["sourceUrl"] = sourceUrl }
+            if !ingredients!.isEmpty { body["ingredients"] = ingredients }
+            if !steps!.isEmpty { body["steps"] = steps }
+            if !cookbooks!.isEmpty { body["cookbooks"] = cookbooks }
+            
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse else { return (false, "Invalid response from server", nil) }
+            
+            if httpResponse.statusCode == 200 {
+                let recipe = try JSONDecoder.api.decode(Recipe.self, from: data)
+                return (true, nil, recipe)
+            }
+            
+            // Parse error message from response body
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let errorMsg = json?["error"] as? String
+
+            switch httpResponse.statusCode {
+                case 403:
+                    return (false, errorMsg ?? "Not authorized to edit this recipe.", nil)
+                case 404:
+                    return (false, errorMsg ?? "Recipe not found.", nil)
+                default:
+                    return (false, errorMsg ?? "Unknown error occurred", nil)
+            }
+            
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
+    static func createRecipe(ownerId: String, title: String, imageUrl: String?, ingredients: [String], steps: [String], notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
         guard let url = URL(string: "http://localhost:3003/recipe/new") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
@@ -17,18 +87,19 @@ class recipesApi {
             await request.addAuthToken()
             
             // Create JSON body matching your API's expected structure
-            let body: [String: Any] = [
+            var body: [String: Any] = [
                 "ownerId": ownerId,
                 "title": title,
-                "imageUrl": imageUrl as Any, // as Any defaults to null
-                "ingredients": ingredients as Any,
-                "steps": steps as Any,
-                "notes": notes as Any,
-                "isPrivate": isPrivate,
-                "sourceUrl": recipeUrl as Any,
-                "cookbooks": cookbooks as Any
-                
+                "ingredients": ingredients,
+                "steps": steps,
+                "isPrivate": isPrivate
             ]
+            // optional props here. Will be included if defined
+            if let notes = notes, !notes.isEmpty { body["notes"] = notes }
+            if let imageUrl = imageUrl { body["imageUrl"] = imageUrl }
+            if let sourceUrl = recipeUrl { body["sourceUrl"] = sourceUrl }
+            if !cookbooks!.isEmpty { body["cookbooks"] = cookbooks }
+            
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse else { return (false, "Invalid response from server", nil) }

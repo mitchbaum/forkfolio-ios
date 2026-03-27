@@ -12,10 +12,10 @@ struct Recipe: Codable {
     let id: Int
     let title: String
     let imageUrl: String?
-    let recipeUrl: String?
+    let sourceUrl: String?
     let ownerId: String
-    let ingredients: [String]?
-    let steps: [String]?
+    let ingredients: [String]
+    let steps: [String]
     let notes: String?
     let isPrivate: Bool
     let createdAt: Date
@@ -32,7 +32,7 @@ enum RecipeSort: String, CaseIterable {
 
 class HomeController: UIViewController, UISearchResultsUpdating {
     var controllerTitle: String = "My Recipes"
-    var recipes: [Recipe] = []
+    var recipes: [Recipe] = RecipeStore.shared.recipes
     var filteredRecipes: [Recipe] = []
     var searchController: UISearchController!
     var isSearching: Bool {
@@ -43,6 +43,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRecipesLoaded), name: .recipesDidLoad, object: nil)
         navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -60,17 +61,29 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         
         setupUI()
         setupSearch()
-        loadRecipes()
-        
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        checkIfSignedIn()
+        guard Auth.auth().currentUser != nil else {
+            checkIfSignedIn()
+            return
+        }
+        // if signed in then asssign recipes
+        recipes = RecipeStore.shared.recipes
+        applySort()
+        collectionView.reloadData()
     }
     
+    @objc func handleRecipesLoaded() {
+        recipes = RecipeStore.shared.recipes
+        applySort()
+        collectionView.reloadData()
+    }
+    
+    deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
+    
     func checkIfSignedIn() {
-        guard Auth.auth().currentUser == nil else { return } // user signed in
         let signInController = SignInController()
         signInController.modalPresentationStyle = .fullScreen
         present(signInController, animated: true, completion: nil)
@@ -107,33 +120,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         collectionView.reloadData()
     }
 
-    
-    
-    private func loadRecipes() {
-        recipes = [
-            Recipe(id: 1, title: "Creamy Garlic Pasta", imageUrl: "https://www.smartschoolhouse.com/wp-content/uploads/2015/03/CHICKEN-BROCCOLI-PASTA-17-of-25.jpg", recipeUrl: "https://www.smartschoolhouse.com/easy-recipe/chicken-and-broccoli-pasta",  ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [ "8 ounces uncooked pasta (such as rotini or penne)",
-                                                                                                                                                                                     "2 tablespoons butter", "3 cloves garlic, minced",
-                                                                                                                                                                                          "2 tablespoons all-purpose flour", "1 cup chicken broth",
-                                                                                                                                                                                          "¾ cup milk", "¼ teaspoon dried parsley", "¼ teaspoon salt, or to taste",
-                                                                                                                                                                                          "¼ teaspoon ground black pepper, or to taste",
-                                                                                                                                                                                          "¼ cup grated Parmesan cheese"
-                                                                                                                                                                                        ], steps: [ "Bring a large pot of lightly salted water to a boil. Cook pasta in boiling water, stirring occasionally, until tender yet firm to the bite, 8 to 10 minutes. Drain.",
-                                                                                                                                                                                                    "Meanwhile, melt butter in a medium saucepan over medium heat. Add garlic and cook until fragrant, 1 to 2 minutes.",
-                                                                                                                                                                                                    "Whisk in flour until smooth and bubbly, about 1 minute.",
-                                                                                                                                                                                                    "Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.",
-                                                                                                                                                                                                    "Stir in parsley, salt, and pepper. Remove from heat and stir in Parmesan cheese until melted.",
-                                                                                                                                                                                                    "Toss cooked pasta with the sauce and serve."
-                                                                                                                                                                                                  ], notes: "Dont forget to warm up the overn! Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes. Gradually whisk in chicken broth and milk. Bring to a simmer, whisking constantly, until sauce has thickened, about 5 minutes.", isPrivate: false,  createdAt: Date(), updatedAt: Date(), cookbooks: [Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date(), recipeCount: 0)]),
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               Recipe(id: 2, title: "Burger", imageUrl: "https://assets.epicurious.com/photos/556dd2d1d8348b711704fee9/1:1/w_1920,c_limit/56389604_insanity-burger_6x4.jpg", recipeUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil,  isPrivate: false, createdAt: Date(), updatedAt: Date(), cookbooks: []),
-            Recipe(id: 3, title: "Sandwich", imageUrl: nil, recipeUrl: nil, ownerId: "000000wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil,  isPrivate: false, createdAt: Date(), updatedAt: Date(), cookbooks: []),
-            Recipe(id: 4, title: "Pizza", imageUrl: "https://feelgoodfoodie.net/wp-content/uploads/2021/02/Sheet-Pan-Pizza-6.jpg", recipeUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil,  isPrivate: false, createdAt: Date(), updatedAt: Date(), cookbooks: [Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date(), recipeCount: 0)]),
-            Recipe(id: 5, title: "French Fries with Ketchup and Mustard", imageUrl: nil, recipeUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil,  isPrivate: false, createdAt: Date(), updatedAt: Date(), cookbooks: [Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date(), recipeCount: 0)]),
-            Recipe(id: 6, title: "Ice Cream", imageUrl: "https://barefeetinthekitchen.com/wp-content/uploads/2018/05/Easiest-Ice-Cream-1-1-of-1-1024x731.jpg", recipeUrl: nil, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil, isPrivate: true, createdAt: Date(), updatedAt: Date(), cookbooks: [Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date(), recipeCount: 0)]),
-            Recipe(id: 7, title: "Muffins", imageUrl: nil, recipeUrl: nil, ownerId: "000000wXFvP9uFN8hh0GAK3iR2z2", ingredients: [], steps: [], notes: nil, isPrivate: true, createdAt: Date(), updatedAt: Date(), cookbooks: [Cookbook(id: 1, ownerId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", title: "Lunch", createdAt: Date(), updatedAt: Date(), recipeCount: 0)]),
-
-        ]
-        collectionView.reloadData()
-    }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }

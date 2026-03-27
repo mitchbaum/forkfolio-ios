@@ -10,10 +10,16 @@ import UIKit
 
 class FirebaseOps {
     static func transitionToHome(on viewController: UIViewController) {
-        let mainTabBarController = MainTabBarController()
-        let navigationController = UINavigationController(rootViewController: mainTabBarController)
-        navigationController.modalPresentationStyle = .fullScreen
-        viewController.present(navigationController, animated: true, completion: nil)
+        Task {
+            await RecipeStore.shared.fetch()
+            await CookbookStore.shared.fetch()
+            await MainActor.run {
+                let mainTabBarController = MainTabBarController()
+                let navigationController = UINavigationController(rootViewController: mainTabBarController)
+                navigationController.modalPresentationStyle = .fullScreen
+                viewController.present(navigationController, animated: true, completion: nil)
+            }
+        }
     }
     
     

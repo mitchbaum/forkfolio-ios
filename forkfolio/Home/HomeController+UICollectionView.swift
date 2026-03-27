@@ -35,4 +35,15 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
         let detailVC = RecipeDetailsController(recipe: recipe)
         navigationController?.pushViewController(detailVC, animated: true)
     }
+    
+    func collectionView(_ collectionView: UICollectionView, viewForFooterInSection section: Int) -> UIView? {
+        let recipeCount = isSearching ? filteredRecipes.count : recipes.count
+        guard recipeCount == 0 else { return nil }
+        
+        let notFoundLabel = ForkLabel.accent(text: "\n\n\n No recipes found.")
+        return notFoundLabel
+    }
+    
+
+ 
 }

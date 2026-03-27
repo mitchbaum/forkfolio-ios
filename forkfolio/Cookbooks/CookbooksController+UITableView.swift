@@ -40,7 +40,7 @@ extension CookbooksController {
         let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
         cell.title.text = cookbook.title
         let plural = cookbook.recipeCount == 1 ? "Recipe" : "Recipes"
-        cell.subtitle.setAccentText("\(cookbook.recipeCount) \(plural)")
+        cell.subtitle.setAccentText("\(cookbook.recipeCount!) \(plural)")
         return cell
     }
     

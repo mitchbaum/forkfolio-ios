@@ -6,7 +6,10 @@
 //
 
 import UIKit
-
+// Define the notification name
+extension Notification.Name {
+    static let recipesDidLoad = Notification.Name("recipesDidLoad")
+}
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
@@ -25,7 +28,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             window.overrideUserInterfaceStyle = .light
             window.makeKeyAndVisible()
             
-            Task { await CookbookStore.shared.fetch() }
+            Task {
+                await RecipeStore.shared.fetch()
+                await CookbookStore.shared.fetch()
+                await MainActor.run {
+                    // Notify home controller to reload after recipes fetch completes
+                    NotificationCenter.default.post(name: .recipesDidLoad, object: nil)
+                }
+            }
         }
     }
 

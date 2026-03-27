@@ -19,7 +19,7 @@ extension RecipeDetailsController: UIScrollViewDelegate {
 }
 class RecipeDetailsController: UIViewController {
 
-    let recipe: Recipe
+    var recipe: Recipe
 
     var assignedCookbooks: [Cookbook] = []
     private var ingredientsTableHeightConstraint: NSLayoutConstraint!
@@ -111,12 +111,12 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func openUrl() {
-        guard let urlString = recipe.recipeUrl, let url = URL(string: urlString) else { return }
+        guard let urlString = recipe.sourceUrl, let url = URL(string: urlString) else { return }
         UIApplication.shared.open(url)
     }
     
     @objc func openShare() {
-        guard let urlString = recipe.recipeUrl, let url = URL(string: urlString) else { return }
+        guard let urlString = recipe.sourceUrl, let url = URL(string: urlString) else { return }
         let activityItems: [Any] = ["Check out my Fork! \(recipe.title)", url]
         let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
         present(activityVC, animated: true)
@@ -125,6 +125,11 @@ class RecipeDetailsController: UIViewController {
     @objc func editTapped() {
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
+        recipeCreateController.onSave = { [weak self] editedRecipe in
+            RecipeStore.shared.update(editedRecipe)
+            self?.recipe = editedRecipe
+            self?.configure(with: editedRecipe)
+        }
         self.present(navController, animated: true, completion: nil)
     }
     

@@ -43,6 +43,9 @@ class RecipeCreateController: BaseFormViewController {
     var ingredients: [String] = [""]
     var steps: [String] = [""]
     var assignedCookbooks: [Cookbook] = []
+    
+    var onSave: ((Recipe) -> Void)?
+
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
@@ -116,26 +119,51 @@ class RecipeCreateController: BaseFormViewController {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Please add at least one ingredient.")
         }
         let filledSteps = steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        let notes = notesTextView.text == "e.g. Really good with warm bread." || notesTextView.text == "Begin typing..." ? "" : notesTextView.text ?? ""
+        guard !filledSteps.isEmpty else {
+            return Utilities.showDialog(on: self, title: "Save Failed", message: "Please add at least one step.")
+        }
+        let notes = notesTextView.text == "e.g. Really good with warm bread." || notesTextView.text == "Begin typing..." ? nil : notesTextView.text ?? nil
+        
         // TODO: persist recipe
         // saved image from user
         let imageData = selectedImage?.jpegData(compressionQuality: 0.8)
-        
-        print("Saving recipe: \(title), ingredients: \(filledIngredients)")
-        
+                
         Task {
-            // TODO: save cookbook Ids
+            let loadingAlert = await MainActor.run {
+                Utilities.showLoadingDialog(on: self, message: "Saving Recipe...")
+            }
             let cookbookIds = assignedCookbooks.map { $0.id }
             guard let uid = Auth.auth().currentUser?.uid else { return }
-            let (success, error, recipe) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
-            if let errorMessage = error {
-                Utilities.showDialog(on: self, title: "Failed to Save User", message: errorMessage)
+            let (_, error, res): (Bool, String?, Recipe?)
+            if let recipe = self.editingRecipe {
+                let existingIds = recipe.cookbooks.map { $0.id }
+                let newCookbooks = Array(Set(cookbookIds + existingIds))
+                (_, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: newCookbooks)
+            } else {
+                (_, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
             }
-            if success, let recipe {
-                print("saved:", recipe)
-                dismiss(animated: true, completion: nil)
+            await MainActor.run {
+                loadingAlert.dismiss(animated: true) {
+                    if let errorMessage = error {
+                        Utilities.showDialog(on: self, title: "Failed to Create Recipe", message: errorMessage)
+                        return
+                    }
+                    guard let res else { return }
+                    if self.editingRecipe != nil {
+                        self.onSave?(res)
+                        self.dismiss(animated: true)
+                    } else {
+                        self.handleNewRecipeAdded(res)
+                    }
+                }
             }
         }
+    }
+    
+    func handleNewRecipeAdded(_ recipe: Recipe) {
+        RecipeStore.shared.add(recipe)
+        print("hit here")
+        return recipeAddedAlert(viewController: self, title: "Recipe Saved!", message: "Select an option below")
     }
     
     @objc private func photoTapped() {
@@ -152,7 +180,6 @@ class RecipeCreateController: BaseFormViewController {
         let vc = AssignCookbookController(assigned: assignedCookbooks)
         vc.onAssign = { [weak self] assignedCookbooksRes in
             self?.assignedCookbooks = assignedCookbooksRes
-            print("assigned Cookbooks", self?.assignedCookbooks)
             self?.assignedButtonText()
         }
         let nav = UINavigationController(rootViewController: vc)
@@ -213,6 +240,21 @@ class RecipeCreateController: BaseFormViewController {
         viewController.present(alert, animated: true)
     }
     
+    func recipeAddedAlert(viewController: UIViewController, title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Add Another", style: .default) { _ in
+            self.clearForm()
+        })
+        alert.addAction(UIAlertAction(title: "My Recipes", style: .default) { _ in
+            self.clearForm()
+            if let tabBarController = self.tabBarController {
+                tabBarController.selectedIndex = 0 // index of home tab
+            }
+            
+        })
+        viewController.present(alert, animated: true)
+    }
+    
     func handleImport(url: String) {
         print("calling api with url: \(url)")
     }
@@ -230,6 +272,22 @@ class RecipeCreateController: BaseFormViewController {
         updateTableHeight()
     }
 
+    func clearForm() {
+        editingRecipe = nil
+        selectedImage = nil
+        titleTextField.text = ""
+        assignedCookbooks = []
+        assignedButtonText()
+        privacyToggle.isOn = false
+        ingredients = [""]
+        steps = [""]
+        notesTextView.text = "Begin typing..."
+        notesTextView.textColor = UIColor.olive
+        ingredientsTableView.reloadData()
+        stepsTableView.reloadData()
+        updateTableHeight()
+    }
+    
     let photoButton: UIButton = {
         let btn = UIButton(type: .system)
         btn.backgroundColor = UIColor.gray
