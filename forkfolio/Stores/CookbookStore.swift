@@ -23,9 +23,35 @@ class CookbookStore {
     }
     
     func update(_ cookbook: Cookbook) {
+        print("updating cookbook:", cookbook)
         if let index = cookbooks.firstIndex(where: { $0.id == cookbook.id}) {
-            cookbooks[index] = cookbook
+            var updated = cookbook
+            updated.recipes = cookbooks[index].recipes
+            cookbooks[index] = updated
         }
+    }
+    
+    func updateRecipes(_ recipe: Recipe) {
+        // Add or update recipe in assigned cookbooks
+        for aCb in recipe.cookbooks {
+            if let cbIndex = cookbooks.firstIndex(where: { $0.id == aCb.id }) {
+                if let recipeIndex = cookbooks[cbIndex].recipes?.firstIndex(where: { $0.id == recipe.id }) {
+                    // Recipe exists in cookbook — update it
+                    cookbooks[cbIndex].recipes?[recipeIndex] = recipe
+                } else {
+                    // Recipe not in cookbook yet — add it
+                    cookbooks[cbIndex].recipes?.append(recipe)
+                }
+            }
+        }
+
+        // Remove recipe from unassigned cookbooks
+        for uCb in recipe.unassignedCookbooks ?? [] {
+            if let cbIndex = cookbooks.firstIndex(where: { $0.id == uCb.id }) {
+                cookbooks[cbIndex].recipes?.removeAll { $0.id == recipe.id }
+            }
+        }
+        
     }
     
     func remove(_ cookbook: Cookbook) {

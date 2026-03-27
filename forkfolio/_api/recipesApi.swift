@@ -30,6 +30,28 @@ class recipesApi {
             return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
+    static func fetchRecipesByCookbook(cookbookId: Int) async -> (success: Bool, error: String?, recipes: [Recipe]?) {
+        guard let url = URL(string: "http://localhost:3003/cookbook/\(cookbookId)/recipes") else { return (false, "Invalid URL", nil)}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error", nil)
+            }
+            
+            let recipes = try JSONDecoder.api.decode([Recipe].self, from: data)
+            
+            return (true, nil, recipes)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
     static func updateRecipe(recipeId: Int, title: String, imageUrl: String?, ingredients: [String]?, steps: [String]?, notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
         guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)") else { return (false, "Invalid URL", nil) }
         do {

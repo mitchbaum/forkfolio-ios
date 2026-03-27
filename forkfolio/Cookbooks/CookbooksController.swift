@@ -13,6 +13,7 @@ struct Cookbook: Codable {
     let createdAt: Date
     let updatedAt: Date
     let recipeCount: Int?
+    var recipes: [Recipe]?
 }
 enum CookbooksSort: String, CaseIterable {
     case alphabetical = "Alphabetical"
@@ -61,7 +62,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         cookbooks = CookbookStore.shared.cookbooks
-        tableView.reloadData()
+        applySort()
     }
     
     @objc func handleAddCookbook() {
@@ -71,7 +72,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         editCookbookController.onSave = { [weak self] newCookbook in
             CookbookStore.shared.add(newCookbook)
             self?.cookbooks = CookbookStore.shared.cookbooks
-            self?.tableView.reloadData()
+            self?.applySort()
         }
         self.present(nav, animated: true, completion: nil)
     }

@@ -82,6 +82,7 @@ class RecipeDetailsController: UIViewController {
             navigationItem.rightBarButtonItem = editButton
         }
         assignedCookbooks = recipe.cookbooks
+        assignedLabelText()
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill
@@ -123,10 +124,16 @@ class RecipeDetailsController: UIViewController {
     }
 
     @objc func editTapped() {
+        print("edit tapped passing this recipe:", recipe)
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in
             RecipeStore.shared.update(editedRecipe)
+            let cookbooksToUpdate = editedRecipe.cookbooks + (editedRecipe.unassignedCookbooks ?? [])
+            for cb in cookbooksToUpdate {
+                CookbookStore.shared.update(cb)
+            }
+            CookbookStore.shared.updateRecipes(editedRecipe)
             self?.recipe = editedRecipe
             self?.configure(with: editedRecipe)
         }

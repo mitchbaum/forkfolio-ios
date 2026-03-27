@@ -53,6 +53,7 @@ class RecipeCreateController: BaseFormViewController {
         self.editingRecipe = editing
         if editing != nil {
             titleTextField.text = editingRecipe?.title
+            assignedCookbooks = editingRecipe?.cookbooks ?? []
             importButton.isHidden = true
             ingredients = editingRecipe?.ingredients ?? [""]
             steps = editingRecipe?.steps ?? [""]
@@ -91,6 +92,7 @@ class RecipeCreateController: BaseFormViewController {
         assignedCookbooks = assignedCookbooks.compactMap { assigned in
             CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
         }
+        print("assignedCookbooks", assignedCookbooks)
         assignedButtonText()
     }
     
@@ -136,9 +138,7 @@ class RecipeCreateController: BaseFormViewController {
             guard let uid = Auth.auth().currentUser?.uid else { return }
             let (_, error, res): (Bool, String?, Recipe?)
             if let recipe = self.editingRecipe {
-                let existingIds = recipe.cookbooks.map { $0.id }
-                let newCookbooks = Array(Set(cookbookIds + existingIds))
-                (_, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: newCookbooks)
+                (_, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
             } else {
                 (_, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
             }
@@ -162,7 +162,9 @@ class RecipeCreateController: BaseFormViewController {
     
     func handleNewRecipeAdded(_ recipe: Recipe) {
         RecipeStore.shared.add(recipe)
-        print("hit here")
+        for cb in recipe.cookbooks {
+            CookbookStore.shared.update(cb)
+        }
         return recipeAddedAlert(viewController: self, title: "Recipe Saved!", message: "Select an option below")
     }
     

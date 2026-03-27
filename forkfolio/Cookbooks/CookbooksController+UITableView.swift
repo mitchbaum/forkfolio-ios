@@ -13,9 +13,17 @@ extension CookbooksController {
         let cookbook = isSearching ? filteredCookbooks[indexPath.item] : cookbooks[indexPath.item]
         let recipesController = HomeController()
         recipesController.controllerTitle = cookbook.title
-        navigationController?.pushViewController(recipesController, animated: true)
-        navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
         tableView.deselectRow(at: indexPath, animated: true)
+        Task {
+                let (success, _, res) = await recipesApi.fetchRecipesByCookbook(cookbookId: cookbook.id)
+                await MainActor.run {
+                    if success, let res {
+                        recipesController.recipeOverride = res
+                    }
+                    navigationController?.pushViewController(recipesController, animated: true)
+                    navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
+                }
+            }
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

@@ -21,6 +21,7 @@ struct Recipe: Codable {
     let createdAt: Date
     let updatedAt: Date
     let cookbooks: [Cookbook]
+    let unassignedCookbooks: [Cookbook]?
 }
 
 enum RecipeSort: String, CaseIterable {
@@ -33,6 +34,7 @@ enum RecipeSort: String, CaseIterable {
 class HomeController: UIViewController, UISearchResultsUpdating {
     var controllerTitle: String = "My Recipes"
     var recipes: [Recipe] = RecipeStore.shared.recipes
+    var recipeOverride: [Recipe]? = nil // if opening cookbook, pass different recipes array to this controller
     var filteredRecipes: [Recipe] = []
     var searchController: UISearchController!
     var isSearching: Bool {
@@ -70,15 +72,13 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             return
         }
         // if signed in then asssign recipes
-        recipes = RecipeStore.shared.recipes
+        recipes = recipeOverride ?? RecipeStore.shared.recipes
         applySort()
-        collectionView.reloadData()
     }
     
     @objc func handleRecipesLoaded() {
         recipes = RecipeStore.shared.recipes
         applySort()
-        collectionView.reloadData()
     }
     
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
