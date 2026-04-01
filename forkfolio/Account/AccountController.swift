@@ -12,12 +12,17 @@ struct User: Codable {
     let id: Int
     let firebaseId: String
     let email: String
-    let username: String
-    let name: String
+    var username: String
+    var name: String
     let createdAt: Date
     let updatedAt: Date
     let forkedCount: Int
     let starredCount: Int
+}
+
+struct EditedUserRes: Codable {
+    let username: String
+    let name: String
 }
 
 struct AccountRow {
@@ -69,7 +74,6 @@ class AccountController: BaseFormViewController {
     func handleFetchAccount() async  {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let (success, error, user) = await usersApi.fetchUser(firebaseId: uid)
-        print(user)
         if let errorMessage = error {
             print("Error:", errorMessage)
             Utilities.showDialog(on: self, title: "Account Details Error", message: errorMessage)
@@ -112,7 +116,8 @@ class AccountController: BaseFormViewController {
         let editAccountController = EditAccountController(editingAccount: account)
         let navController = CustomNavigationController(rootViewController: editAccountController)
         editAccountController.onSave = { [weak self] resUser in
-            self?.account = resUser
+            self?.account?.name = resUser.name
+            self?.account?.username = resUser.username
             self?.updateUI()
         }
         self.present(navController, animated: true, completion: nil)

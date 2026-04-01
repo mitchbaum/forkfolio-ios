@@ -11,7 +11,7 @@ import FirebaseAuth
 class EditAccountController: BaseFormViewController {
     
     let account: User?
-    var onSave: ((User) -> Void)?
+    var onSave: ((EditedUserRes) -> Void)?
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     

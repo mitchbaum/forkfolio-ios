@@ -29,7 +29,7 @@ class usersApi {
         }
     }
     
-    static func updateUser(firebaseId: String, username: String, displayName: String) async -> (success: Bool, error: String?, user: User?) {
+    static func updateUser(firebaseId: String, username: String, displayName: String) async -> (success: Bool, error: String?, user: EditedUserRes?) {
         guard let url = URL(string: "http://localhost:3003/users/edit/\(firebaseId)") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
@@ -47,7 +47,7 @@ class usersApi {
             guard let httpResponse = response as? HTTPURLResponse else { return (false, "Invalid response from server", nil) }
             
             if httpResponse.statusCode == 200 {
-                let user = try JSONDecoder.api.decode(User.self, from: data)
+                let user = try JSONDecoder.api.decode(EditedUserRes.self, from: data)
                 return (true, nil, user)
             }
             
