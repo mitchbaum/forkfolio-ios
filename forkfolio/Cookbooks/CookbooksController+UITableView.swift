@@ -15,15 +15,23 @@ extension CookbooksController {
         recipesController.controllerTitle = cookbook.title
         tableView.deselectRow(at: indexPath, animated: true)
         Task {
-                let (success, _, res) = await recipesApi.fetchRecipesByCookbook(cookbookId: cookbook.id)
-                await MainActor.run {
-                    if success, let res {
-                        recipesController.recipeOverride = res
-                    }
-                    navigationController?.pushViewController(recipesController, animated: true)
-                    navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
+            var (success, _, cbRecipes): (Bool, String?, [Recipe]?) = (false, "", [])
+            if let index = cookbooks.firstIndex(where: { $0.id == cookbook.id}) {
+                success = true
+                cbRecipes = cookbooks[index].recipes
+                if cbRecipes == nil {
+                    (success, _, cbRecipes) = await recipesApi.fetchRecipesByCookbook(cookbookId: cookbook.id)
+                    CookbookStore.shared.setRecipes(cookbook.id, cbRecipes!)
                 }
             }
+            await MainActor.run {
+                if success, let cbRecipes {
+                    recipesController.recipeOverride = cbRecipes
+                }
+                navigationController?.pushViewController(recipesController, animated: true)
+                navigationItem.backBarButtonItem = UIBarButtonItem(title: "My Cookbooks", style: .plain, target: nil, action: nil)
+            }
+        }
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

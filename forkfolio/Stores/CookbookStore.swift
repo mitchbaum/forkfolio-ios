@@ -31,6 +31,12 @@ class CookbookStore {
         }
     }
     
+    func setRecipes(_ cookbookId: Int, _ recipes: [Recipe]) {
+        if let index = cookbooks.firstIndex(where: { $0.id == cookbookId}) {
+            cookbooks[index].recipes = recipes
+        }
+    }
+    
     func updateRecipes(_ recipe: Recipe) {
         // Add or update recipe in assigned cookbooks
         for aCb in recipe.cookbooks {
