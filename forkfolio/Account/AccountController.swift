@@ -16,8 +16,8 @@ struct User: Codable {
     var name: String
     let createdAt: Date
     let updatedAt: Date
-    let forkedCount: Int
-    let starredCount: Int
+    var forkedCount: Int
+    var starredCount: Int
 }
 
 struct EditedUserRes: Codable {
@@ -71,6 +71,12 @@ class AccountController: BaseFormViewController {
         setupUI()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        updateAccountDetails()
+        updateUI()
+    }
+    
     func handleFetchAccount() async  {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let (success, error, user) = await usersApi.fetchUser(firebaseId: uid)
@@ -80,7 +86,8 @@ class AccountController: BaseFormViewController {
         }
         if success {
             self.account = user
-
+            AccountDetailsStore.shared.initialize(user?.forkedCount ?? 00, user?.starredCount ?? 00)
+            updateAccountDetails()
         } else {
             self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date(), forkedCount: 12, starredCount: 56)
         }
@@ -90,6 +97,12 @@ class AccountController: BaseFormViewController {
         }
 
     }
+    
+    func updateAccountDetails() {
+        account?.forkedCount = AccountDetailsStore.shared.accountDetails?.forkedCount ?? 00
+        account?.starredCount = AccountDetailsStore.shared.accountDetails?.starredCount ?? 00
+    }
+    
     func updateUI() {
         // use self.account here
         cardNameLabel.text = account?.name

@@ -95,7 +95,7 @@ class RecipeDetailsController: UIViewController {
         let vc = AssignCookbookController(assigned: assignedCookbooks)
         vc.onAssign = { [weak self] assignedCookbooksRes in
             self?.assignedCookbooks = assignedCookbooksRes
-            print("assigned Cookbooks", self?.assignedCookbooks)
+            let cookbookIds = assignedCookbooksRes.map { $0.id }
             self?.assignedLabelText()
         }
         let nav = UINavigationController(rootViewController: vc)
