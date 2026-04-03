@@ -52,9 +52,18 @@ extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDele
     }
 }
 
+struct GenRecipe: Codable {
+    let title: String
+    var imageUrl: String?
+    let ingredients: [String]
+    let steps: [String]
+    let notes: String?
+}
+
 class RecipeCreateController: BaseFormViewController {
 
     var editingRecipe: Recipe?
+    var recipeUrl: String?
     var selectedImage: UIImage?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
@@ -68,18 +77,12 @@ class RecipeCreateController: BaseFormViewController {
     init(editing: Recipe?) {
         self.editingRecipe = editing
         if editing != nil {
+            recipeUrl = editingRecipe?.sourceUrl
             titleTextField.text = editingRecipe?.title
             assignedCookbooks = editingRecipe?.cookbooks ?? []
             importButton.isHidden = true
             ingredients = editingRecipe?.ingredients ?? [""]
             steps = editingRecipe?.steps ?? [""]
-            if let notes = editingRecipe?.notes, !notes.isEmpty {
-                notesTextView.text = notes
-                notesTextView.textColor = UIColor.brown
-            } else {
-                notesTextView.text = "Begin typing..."
-                notesTextView.textColor = UIColor.olive
-            }
         }
         super.init(nibName: nil, bundle: nil)
     }
@@ -97,8 +100,9 @@ class RecipeCreateController: BaseFormViewController {
         setupUI()
         if let recipe = editingRecipe {
             navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(handleCancel))
+            configureNotesTextView(with: editingRecipe?.notes)
             privacyToggle.isOn = editingRecipe?.isPrivate == true
-            loadImage(with: recipe)
+            loadImage(with: recipe.imageUrl)
         }
     }
     
@@ -111,8 +115,18 @@ class RecipeCreateController: BaseFormViewController {
         assignedButtonText()
     }
     
-    func loadImage(with recipe: Recipe) {
-        guard let urlString = recipe.imageUrl, let url = URL(string: urlString) else { return }
+    func configureNotesTextView(with notes: String?) {
+        if let notes = notes, !notes.isEmpty {
+            notesTextView.text = notes
+            notesTextView.textColor = UIColor.brown
+        } else {
+            notesTextView.text = "Begin typing..."
+            notesTextView.textColor = UIColor.olive
+        }
+    }
+    
+    func loadImage(with imageUrl: String?) {
+        guard let urlString = imageUrl, let url = URL(string: urlString) else { return }
         // Fetch image asynchronously
         URLSession.shared.dataTask(with: url) { data, response, error in
             guard let data = data, error == nil, let image = UIImage(data: data) else { return }
@@ -156,7 +170,7 @@ class RecipeCreateController: BaseFormViewController {
             if let recipe = self.editingRecipe {
                 (success, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
             } else {
-                (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: nil, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: nil, cookbooks: cookbookIds)
+                (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: nil, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipeUrl, cookbooks: cookbookIds)
             }
             // upload image
             let imageData = selectedImage?.jpegData(compressionQuality: 0.1)
@@ -297,6 +311,33 @@ class RecipeCreateController: BaseFormViewController {
     
     func handleImport(url: String) {
         print("calling api with url: \(url)")
+        Task {
+            let loadingAlert = await MainActor.run {
+                Utilities.showLoadingDialog(on: self, message: "Importing Recipe...")
+            }
+            let (success, error, res) = await recipesApi.generateRecipe(recipeUrl: url)
+            await MainActor.run {
+                loadingAlert.dismiss(animated: true) {
+                    if let errorMessage = error {
+                        Utilities.showDialog(on: self, title: "Failed to Import Recipe", message: errorMessage)
+                        return
+                    }
+                    guard let res else { return }
+                    
+                    self.recipeUrl = url
+                    self.loadImage(with: res.imageUrl)
+                    self.titleTextField.text = res.title
+                    self.ingredients = res.ingredients
+                    self.steps = res.steps
+                    self.configureNotesTextView(with: res.notes)
+                    self.ingredientsTableView.reloadData()
+                    self.stepsTableView.reloadData()
+                    self.updateTableHeight()
+                    self.dismiss(animated: true)
+                }
+            }
+        }
+        
     }
     
     @objc func handlePrivacyToggle(_ sender: UISwitch) {
@@ -315,6 +356,7 @@ class RecipeCreateController: BaseFormViewController {
     func clearForm() {
         editingRecipe = nil
         clearImage()
+        recipeUrl = nil
         titleTextField.text = ""
         assignedCookbooks = []
         assignedButtonText()

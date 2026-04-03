@@ -15,7 +15,7 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if tableView === stepsTableView {
             let cell = tableView.dequeueReusableCell(withIdentifier: CreateStepsCell.reuseID, for: indexPath) as! CreateStepsCell
-            if editingRecipe != nil {
+            if editingRecipe != nil || recipeUrl != nil {
                 cell.textField.textColor = UIColor.brown
             }
             cell.textField.text = steps[indexPath.row]
@@ -43,7 +43,7 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
             return cell
         } else {
             let cell = tableView.dequeueReusableCell(withIdentifier: CreateIngredientCell.reuseID, for: indexPath) as! CreateIngredientCell
-            if editingRecipe != nil {
+            if editingRecipe != nil || recipeUrl != nil {
                 cell.textField.textColor = UIColor.brown
             }
             cell.textField.text = ingredients[indexPath.row]
