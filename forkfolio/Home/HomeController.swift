@@ -11,8 +11,8 @@ import FirebaseAuth
 struct Recipe: Codable {
     let id: Int
     let title: String
-    let imageUrl: String?
-    let sourceUrl: String?
+    var imageUrl: String?
+    var sourceUrl: String?
     let ownerId: String
     let ingredients: [String]
     let steps: [String]

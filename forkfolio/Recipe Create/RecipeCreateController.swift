@@ -8,7 +8,23 @@
 import UIKit
 import PhotosUI
 import FirebaseAuth
-
+import FirebaseStorage
+extension UIButton.Configuration {
+    static func photoButtonDefault() -> UIButton.Configuration {
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: "camera.fill")
+        config.imagePlacement = .top
+        config.imagePadding = 8
+        config.title = "Add Photo"
+        config.baseForegroundColor = UIColor.brown
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
+            var a = attrs
+            a.font = UIFont(name: "SourceSansPro-Regular", size: 12)!
+            return a
+        }
+        return config
+    }
+}
 extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDelegate {
     func textViewDidBeginEditing(_ textView: UITextView) {
         Utilities.textViewDidBeginEditing(textView)
@@ -92,7 +108,6 @@ class RecipeCreateController: BaseFormViewController {
         assignedCookbooks = assignedCookbooks.compactMap { assigned in
             CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
         }
-        print("assignedCookbooks", assignedCookbooks)
         assignedButtonText()
     }
     
@@ -112,6 +127,11 @@ class RecipeCreateController: BaseFormViewController {
         }.resume()
     }
     
+    func clearImage() {
+        selectedImage = nil
+        photoButton.configuration = .photoButtonDefault()
+    }
+    
     @objc private func saveTapped() {
         guard let title = titleTextField.text, !title.isEmpty else {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Recipe title cannot be blank")
@@ -126,22 +146,39 @@ class RecipeCreateController: BaseFormViewController {
         }
         let notes = notesTextView.text == "e.g. Really good with warm bread." || notesTextView.text == "Begin typing..." ? nil : notesTextView.text ?? nil
         
-        // TODO: persist recipe
-        // saved image from user
-        let imageData = selectedImage?.jpegData(compressionQuality: 0.8)
-                
         Task {
             let loadingAlert = await MainActor.run {
                 Utilities.showLoadingDialog(on: self, message: "Saving Recipe...")
             }
             let cookbookIds = assignedCookbooks.map { $0.id }
             guard let uid = Auth.auth().currentUser?.uid else { return }
-            let (_, error, res): (Bool, String?, Recipe?)
+            var (success, error, res): (Bool, String?, Recipe?)
             if let recipe = self.editingRecipe {
-                (_, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
+                (success, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
             } else {
-                (_, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: "https://TODO", ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: "https://TODO", cookbooks: cookbookIds)
+                (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: nil, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: nil, cookbooks: cookbookIds)
             }
+            // upload image
+            let imageData = selectedImage?.jpegData(compressionQuality: 0.1)
+            var (fbSuccess, fbError, fbRes): (Bool, String?, String?) = (false, nil, nil)
+            if success, let imageData {
+                (fbSuccess, fbError, fbRes) = await FirebaseOps.uploadRecipeImage(on: self, imageData: imageData, recipeId: "\(res!.id)")
+                if fbSuccess, var updatedRecipe = res {
+                    updatedRecipe.imageUrl = fbRes
+                    res = updatedRecipe
+                }
+                if let fbError {
+                    print("Error updating imageUrl to Firebase storage: \(fbError)")
+                }
+            }
+            // update image url and recipe source url (if imported from website)
+            if success && fbRes != nil {
+                let (_, error) = await recipesApi.updateImageUrl(recipeId: res!.id, imageUrl: fbRes!)
+                if let error {
+                    print("Eroor updating imageUrl: \(error)")
+                }
+            }
+
             await MainActor.run {
                 loadingAlert.dismiss(animated: true) {
                     if let errorMessage = error {
@@ -277,7 +314,7 @@ class RecipeCreateController: BaseFormViewController {
 
     func clearForm() {
         editingRecipe = nil
-        selectedImage = nil
+        clearImage()
         titleTextField.text = ""
         assignedCookbooks = []
         assignedButtonText()
@@ -296,19 +333,7 @@ class RecipeCreateController: BaseFormViewController {
         btn.backgroundColor = UIColor.gray
         btn.layer.cornerRadius = 11
         btn.clipsToBounds = true
- 
-        var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "camera.fill")
-        config.imagePlacement = .top
-        config.imagePadding = 8
-        config.title = "Add Photo"
-        config.baseForegroundColor = UIColor.brown
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
-            var a = attrs
-            a.font = UIFont(name: "SourceSansPro-Regular", size: 12)!
-            return a
-        }
-        btn.configuration = config
+        btn.configuration = .photoButtonDefault()
         btn.translatesAutoresizingMaskIntoConstraints = false
         return btn
     }()

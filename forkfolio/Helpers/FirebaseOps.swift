@@ -7,8 +7,30 @@
 
 import FirebaseAuth
 import UIKit
+import FirebaseStorage
 
 class FirebaseOps {
+    
+    static func uploadRecipeImage(on viewController: UIViewController, imageData: Data, recipeId: String) async -> (fbSuccess: Bool, fbError: String?, fbRes: String?) {
+        guard !imageData.isEmpty else { return (false, "Image data is empty", nil) }
+        
+        do {
+            let storage = Storage.storage()
+            let storageRef = storage.reference()
+            let imageRef = storageRef.child("recipes/\(recipeId).jpg")
+            
+            let metadata = StorageMetadata()
+            metadata.contentType = "image/jpeg"
+            
+            let _ = try await imageRef.putDataAsync(imageData, metadata: metadata)
+            let downloadURL = try await imageRef.downloadURL()
+            
+            return (true, nil, downloadURL.absoluteString)
+        } catch {
+            return (false, "Failed to upload image: \(error.localizedDescription)", nil)
+        }
+    }
+    
     static func transitionToHome(on viewController: UIViewController) {
         Task {
             await RecipeStore.shared.fetch()

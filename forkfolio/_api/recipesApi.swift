@@ -52,6 +52,45 @@ class recipesApi {
             return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
+    static func updateImageUrl(recipeId: Int, imageUrl: String) async -> (success: Bool, error: String?) {
+        guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)/imageUrl") else { return (false, "Invalid URL") }
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+            
+            // Create JSON body matching your API's expected structure
+            var body: [String: Any] = [
+                "imageUrl": imageUrl as Any, // as Any defaults to null
+            ]
+            
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse else { return (false, "Invalid response from server") }
+            
+            if httpResponse.statusCode == 200 {
+                return (true, nil)
+            }
+            
+            // Parse error message from response body
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let errorMsg = json?["error"] as? String
+
+            switch httpResponse.statusCode {
+                case 403:
+                    return (false, errorMsg ?? "Not authorized to edit this recipe.")
+                case 404:
+                    return (false, errorMsg ?? "Recipe not found.")
+                default:
+                    return (false, errorMsg ?? "Unknown error occurred")
+            }
+            
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)")
+        }
+    }
     static func updateRecipe(recipeId: Int, title: String, imageUrl: String?, ingredients: [String]?, steps: [String]?, notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
         guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)") else { return (false, "Invalid URL", nil) }
         do {
