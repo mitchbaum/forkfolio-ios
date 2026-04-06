@@ -62,7 +62,7 @@ class CreateIngredientCell: UITableViewCell {
     
     func configure(index: Int) {
         if textField.text.isEmpty {
-            textField.text = "e.g. Preheat oven to 350 F"
+            textField.text = "e.g. 1 cup flour"
             textField.textColor = UIColor.olive
         }
     }

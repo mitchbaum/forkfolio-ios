@@ -90,6 +90,7 @@ class RecipeCreateController: BaseFormViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "\(editingRecipe != nil ? "Edit" : "Create") Recipe"
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(handleClear))
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
         photoButton.addTarget(self, action: #selector(photoTapped), for: .touchUpInside)
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
@@ -131,6 +132,7 @@ class RecipeCreateController: BaseFormViewController {
         URLSession.shared.dataTask(with: url) { data, response, error in
             guard let data = data, error == nil, let image = UIImage(data: data) else { return }
             DispatchQueue.main.async {
+                self.selectedImage = image
                 var config = UIButton.Configuration.plain()
                 config.background.image = image
                 config.background.imageContentMode = .scaleAspectFill
@@ -218,6 +220,15 @@ class RecipeCreateController: BaseFormViewController {
             CookbookStore.shared.update(cb)
         }
         return recipeAddedAlert(viewController: self, title: "Recipe Saved!", message: "Select an option below")
+    }
+    
+    @objc private func handleClear() {
+        let alert = UIAlertController(title: "Are you sure?", message: "Are you sure you want to clear your current edits? This action cannot be undone.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .default, handler: nil))
+        alert.addAction(UIAlertAction(title: "Clear", style: .default) { _ in
+            self.clearForm()
+        })
+        present(alert, animated: true)
     }
     
     @objc private func photoTapped() {
