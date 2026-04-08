@@ -7,7 +7,16 @@
 
 import UIKit
 import FirebaseAuth
-
+extension UIView {
+    var parentViewController: UIViewController? {
+        var responder: UIResponder? = self
+        while let r = responder {
+            if let vc = r as? UIViewController { return vc }
+            responder = r.next
+        }
+        return nil
+    }
+}
 class RecipeCell: UICollectionViewCell {
     static let reuseID = "RecipeCell"
     var onDelete: (() -> Void)?
@@ -31,7 +40,13 @@ class RecipeCell: UICollectionViewCell {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if recipe.ownerId == uid {
             action = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
-                self?.onDelete?()
+                guard let self else { return }
+                let alert = UIAlertController(title: "Delete Recipe", message: "Are you sure you want to delete this recipe? This action cannot be undone.", preferredStyle: .actionSheet)
+                alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
+                    self.onDelete?()
+                })
+                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+                self.parentViewController?.present(alert, animated: true)
             }
         } else {
             action = UIAction(title: "Unstar", image: UIImage(systemName: "star.slash")) { [weak self] _ in

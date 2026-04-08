@@ -20,7 +20,7 @@ struct Recipe: Codable {
     let isPrivate: Bool
     let createdAt: Date
     let updatedAt: Date
-    let cookbooks: [Cookbook]
+    var cookbooks: [Cookbook]
     let unassignedCookbooks: [Cookbook]?
 }
 

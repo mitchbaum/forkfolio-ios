@@ -74,8 +74,49 @@ extension CookbooksController {
             self!.present(navController, animated: true, completion: nil)
             completion(true)
         }
+        edit.image = UIImage(systemName: "square.and.pencil")
         edit.backgroundColor = UIColor.olive
         return UISwipeActionsConfiguration(actions: [edit])
+    }
+    
+    override func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
+            guard let self else { completion(false); return }
+            let cookbook = self.cookbooks[indexPath.row]
+            
+            let alert = UIAlertController(title: "Delete Cookbook", message: "Are you sure you want to delete \"\(cookbook.title)\"? This will unassign all recipes added to this cookbook.", preferredStyle: .actionSheet)
+            alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
+                Task {
+                    let (success, error) = await cookbooksApi.deleteCookbook(cookbookId: cookbook.id)
+                    await MainActor.run {
+                        if success {
+                            RecipeStore.shared.removeCookbook(cookbook)
+                            CookbookStore.shared.remove(cookbook)
+                            self.cookbooks.remove(at: indexPath.row)
+                            tableView.deleteRows(at: [indexPath], with: .automatic)
+                            completion(true)
+                        } else {
+                            Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete cookbook")
+                            completion(false)
+                        }
+                    }
+                }
+            })
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+                completion(false)
+            })
+            
+            if let popover = alert.popoverPresentationController {
+                popover.sourceView = tableView.cellForRow(at: indexPath)
+            }
+            
+            self.present(alert, animated: true)
+        }
+        
+        deleteAction.image = UIImage(systemName: "trash")
+        deleteAction.backgroundColor = UIColor.systemRed
+        
+        return UISwipeActionsConfiguration(actions: [deleteAction])
     }
     
  

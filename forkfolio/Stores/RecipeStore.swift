@@ -30,4 +30,10 @@ class RecipeStore {
     func remove(_ recipe: Recipe) {
         recipes.removeAll { $0.id == recipe.id }
     }
+    
+    func removeCookbook(_ cookbook: Cookbook) {
+        for i in recipes.indices {
+            recipes[i].cookbooks.removeAll { $0.id == cookbook.id}
+        }
+    }
 }
