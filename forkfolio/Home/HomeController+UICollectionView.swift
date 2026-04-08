@@ -37,6 +37,10 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                 }
             }
         }
+        cell.onUnstar = { [weak self] in
+            guard let self else { return }
+            // call your unstar API
+        }
         return cell
     }
     

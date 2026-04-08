@@ -6,11 +6,13 @@
 //
 
 import UIKit
+import FirebaseAuth
 
 class RecipeCell: UICollectionViewCell {
     static let reuseID = "RecipeCell"
     var onDelete: (() -> Void)?
-        
+    var onUnstar: (() -> Void)?
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -24,6 +26,21 @@ class RecipeCell: UICollectionViewCell {
         textOverlay.text = recipe.title
         coverImage.contentMode = .scaleAspectFill
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
+        
+        let action: UIAction
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        if recipe.ownerId == uid {
+            action = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+                self?.onDelete?()
+            }
+        } else {
+            action = UIAction(title: "Unstar", image: UIImage(systemName: "star.slash")) { [weak self] _ in
+                self?.onUnstar?()
+            }
+        }
+        
+        menuButton.menu = UIMenu(children: [action])
+        menuButton.showsMenuAsPrimaryAction = true
     }
     
     let contentContainer: UIView = {
@@ -98,12 +115,6 @@ class RecipeCell: UICollectionViewCell {
             menuButton.widthAnchor.constraint(equalToConstant: 32),
             menuButton.heightAnchor.constraint(equalTo: textOverlay.heightAnchor)
         ])
-        
-        let deleteAction = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
-            self?.onDelete?()
-        }
-        menuButton.menu = UIMenu(children: [deleteAction])
-        menuButton.showsMenuAsPrimaryAction = true
     }
     
 }
