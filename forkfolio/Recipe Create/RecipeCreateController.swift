@@ -223,7 +223,7 @@ class RecipeCreateController: BaseFormViewController {
     }
     
     @objc private func handleClear() {
-        let alert = UIAlertController(title: "Are you sure?", message: "Are you sure you want to clear your current edits? This action cannot be undone.", preferredStyle: .alert)
+        let alert = UIAlertController(title: "Are you sure?", message: "Are you sure you want to clear the form? This action cannot be undone.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .default, handler: nil))
         alert.addAction(UIAlertAction(title: "Clear", style: .default) { _ in
             self.clearForm()

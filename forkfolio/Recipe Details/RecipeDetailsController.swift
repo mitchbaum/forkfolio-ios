@@ -95,11 +95,30 @@ class RecipeDetailsController: UIViewController {
         let vc = AssignCookbookController(assigned: assignedCookbooks)
         vc.onAssign = { [weak self] assignedCookbooksRes in
             self?.assignedCookbooks = assignedCookbooksRes
-            let cookbookIds = assignedCookbooksRes.map { $0.id }
-            self?.assignedLabelText()
+            Task {
+                let cookbookIds = assignedCookbooksRes.map { $0.id }
+                await self?.assignCookbookHandler(cookbookIds: cookbookIds)
+            }
+            
         }
         let nav = UINavigationController(rootViewController: vc)
         present(nav, animated: true)
+    }
+    
+    func assignCookbookHandler(cookbookIds: [Int]) async {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        let (_, error, res): (Bool, String?, Recipe?) = await recipesApi.setRecipeCookbooks(recipeId: recipe.id, userId: uid, cookbooks: cookbookIds)
+        if let errorMessage = error {
+            Utilities.showDialog(on: self, title: "Failed to Assign Cookbooks", message: errorMessage)
+            return
+        }
+        guard let res else { return }
+        let cookbooksToUpdate = res.cookbooks + (res.unassignedCookbooks ?? [])
+        for cb in cookbooksToUpdate {
+            CookbookStore.shared.update(cb)
+        }
+        CookbookStore.shared.updateRecipes(res)
+        assignedLabelText()
     }
     
     func assignedLabelText() {
