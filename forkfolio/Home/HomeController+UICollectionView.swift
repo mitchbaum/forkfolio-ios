@@ -14,10 +14,29 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: RecipeCell.reuseID, for: indexPath) as! RecipeCell
         let recipe = isSearching ? filteredRecipes[indexPath.item] : recipes[indexPath.item]
         cell.configure(with: recipe)
+        cell.onDelete = { [weak self] in
+            guard let self else { return }
+            Task {
+                let (success, error) = await recipesApi.deleteRecipe(recipeId: recipe.id)
+                await MainActor.run {
+                    if success {
+                        RecipeStore.shared.remove(recipe)
+                        AccountDetailsStore.shared.remove(.forked)
+                        CookbookStore.shared.recipeDeletedOrUnstarred(recipe)
+                        self.recipes.removeAll { $0.id == recipe.id }
+                        if self.isSearching {
+                            self.filteredRecipes.removeAll { $0.id == recipe.id }
+                        }
+                        collectionView.deleteItems(at: [indexPath])
+                    } else {
+                        Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete recipe")
+                    }
+                }
+            }
+        }
         return cell
     }
     

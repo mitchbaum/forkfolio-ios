@@ -9,6 +9,7 @@ import UIKit
 
 class RecipeCell: UICollectionViewCell {
     static let reuseID = "RecipeCell"
+    var onDelete: (() -> Void)?
         
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -48,12 +49,22 @@ class RecipeCell: UICollectionViewCell {
         let label = PaddingLabel(top: 5, left: 10, bottom: 5, right: 10)
         label.text = "--"
         label.textColor = UIColor.brown
-        label.textAlignment = .center
+        label.textAlignment = .left
         label.font = UIFont(name: "SourceSansPro-Light", size: 15)!
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         label.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)
         return label
+    }()
+    
+    let menuButton: UIButton = {
+        let btn = UIButton(type: .system)
+        let config = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        btn.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
+        btn.tintColor = UIColor.brown
+        btn.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
     }()
     
     func setup() {
@@ -75,11 +86,24 @@ class RecipeCell: UICollectionViewCell {
         ])
         
         contentContainer.addSubview(textOverlay)
+        contentContainer.addSubview(menuButton)
+
         NSLayoutConstraint.activate([
             textOverlay.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
             textOverlay.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
-            textOverlay.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor)
+            textOverlay.trailingAnchor.constraint(equalTo: menuButton.leadingAnchor),
+
+            menuButton.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
+            menuButton.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+            menuButton.widthAnchor.constraint(equalToConstant: 32),
+            menuButton.heightAnchor.constraint(equalTo: textOverlay.heightAnchor)
         ])
+        
+        let deleteAction = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+            self?.onDelete?()
+        }
+        menuButton.menu = UIMenu(children: [deleteAction])
+        menuButton.showsMenuAsPrimaryAction = true
     }
     
 }
