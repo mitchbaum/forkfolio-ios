@@ -81,7 +81,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         let vc = SortController(selected: selectedSort, title: "Sort Cookbooks")
         vc.onSelect = { [weak self] newSort in
             self?.selectedSort = newSort
-            UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")
+            UserDefaults.standard.set(newSort.rawValue, forKey: "cookbookSort")
             self?.applySort()
         }
         let nav = UINavigationController(rootViewController: vc)

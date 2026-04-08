@@ -113,6 +113,7 @@ class RecipeDetailsController: UIViewController {
             return
         }
         guard let res else { return }
+        RecipeStore.shared.update(res)
         let cookbooksToUpdate = res.cookbooks + (res.unassignedCookbooks ?? [])
         for cb in cookbooksToUpdate {
             CookbookStore.shared.update(cb)
@@ -126,7 +127,7 @@ class RecipeDetailsController: UIViewController {
             let cbLabel = assignedCookbooks.count > 2 ? "Multiple Cookbooks" : assignedCookbooks.map({ $0.title }).joined(separator: ", ")
             cookbookLabel.setAccentText(cbLabel)
         } else {
-            cookbookLabel.setAccentText("Cookbook Not Assigned")
+            cookbookLabel.setAccentText("--")
         }
     }
     
@@ -173,7 +174,7 @@ class RecipeDetailsController: UIViewController {
     
     let forkedByLabel = ForkLabel.accent(text: "Fake Person", icon: "logo-simple", isSystemIcon: false)
     let forkedDate = ForkLabel.accent(text: "--", icon: "clock")
-    let cookbookLabel = ForkLabel.accent(text: "Cookbook Not Assigned", icon: "books.vertical.fill")
+    let cookbookLabel = ForkLabel.accent(text: "--", icon: "books.vertical.fill")
     let privacyLabel = ForkLabel.accent(text: "Private", icon: "lock.fill")
     let cookbookButton = ForkButton.fill(title: nil, imageName: "books.vertical.fill")
     let linkButton = ForkButton.fill(title: nil, imageName: "cursorarrow.rays")
