@@ -79,7 +79,7 @@ class AccountController: BaseFormViewController {
     
     func handleFetchAccount() async  {
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let (success, error, user) = await usersApi.fetchUser(firebaseId: uid)
+        let (success, error, user) = await usersApi.fetchMe(firebaseId: uid)
         if let errorMessage = error {
             print("Error:", errorMessage)
             Utilities.showDialog(on: self, title: "Account Details Error", message: errorMessage)

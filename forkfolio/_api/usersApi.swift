@@ -7,13 +7,14 @@
 import UIKit
 
 class usersApi {
-    static func fetchUser(firebaseId: String) async -> (success: Bool, error: String?, user: User?) {
-        guard let url = URL(string: "http://localhost:3003/users/\(firebaseId)") else { return (false, "Invalid URL", nil)}
+    static func fetchMe(firebaseId: String) async -> (success: Bool, error: String?, user: User?) {
+        guard let url = URL(string: "http://localhost:3003/users/me/\(firebaseId)") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
 
             let (data, response) = try await URLSession.shared.data(for: request)
             
