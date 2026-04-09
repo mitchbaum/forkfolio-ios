@@ -73,12 +73,12 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         }
         // if signed in then asssign recipes
         recipes = recipeOverride ?? RecipeStore.shared.recipes
-        applySort()
+        applyLocalSort()
     }
     
     @objc func handleRecipesLoaded() {
         recipes = RecipeStore.shared.recipes
-        applySort()
+        collectionView.reloadData()
     }
     
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
@@ -94,7 +94,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         vc.onSelect = { [weak self] newSort in
             self?.selectedSort = newSort
             UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")
-            self?.applySort()
+            self?.applyServerSort()
         }
         let nav = UINavigationController(rootViewController: vc)
 
@@ -106,27 +106,60 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         present(nav, animated: true)
     }
     
-    private func applySort() {
-        switch selectedSort {
-            case .alphabetical:
-                recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-            case .lastModified:
-                recipes.sort { $0.updatedAt > $1.updatedAt }
-            case .oldestFirst:
-                recipes.sort { $0.createdAt < $1.createdAt }
-            case .newestFirst:
-                recipes.sort { $0.createdAt > $1.createdAt }
+    func applyServerSort() {
+        Task {
+            await RecipeStore.shared.refresh()
+            recipes = RecipeStore.shared.recipes
+            await MainActor.run {
+                collectionView.reloadData()
             }
+        }
+    }
+    
+    func applyLocalSort() {
+        switch selectedSort {
+        case .alphabetical:
+            recipes.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .lastModified:
+            recipes.sort { $0.updatedAt > $1.updatedAt }
+        case .oldestFirst:
+            recipes.sort { $0.createdAt < $1.createdAt }
+        case .newestFirst:
+            recipes.sort { $0.createdAt > $1.createdAt }
+        }
         collectionView.reloadData()
     }
 
-    
+    var lastContentOffset: CGFloat = 0
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }
-        if scrollView.contentOffset.y > -120.0 {
-            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        } else {
-            previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title ?? "", style: .plain, target: nil, action: nil)
+        let currentOffset = scrollView.contentOffset.y
+        let isScrollingDown = currentOffset > lastContentOffset
+        lastContentOffset = currentOffset
+        
+        if let previousVC = navigationController?.viewControllers.dropLast().last {
+            if currentOffset > -120.0 {
+                previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
+            } else {
+                previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title ?? "", style: .plain, target: nil, action: nil)
+            }
+        }
+        guard recipeOverride == nil else { return }
+        
+        guard isScrollingDown,
+              scrollView.frame.height > 0,
+              scrollView.contentSize.height > 0,
+              !RecipeStore.shared.isFetching,
+              RecipeStore.shared.hasMore
+        else { return }
+        
+        let threshold = scrollView.contentSize.height - scrollView.frame.height - 200
+        guard currentOffset > threshold else { return }
+        
+        Task {
+            await RecipeStore.shared.fetchNextPage()
+            recipes = RecipeStore.shared.recipes
+            await MainActor.run { collectionView.reloadData() }
         }
     }
     

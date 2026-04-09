@@ -6,10 +6,22 @@
 //
 
 import UIKit
+struct PaginatedResponse<T: Decodable>: Decodable {
+    let data: [T]
+    let pagination: Pagination
+}
 
+struct Pagination: Decodable {
+    let page: Int
+    let limit: Int
+    let total: Int
+    let hasMore: Bool
+}
 class recipesApi {
-    static func fetchRecipes() async -> (success: Bool, error: String?, recipes: [Recipe]?) {
-        guard let url = URL(string: "http://localhost:3003/recipe") else { return (false, "Invalid URL", nil)}
+    static func fetchRecipes(page: Int = 1, limit: Int = 8, sort: String? = nil) async -> (success: Bool, error: String?, res: PaginatedResponse<Recipe>?) {
+        var urlString = "http://localhost:3003/recipe?page=\(page)&limit=\(limit)"
+        if let sort { urlString += "&sort=\(sort)" }
+        guard let url = URL(string: urlString) else { return (false, "Invalid URL", nil) }
         
         do {
             var request = URLRequest(url: url)
@@ -23,7 +35,7 @@ class recipesApi {
                 return (false, "Server error", nil)
             }
             
-            let recipes = try JSONDecoder.api.decode([Recipe].self, from: data)
+            let recipes = try JSONDecoder.api.decode(PaginatedResponse<Recipe>.self, from: data)
             
             return (true, nil, recipes)
         } catch {
@@ -142,6 +154,7 @@ class recipesApi {
             
             // Create JSON body matching your API's expected structure
             var body: [String: Any] = [
+                "title": title,
                 "imageUrl": imageUrl as Any, // as Any defaults to null
                 "isPrivate": isPrivate,
             ]

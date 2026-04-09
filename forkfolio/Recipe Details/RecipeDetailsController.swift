@@ -19,6 +19,8 @@ extension RecipeDetailsController: UIScrollViewDelegate {
 }
 class RecipeDetailsController: UIViewController {
 
+    var onRecipeUpdated: ((Recipe) -> Void)?
+
     var recipe: Recipe
 
     var assignedCookbooks: [Cookbook] = []
@@ -81,6 +83,7 @@ class RecipeDetailsController: UIViewController {
             editButton.tintColor = UIColor.olive
             navigationItem.rightBarButtonItem = editButton
         }
+        navigationItem.title = recipe.title
         assignedCookbooks = recipe.cookbooks
         assignedLabelText()
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
@@ -148,6 +151,7 @@ class RecipeDetailsController: UIViewController {
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in
+            RecipeStore.shared.resetPagination()
             RecipeStore.shared.update(editedRecipe)
             let cookbooksToUpdate = editedRecipe.cookbooks + (editedRecipe.unassignedCookbooks ?? [])
             for cb in cookbooksToUpdate {

@@ -29,7 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             window.makeKeyAndVisible()
             
             Task {
-                await RecipeStore.shared.fetch()
+                await RecipeStore.shared.fetch(page: 1)
                 await CookbookStore.shared.fetch()
                 await MainActor.run {
                     // Notify home controller to reload after recipes fetch completes
