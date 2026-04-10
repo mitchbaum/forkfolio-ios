@@ -115,4 +115,24 @@ class usersApi {
             return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
+    static func deleteMe(firebaseId: String) async -> (success: Bool, error: String?) {
+        guard let url = URL(string: "http://localhost:3003/users/delete/me/\(firebaseId)") else { return (false, "Invalid URL")}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "DELETE"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+
+            let (_, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error on delete user")
+            }
+                        
+            return (true, nil)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)")
+        }
+    }
 }

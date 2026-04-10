@@ -141,15 +141,66 @@ class AccountController: BaseFormViewController {
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Sign Out", style: .destructive) { [weak self] _ in
             do {
-                try Auth.auth().signOut()
-                let nav = UINavigationController(rootViewController: SignInController())
-                nav.modalPresentationStyle = .fullScreen
-                self?.view.window?.rootViewController = nav
-                self?.view.window?.makeKeyAndVisible()
+                try self?.navigateToSignIn()
             } catch let err {
                 print("Failed to sign out with error ", err)
             }
         })
+        present(alert, animated: true)
+    }
+    
+    func navigateToSignIn() throws {
+        try? Auth.auth().signOut()
+        let signInVC = SignInController()
+        let nav = UINavigationController(rootViewController: signInVC)
+        nav.modalPresentationStyle = .fullScreen
+        self.view.window?.rootViewController = nav
+        self.view.window?.makeKeyAndVisible()
+    }
+    
+    func handleDeleteAccount() {
+        let alert = UIAlertController(title: "Delete Account", message: "This will permanently delete your account and all your data. This action cannot be undone.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
+            Task {
+                guard let user = Auth.auth().currentUser else { return }
+                let (success, error) = await usersApi.deleteMe(firebaseId: user.uid)
+                    guard success else {
+                        await MainActor.run {
+                            Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete account")
+                        }
+                        return
+                    }
+                    do {
+                        try await user.delete()
+                        do {
+                            try self.navigateToSignIn()
+                        } catch {
+                            print("Failed to sign out with error", error)
+                        }
+                    } catch let nsError as NSError {
+                        if nsError.code == AuthErrorCode.requiresRecentLogin.rawValue {
+                            await MainActor.run {
+                                let alert = UIAlertController(title: "Session Expired", message: "Please sign in again to delete your account.", preferredStyle: .alert)
+                                alert.addAction(UIAlertAction(title: "Sign In", style: .default) { _ in
+                                    do {
+                                        try self.navigateToSignIn()
+                                    } catch {
+                                        print("Failed to sign out with error", error)
+                                    }
+                                })
+                                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+                                self.present(alert, animated: true)
+                            }
+                        } else {
+                            await MainActor.run {
+                                Utilities.showDialog(on: self, title: "Error", message: nsError.localizedDescription)
+                            }
+                        }
+                    }
+                
+            }
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         present(alert, animated: true)
     }
     
@@ -199,8 +250,18 @@ class AccountController: BaseFormViewController {
     lazy var passwordChevron = ForkButton.chevron(target: self, action: #selector(handleResetPassword))
         
     let logoutLabel = ForkLabel.make(text: "Logout")
-    lazy var logoutChevron = ForkButton.chevron(target: self, action: #selector(handleSignOut))
-
+    lazy var logoutChevron: UIButton = {
+        let btn = ForkButton.chevron(target: self, action: #selector(handleSignOut))
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPressLogout))
+        longPress.minimumPressDuration = 4.0
+        btn.addGestureRecognizer(longPress)
+        return btn
+    }()
+    
+    @objc func handleLongPressLogout(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else { return }
+        handleDeleteAccount()
+    }
     
     lazy var accountCard: UIView = {
         // Outer view handles shadow only
