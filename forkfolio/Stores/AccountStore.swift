@@ -5,8 +5,8 @@
 //  Created by Mitch Baumgartner on 4/2/26.
 //
 struct AccountDetails  {
+    var createdCount: Int
     var forkedCount: Int
-    var starredCount: Int
 }
 
 class AccountDetailsStore {
@@ -19,10 +19,10 @@ class AccountDetailsStore {
         case starred
     }
     
-    func initialize(_ forkedCount: Int, _ starredCount: Int) {
+    func initialize(_ createdCount: Int, _ forkedCount: Int) {
         accountDetails = AccountDetails(
-            forkedCount: forkedCount,
-            starredCount: starredCount
+            createdCount: createdCount,
+            forkedCount: forkedCount
         )
     }
     
@@ -30,9 +30,9 @@ class AccountDetailsStore {
         guard var deets = accountDetails else { return }
         switch type {
             case .forked:
-                deets.forkedCount += 1
+                deets.createdCount += 1
             case .starred:
-                deets.starredCount += 1
+                deets.forkedCount += 1
         }
         accountDetails = deets
     }
@@ -42,9 +42,9 @@ class AccountDetailsStore {
         guard var deets = accountDetails else { return }
         switch type {
             case .forked:
-                deets.forkedCount -= 1
+                deets.createdCount -= 1
             case .starred:
-            deets.starredCount -= 1
+            deets.forkedCount -= 1
         }
         accountDetails = deets
     }

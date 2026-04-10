@@ -16,8 +16,8 @@ struct User: Codable {
     var name: String
     let createdAt: Date
     let updatedAt: Date
+    var createdCount: Int
     var forkedCount: Int
-    var starredCount: Int
 }
 
 struct EditedUserRes: Codable {
@@ -86,10 +86,10 @@ class AccountController: BaseFormViewController {
         }
         if success {
             self.account = user
-            AccountDetailsStore.shared.initialize(user?.forkedCount ?? 00, user?.starredCount ?? 00)
+            AccountDetailsStore.shared.initialize(user?.createdCount ?? 00, user?.forkedCount ?? 00)
             updateAccountDetails()
         } else {
-            self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date(), forkedCount: 12, starredCount: 56)
+            self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date(), createdCount: 12, forkedCount: 56)
         }
         // Update UI on main thread
         DispatchQueue.main.async {
@@ -99,16 +99,16 @@ class AccountController: BaseFormViewController {
     }
     
     func updateAccountDetails() {
+        account?.createdCount = AccountDetailsStore.shared.accountDetails?.createdCount ?? 00
         account?.forkedCount = AccountDetailsStore.shared.accountDetails?.forkedCount ?? 00
-        account?.starredCount = AccountDetailsStore.shared.accountDetails?.starredCount ?? 00
     }
     
     func updateUI() {
         // use self.account here
         cardNameLabel.text = account?.name
         nameAccentLabel.setAccentText(account?.name ?? "")
+        createdCountLabel.setAccentText("\(account?.createdCount ?? 00) Recipes Created")
         forkedCountLabel.setAccentText("\(account?.forkedCount ?? 00) Recipes Forked")
-        starredCountLabel.setAccentText("\(account?.starredCount ?? 00) Recipes Starred")
         cardUsernameAccentLabel.setAccentText("@\(account?.username ?? "")")
         usernameAccentLabel.setAccentText("@\(account?.username ?? "")")
         emailAccentLabel.setAccentText(account?.email ?? "")
@@ -179,8 +179,8 @@ class AccountController: BaseFormViewController {
     lazy var myRecipesLayoutToggle = AccountRow.toggle(target: self, action: #selector(handleMyRecipesLayoutToggle))
     
     let cardUsernameAccentLabel = ForkLabel.accent(text: "@username", fontStyle: "Light")
+    let createdCountLabel = ForkLabel.accent(text: "-- Recipes Created", fontStyle: "Light")
     let forkedCountLabel = ForkLabel.accent(text: "-- Recipes Forked", fontStyle: "Light")
-    let starredCountLabel = ForkLabel.accent(text: "-- Recipes Starred", fontStyle: "Light")
     
     
     let emailLabel = ForkLabel.make(text: "Email")
@@ -223,8 +223,8 @@ class AccountController: BaseFormViewController {
 
         card.addSubview(cardNameLabel)
         card.addSubview(cardUsernameAccentLabel)
+        card.addSubview(createdCountLabel)
         card.addSubview(forkedCountLabel)
-        card.addSubview(starredCountLabel)
 
         NSLayoutConstraint.activate([
             card.topAnchor.constraint(equalTo: shadow.topAnchor),
@@ -238,11 +238,11 @@ class AccountController: BaseFormViewController {
             cardUsernameAccentLabel.topAnchor.constraint(equalTo: cardNameLabel.bottomAnchor, constant: 3),
             cardUsernameAccentLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
             
-            forkedCountLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 15),
-            forkedCountLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            createdCountLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 15),
+            createdCountLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
             
-            starredCountLabel.topAnchor.constraint(equalTo: forkedCountLabel.bottomAnchor, constant: 6),
-            starredCountLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            forkedCountLabel.topAnchor.constraint(equalTo: createdCountLabel.bottomAnchor, constant: 6),
+            forkedCountLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
         ])
         return shadow
     }()

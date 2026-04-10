@@ -32,7 +32,7 @@ extension UIView {
 }
 
 struct ForkLabel {
-    static func make(text: String, font: UIFont = UIFont(name: "Gloock-Regular", size: 16)!) -> UILabel {
+    static func make(text: String, font: UIFont = UIFont(name: "SourceSansPro-Regular", size: 16)!) -> UILabel {
         let label = UILabel()
         label.text = text
         label.textColor = UIColor.brown
@@ -41,7 +41,7 @@ struct ForkLabel {
         return label
     }
     
-    static func makeBig(text: String, font: UIFont = UIFont(name: "Gloock-Regular", size: 18)!) -> UILabel {
+    static func makeBig(text: String, font: UIFont = UIFont(name: "SourceSansPro-Regular", size: 18)!) -> UILabel {
         let label = UILabel()
         label.text = text
         label.textColor = UIColor.brown

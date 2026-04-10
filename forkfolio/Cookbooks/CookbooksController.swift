@@ -52,11 +52,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
            let sort = CookbooksSort(rawValue: saved) {
             selectedSort = sort
         }
-        
-//        setupUI()
         setupSearch()
-//        loadCookbooks()
-        
     }
     
     override func viewWillAppear(_ animated: Bool) {

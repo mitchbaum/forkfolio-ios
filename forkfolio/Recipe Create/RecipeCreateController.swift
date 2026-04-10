@@ -421,7 +421,8 @@ class RecipeCreateController: BaseFormViewController {
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor.olive
         config.image = UIImage(systemName: "plus")
-        config.cornerStyle = .medium
+        config.cornerStyle = .fixed
+        config.background.cornerRadius = 11
         let btn = UIButton(configuration: config)
         btn.addTarget(self, action: #selector(addIngredient), for: .touchUpInside)
         btn.translatesAutoresizingMaskIntoConstraints = false
@@ -453,7 +454,8 @@ class RecipeCreateController: BaseFormViewController {
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor.olive
         config.image = UIImage(systemName: "plus")
-        config.cornerStyle = .medium
+        config.cornerStyle = .fixed
+        config.background.cornerRadius = 11
         let btn = UIButton(configuration: config)
         btn.addTarget(self, action: #selector(addStep), for: .touchUpInside)
         btn.translatesAutoresizingMaskIntoConstraints = false
