@@ -78,14 +78,13 @@ class RecipeCell: UICollectionViewCell {
     }()
     
     let textOverlay: UILabel = {
-        let label = PaddingLabel(top: 5, left: 10, bottom: 5, right: 10)
+        let label = PaddingLabel(top: 5, left: 5, bottom: 5, right: 32)
         label.text = "--"
         label.textColor = UIColor.brown
         label.textAlignment = .left
         label.font = UIFont(name: "SourceSansPro-Light", size: 15)!
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)
         return label
     }()
     
@@ -94,13 +93,11 @@ class RecipeCell: UICollectionViewCell {
         let config = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
         btn.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
         btn.tintColor = UIColor.brown
-        btn.backgroundColor = UIColor(red: 253/255, green: 247/255, blue: 234/255, alpha: 0.90)
         btn.translatesAutoresizingMaskIntoConstraints = false
         return btn
     }()
     
     func setup() {
-
         contentView.addSubview(contentContainer)
         NSLayoutConstraint.activate([
             contentContainer.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -109,27 +106,82 @@ class RecipeCell: UICollectionViewCell {
             contentContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
         
+        // Image
         contentContainer.addSubview(coverImage)
         NSLayoutConstraint.activate([
             coverImage.topAnchor.constraint(equalTo: contentContainer.topAnchor),
-            coverImage.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
             coverImage.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
-            coverImage.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor)
+            coverImage.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+            
+            // 👇 KEY: image takes ~75% of height (adjust as needed)
+            coverImage.heightAnchor.constraint(equalTo: contentContainer.heightAnchor, constant: -32)
         ])
         
-        contentContainer.addSubview(textOverlay)
-        contentContainer.addSubview(menuButton)
-
+        let textContainer = UIView()
+        textContainer.translatesAutoresizingMaskIntoConstraints = false
+        
+        // Text container
+        contentContainer.addSubview(textContainer)
         NSLayoutConstraint.activate([
-            textOverlay.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
-            textOverlay.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
-            textOverlay.trailingAnchor.constraint(equalTo: menuButton.leadingAnchor),
-
-            menuButton.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
-            menuButton.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
-            menuButton.widthAnchor.constraint(equalToConstant: 32),
-            menuButton.heightAnchor.constraint(equalTo: textOverlay.heightAnchor)
+            textContainer.topAnchor.constraint(equalTo: coverImage.bottomAnchor),
+            textContainer.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+            textContainer.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+            textContainer.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor)
         ])
+        
+        // Menu button inside text area
+        textContainer.addSubview(textOverlay)
+        NSLayoutConstraint.activate([
+            textOverlay.topAnchor.constraint(equalTo: textContainer.topAnchor),
+            textOverlay.leadingAnchor.constraint(equalTo: textContainer.leadingAnchor),
+            textOverlay.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor),
+            textOverlay.bottomAnchor.constraint(equalTo: textContainer.bottomAnchor)
+        ])
+        
+        textContainer.addSubview(menuButton)
+        NSLayoutConstraint.activate([
+            menuButton.topAnchor.constraint(equalTo: textContainer.topAnchor),
+            menuButton.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor, constant: -2),
+            menuButton.widthAnchor.constraint(equalToConstant: 32),
+            menuButton.heightAnchor.constraint(equalToConstant: 32)
+        ])
+        textOverlay.trailingAnchor.constraint(lessThanOrEqualTo: menuButton.leadingAnchor).isActive = true
     }
+    
+//    func setup() {
+//        contentView.addSubview(contentContainer)
+//        NSLayoutConstraint.activate([
+//            contentContainer.topAnchor.constraint(equalTo: contentView.topAnchor),
+//            contentContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+//            contentContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+//            contentContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
+//        ])
+//
+//        // Stack
+//        let stack = UIStackView(arrangedSubviews: [coverImage, textOverlay])
+//        stack.axis = .vertical
+//        stack.translatesAutoresizingMaskIntoConstraints = false
+//
+//        contentContainer.addSubview(stack)
+//        NSLayoutConstraint.activate([
+//            stack.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+//            stack.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
+//            stack.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+//            stack.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor)
+//        ])
+//
+//        // 👇 Control image vs text height
+//        coverImage.heightAnchor.constraint(equalTo: contentContainer.heightAnchor, multiplier: 0.75).isActive = true
+//        
+//
+//        // Menu button inside text area
+//        textOverlay.addSubview(menuButton)
+//        NSLayoutConstraint.activate([
+//            menuButton.topAnchor.constraint(equalTo: textOverlay.topAnchor),
+//            menuButton.trailingAnchor.constraint(equalTo: textOverlay.trailingAnchor),
+//            menuButton.widthAnchor.constraint(equalToConstant: 32),
+//            menuButton.heightAnchor.constraint(equalToConstant: 32)
+//        ])
+//    }
     
 }
