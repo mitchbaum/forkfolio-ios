@@ -38,6 +38,37 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
         }
     }
+    
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL,
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
+              let recipeIdString = components.path.split(separator: "/").last,
+              let recipeId = Int(recipeIdString)
+        else { return }
+
+        navigateToRecipe(recipeId: recipeId)
+    }
+    
+    func navigateToRecipe(recipeId: Int) {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let tabBarController = windowScene.windows.first?.rootViewController as? UITabBarController,
+              let navController = tabBarController.viewControllers?.first as? UINavigationController,
+              let homeVC = navController.viewControllers.first as? HomeController
+        else { return }
+
+        tabBarController.selectedIndex = 0
+
+        Task {
+            let (success, _, res) = await recipesApi.fetchRecipe(recipeId: recipeId)
+            await MainActor.run {
+                guard success, let recipe = res else { return }
+                let detailVC = RecipeDetailsController(recipe: recipe)
+                navController.popToRootViewController(animated: false)
+                navController.pushViewController(detailVC, animated: true)
+            }
+        }
+    }
 
     func sceneDidDisconnect(_ scene: UIScene) {
         // Called as the scene is being released by the system.

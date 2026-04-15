@@ -18,6 +18,27 @@ struct Pagination: Decodable {
     let hasMore: Bool
 }
 class recipesApi {
+    static func fetchRecipe(recipeId: Int) async -> (success: Bool, error: String?, recipe: Recipe?) {
+        guard let url = URL(string: "http://localhost:3003/recipe/\(recipeId)") else { return (false, "Invalid URL", nil)}
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                return (false, "Server error", nil)
+            }
+            
+            let recipe = try JSONDecoder.api.decode(Recipe.self, from: data)
+            
+            return (true, nil, recipe)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", nil)
+        }
+    }
     static func fetchRecipes(page: Int = 1, limit: Int = 8, sort: String? = nil) async -> (success: Bool, error: String?, res: PaginatedResponse<Recipe>?) {
         var urlString = "http://localhost:3003/recipe?page=\(page)&limit=\(limit)"
         if let sort { urlString += "&sort=\(sort)" }
