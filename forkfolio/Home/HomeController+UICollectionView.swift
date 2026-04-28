@@ -50,7 +50,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
         let totalSpacing = spacing * 3   // left + middle + right
         let width = (collectionView.bounds.width - totalSpacing) / 2
 
-        return CGSize(width: width, height: width)
+        return CGSize(width: width, height: width + 32)
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

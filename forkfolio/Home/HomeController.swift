@@ -145,7 +145,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         let currentOffset = scrollView.contentOffset.y
         let isScrollingDown = currentOffset > lastContentOffset
         lastContentOffset = currentOffset
-        print("currentOffset =", currentOffset)
         if let previousVC = navigationController?.viewControllers.dropLast().last {
             if currentOffset > -120.0 {
                 previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
