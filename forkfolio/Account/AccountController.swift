@@ -319,8 +319,8 @@ class AccountController: BaseFormViewController {
         contentView.addSubview(accountCard)
         
         
-        let darkModeRow = AccountRow.row(darkModeLabel, darkModeToggle)
-        let myRecipesLayoutRow = AccountRow.row(myRecipesLayoutLabel, myRecipesLayoutToggle)
+       // let darkModeRow = AccountRow.row(darkModeLabel, darkModeToggle)
+       // let myRecipesLayoutRow = AccountRow.row(myRecipesLayoutLabel, myRecipesLayoutToggle)
         let displayNameRow = AccountRow.row(nameLabel, nameAccentLabel, nameChevron)
         let usernameRow = AccountRow.row(usernameLabel, usernameAccentLabel, usernameChevron)
         let emailRow = AccountRow.row(emailLabel, emailAccentLabel, emailChevron)
@@ -329,7 +329,7 @@ class AccountController: BaseFormViewController {
         
         
         // bottom options stack
-        let optionsStack = UIStackView(arrangedSubviews: [darkModeRow, myRecipesLayoutRow, displayNameRow, usernameRow, emailRow, passwordRow, logoutRow])
+        let optionsStack = UIStackView(arrangedSubviews: [displayNameRow, usernameRow, emailRow, passwordRow, logoutRow])
         optionsStack.axis = .vertical
         optionsStack.spacing = 12
         optionsStack.alignment = .fill
@@ -360,8 +360,8 @@ class AccountController: BaseFormViewController {
 
             // Options stack
             optionsStack.topAnchor.constraint(equalTo: accountCard.bottomAnchor, constant: 24),
-            optionsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            optionsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            optionsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            optionsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
             optionsStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24)
         ])
 

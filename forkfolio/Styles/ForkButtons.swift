@@ -27,7 +27,7 @@ struct ForkButton {
             button.semanticContentAttribute = .forceLeftToRight
             if title != nil {
                 // Padding between image and title
-                button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
+                button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 0)
                 button.titleEdgeInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: -4)
             }
         }
