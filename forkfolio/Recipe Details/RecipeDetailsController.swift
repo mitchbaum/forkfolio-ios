@@ -86,6 +86,7 @@ class RecipeDetailsController: UIViewController {
         navigationItem.title = recipe.title
         assignedCookbooks = recipe.cookbooks
         assignedLabelText()
+        forkedByLabel.setAccentText(recipe.ownerName ?? "--")
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
         coverImage.contentMode = .scaleAspectFill

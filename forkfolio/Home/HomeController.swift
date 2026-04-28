@@ -14,6 +14,8 @@ struct Recipe: Codable {
     var imageUrl: String?
     var sourceUrl: String?
     let ownerId: String
+    let ownerUsername: String?
+    let ownerName: String?
     let ingredients: [String]
     let steps: [String]
     let notes: String?
