@@ -12,7 +12,6 @@ class CookbookStore {
     
     func fetch() async {
         let (success, _, res) = await cookbooksApi.fetchCookbooks()
-        print(res)
         if success, let res {
             self.cookbooks = res
         }
@@ -23,7 +22,6 @@ class CookbookStore {
     }
     
     func update(_ cookbook: Cookbook) {
-        print("updating cookbook:", cookbook)
         if let index = cookbooks.firstIndex(where: { $0.id == cookbook.id}) {
             var updated = cookbook
             updated.recipes = cookbooks[index].recipes

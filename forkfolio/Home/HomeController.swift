@@ -84,9 +84,18 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
     
     func checkIfSignedIn() {
-        let signInController = SignInController()
-        signInController.modalPresentationStyle = .fullScreen
-        present(signInController, animated: true, completion: nil)
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first else { return }
+        print("HIT")
+        let newRoot = SignInController()
+        let navController = UINavigationController(rootViewController: newRoot)
+        UIView.transition(with: window,
+                          duration: 0.3,
+                          options: .transitionCrossDissolve,
+                          animations: {
+            window.rootViewController = navController
+            window.makeKeyAndVisible()
+        })
     }
     
     @objc func sortTapped() {
@@ -136,7 +145,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         let currentOffset = scrollView.contentOffset.y
         let isScrollingDown = currentOffset > lastContentOffset
         lastContentOffset = currentOffset
-        
+        print("currentOffset =", currentOffset)
         if let previousVC = navigationController?.viewControllers.dropLast().last {
             if currentOffset > -120.0 {
                 previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)

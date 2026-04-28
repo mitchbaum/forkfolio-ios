@@ -35,11 +35,19 @@ class FirebaseOps {
         Task {
             await RecipeStore.shared.fetch()
             await CookbookStore.shared.fetch()
+
             await MainActor.run {
+                guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                      let window = windowScene.windows.first else { return }
+
                 let mainTabBarController = MainTabBarController()
-                let navigationController = UINavigationController(rootViewController: mainTabBarController)
-                navigationController.modalPresentationStyle = .fullScreen
-                viewController.present(navigationController, animated: true, completion: nil)
+
+                UIView.transition(with: window,
+                                  duration: 0.3,
+                                  options: .transitionCrossDissolve,
+                                  animations: {
+                    window.rootViewController = mainTabBarController
+                })
             }
         }
     }

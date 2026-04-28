@@ -8,7 +8,7 @@ import UIKit
 
 class usersApi {
     static func fetchMe(firebaseId: String) async -> (success: Bool, error: String?, user: User?) {
-        guard let url = URL(string: "http://localhost:3003/users/me/\(firebaseId)") else { return (false, "Invalid URL", nil)}
+        guard let url = URL(string: "\(Constants.API_URL)/users/me/\(firebaseId)") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
@@ -31,7 +31,7 @@ class usersApi {
     }
     
     static func updateUser(firebaseId: String, username: String, displayName: String) async -> (success: Bool, error: String?, user: EditedUserRes?) {
-        guard let url = URL(string: "http://localhost:3003/users/edit/\(firebaseId)") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/users/edit/\(firebaseId)") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -69,7 +69,7 @@ class usersApi {
     }
     
     static func createUser(username: String, email: String, password: String, displayName: String) async -> (success: Bool, error: String?, user: [String: Any]?) {
-        guard let url = URL(string: "http://localhost:3003/users/new") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/users/new") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -116,7 +116,7 @@ class usersApi {
         }
     }
     static func deleteMe(firebaseId: String) async -> (success: Bool, error: String?) {
-        guard let url = URL(string: "http://localhost:3003/users/delete/me/\(firebaseId)") else { return (false, "Invalid URL")}
+        guard let url = URL(string: "\(Constants.API_URL)/users/delete/me/\(firebaseId)") else { return (false, "Invalid URL")}
         
         do {
             var request = URLRequest(url: url)

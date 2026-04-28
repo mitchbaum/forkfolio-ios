@@ -12,6 +12,7 @@ extension UIColor {
     static let olive = UIColor(red: 136/255, green: 176/255, blue: 75/255, alpha: 1)
     static let brown = UIColor(red: 5/255, green: 25/255, blue: 20/255, alpha: 1)
     static let gray = UIColor(red: 232/255, green: 227/255, blue: 215/255, alpha: 1)
+
 }
 
 

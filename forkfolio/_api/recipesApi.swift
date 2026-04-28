@@ -19,7 +19,7 @@ struct Pagination: Decodable {
 }
 class recipesApi {
     static func fetchRecipe(recipeId: Int) async -> (success: Bool, error: String?, recipe: Recipe?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/\(recipeId)") else { return (false, "Invalid URL", nil)}
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/\(recipeId)") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
@@ -40,7 +40,7 @@ class recipesApi {
         }
     }
     static func fetchRecipes(page: Int = 1, limit: Int = 8, sort: String? = nil) async -> (success: Bool, error: String?, res: PaginatedResponse<Recipe>?) {
-        var urlString = "http://localhost:3003/recipe?page=\(page)&limit=\(limit)"
+        var urlString = "\(Constants.API_URL)/recipe?page=\(page)&limit=\(limit)"
         if let sort { urlString += "&sort=\(sort)" }
         guard let url = URL(string: urlString) else { return (false, "Invalid URL", nil) }
         
@@ -64,7 +64,7 @@ class recipesApi {
         }
     }
     static func fetchRecipesByCookbook(cookbookId: Int) async -> (success: Bool, error: String?, recipes: [Recipe]?) {
-        guard let url = URL(string: "http://localhost:3003/cookbook/\(cookbookId)/recipes") else { return (false, "Invalid URL", nil)}
+        guard let url = URL(string: "\(Constants.API_URL)/cookbook/\(cookbookId)/recipes") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
@@ -86,7 +86,7 @@ class recipesApi {
         }
     }
     static func updateImageUrl(recipeId: Int, imageUrl: String) async -> (success: Bool, error: String?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)/imageUrl") else { return (false, "Invalid URL") }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/edit/\(recipeId)/imageUrl") else { return (false, "Invalid URL") }
         
         do {
             var request = URLRequest(url: url)
@@ -126,7 +126,7 @@ class recipesApi {
     }
     
     static func setRecipeCookbooks(recipeId: Int, userId: String, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)/cookbooks") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/edit/\(recipeId)/cookbooks") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -166,7 +166,7 @@ class recipesApi {
         }
     }
     static func updateRecipe(recipeId: Int, title: String, imageUrl: String?, ingredients: [String]?, steps: [String]?, notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/edit/\(recipeId)") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/edit/\(recipeId)") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -215,7 +215,7 @@ class recipesApi {
         }
     }
     static func generateRecipe(recipeUrl: String) async -> (success: Bool, error: String?, genRecipe: GenRecipe?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/gen") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/gen") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -255,7 +255,7 @@ class recipesApi {
 
     }
     static func createRecipe(ownerId: String, title: String, imageUrl: String?, ingredients: [String], steps: [String], notes: String?, isPrivate: Bool, recipeUrl: String?, cookbooks: [Int]?) async -> (success: Bool, error: String?, recipe: Recipe?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/new") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/new") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -303,7 +303,7 @@ class recipesApi {
         }
     }
     static func deleteRecipe(recipeId: Int) async -> (success: Bool, error: String?) {
-        guard let url = URL(string: "http://localhost:3003/recipe/delete/\(recipeId)") else { return (false, "Invalid URL")}
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/delete/\(recipeId)") else { return (false, "Invalid URL")}
         
         do {
             var request = URLRequest(url: url)

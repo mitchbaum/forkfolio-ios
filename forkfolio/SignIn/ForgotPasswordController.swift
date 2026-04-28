@@ -38,15 +38,22 @@ class ForgotPasswordController: BaseFormViewController {
         }
     }
     
-    let emailTextField = ForkTextField.make(placeholder: "Email")
+    let emailLabel = ForkLabel.accent(text: "Email", icon: "at")
+    let emailTextField = ForkTextField.make(placeholder: "Enter email...")
     let resetPasswordButton = ForkButton.fill(title: "Send Password Reset")
     
     private func setupUI() {
+    
+        view.addSubview(emailLabel)
+        emailLabel.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
+        emailLabel.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
+        emailLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20).isActive = true
+        
         view.addSubview(emailTextField)
         emailTextField.heightAnchor.constraint(equalToConstant: 50).isActive = true
         emailTextField.leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor, constant: 32).isActive = true
         emailTextField.rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor, constant: -32).isActive = true
-        emailTextField.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20).isActive = true
+        emailTextField.topAnchor.constraint(equalTo: emailLabel.bottomAnchor, constant: 8).isActive = true
         
         view.addSubview(resetPasswordButton)
         resetPasswordButton.heightAnchor.constraint(equalToConstant: 50).isActive = true

@@ -9,7 +9,7 @@ import UIKit
 
 class cookbooksApi {
     static func fetchCookbooks() async -> (success: Bool, error: String?, cookbooks: [Cookbook]?) {
-        guard let url = URL(string: "http://localhost:3003/cookbook") else { return (false, "Invalid URL", nil)}
+        guard let url = URL(string: "\(Constants.API_URL)/cookbook") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
@@ -31,7 +31,7 @@ class cookbooksApi {
         }
     }
     static func updateCookbook(cookbookId: Int, ownerId: String, title: String) async -> (success: Bool, error: String?, cookbook: Cookbook?) {
-        guard let url = URL(string: "http://localhost:3003/cookbook/edit/\(cookbookId)") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/cookbook/edit/\(cookbookId)") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -72,7 +72,7 @@ class cookbooksApi {
         }
     }
     static func createCookbook(ownerId: String, title: String) async -> (success: Bool, error: String?, cookbook: Cookbook?) {
-        guard let url = URL(string: "http://localhost:3003/cookbook/new") else { return (false, "Invalid URL", nil) }
+        guard let url = URL(string: "\(Constants.API_URL)/cookbook/new") else { return (false, "Invalid URL", nil) }
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
@@ -109,7 +109,7 @@ class cookbooksApi {
         }
     }
     static func deleteCookbook(cookbookId: Int) async -> (success: Bool, error: String?) {
-        guard let url = URL(string: "http://localhost:3003/cookbook/delete/\(cookbookId)") else { return (false, "Invalid URL")}
+        guard let url = URL(string: "\(Constants.API_URL)/cookbook/delete/\(cookbookId)") else { return (false, "Invalid URL")}
         
         do {
             var request = URLRequest(url: url)
