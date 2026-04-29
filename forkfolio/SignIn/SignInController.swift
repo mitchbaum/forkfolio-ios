@@ -85,7 +85,7 @@ class SignInController: BaseFormViewController {
         return stack
     }()
     
-    let usernameTextField = ForkTextField.make(placeholder: "Email or Username")
+    let usernameTextField = ForkTextField.make(placeholder: "Email")
     let passwordTextField = ForkTextField.make(placeholder: "Password", style: .secure)
     let forgotPasswordButton = ForkButton.noFill(title: "Forgot Password?")
     let signinButton = ForkButton.fill(title: "Sign In")
