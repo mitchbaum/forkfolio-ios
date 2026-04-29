@@ -198,7 +198,6 @@ class RecipeDetailsController: UIViewController {
         tv.dataSource = self
         tv.delegate = self
         tv.separatorStyle = .singleLine
-        tv.separatorColor = UIColor.olive
         tv.backgroundColor = UIColor.lightBg
         tv.isScrollEnabled = false
         tv.clipsToBounds = true
@@ -214,7 +213,6 @@ class RecipeDetailsController: UIViewController {
         tv.delegate = self
         tv.backgroundColor = UIColor.lightBg
         tv.separatorStyle = .singleLine
-        tv.separatorColor = UIColor.olive
         tv.isScrollEnabled = false
         tv.clipsToBounds = true
         tv.translatesAutoresizingMaskIntoConstraints = false
