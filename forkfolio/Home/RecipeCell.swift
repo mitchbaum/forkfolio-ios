@@ -33,8 +33,7 @@ class RecipeCell: UICollectionViewCell {
     
     func configure(with recipe: Recipe) {
         textOverlay.text = recipe.title
-        coverImage.contentMode = .scaleAspectFill
-        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
+        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(named: "logo-simple"))
         
         let action: UIAction
         guard let uid = Auth.auth().currentUser?.uid else { return }
@@ -66,7 +65,7 @@ class RecipeCell: UICollectionViewCell {
     }()
     let coverImage: UIImageView = {
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 10, weight: .light)
-        let image = UIImage(systemName: "book.pages", withConfiguration: symbolConfig)?.withRenderingMode(.alwaysTemplate)
+        let image = UIImage(named: "logo-simple")
         let imageView = UIImageView(image: image)
         imageView.tintColor = UIColor.olive
         imageView.clipsToBounds = true

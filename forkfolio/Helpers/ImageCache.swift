@@ -10,12 +10,17 @@ import UIKit
 extension UIImageView {
     // checks the cache first, fetching if needed, and storing the result for next time
     func loadImage(from urlString: String?, placeholder: UIImage? = nil) {
+        // applies only to placeholder image
         image = placeholder
+        contentMode = .scaleAspectFit
+        transform = CGAffineTransform(scaleX: 0.80, y: 0.80)
         guard let urlString, let url = URL(string: urlString) else { return }
 
         // Return cached image immediately if available
         if let cached = ImageCache.shared.get(urlString) {
             image = cached
+            contentMode = .scaleAspectFill
+            transform = .identity
             return
         }
 
@@ -24,6 +29,8 @@ extension UIImageView {
             ImageCache.shared.set(image, for: urlString)
             DispatchQueue.main.async {
                 self?.image = image
+                self?.contentMode = .scaleAspectFill
+                self?.transform = .identity
             }
         }.resume()
     }

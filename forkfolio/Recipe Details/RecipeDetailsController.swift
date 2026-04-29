@@ -144,7 +144,7 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func openShare() {
-        let recipeUrl = URL(string: "https://21c0-2601-282-a00-f990-819c-24f1-7da5-6f41.ngrok-free.app/recipe/\(recipe.id)")!
+        let recipeUrl = URL(string: "\(Constants.API_URL)/recipe/\(recipe.id)")!
         let activityItems: [Any] = ["Check out this recipe on Forkfolio: \(recipe.title)", recipeUrl]
         let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
         if let popover = activityVC.popoverPresentationController {
