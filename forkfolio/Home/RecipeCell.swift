@@ -64,7 +64,6 @@ class RecipeCell: UICollectionViewCell {
         return view
     }()
     let coverImage: UIImageView = {
-        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 10, weight: .light)
         let image = UIImage(named: "logo-simple")
         let imageView = UIImageView(image: image)
         imageView.tintColor = UIColor.olive

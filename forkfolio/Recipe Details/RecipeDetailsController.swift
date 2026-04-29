@@ -89,8 +89,7 @@ class RecipeDetailsController: UIViewController {
         forkedByLabel.setAccentText(recipe.ownerName ?? "--")
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
-        coverImage.contentMode = .scaleAspectFill
-        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(systemName: "book.pages"))
+        coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(named: "logo-simple"))
         privacyLabel.setAccent(text: recipe.isPrivate ? "Private" : "Public", icon: recipe.isPrivate ? "lock.fill" : "lock.open.fill")
         ingredientsTableView.reloadData()
         stepsTableView.reloadData()
@@ -172,13 +171,13 @@ class RecipeDetailsController: UIViewController {
     }
     
     let coverImage: UIImageView = {
-        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 10, weight: .light)
-        let image = UIImage(systemName: "book.pages", withConfiguration: symbolConfig)?.withRenderingMode(.alwaysTemplate)
+        let image = UIImage(named: "logo-simple")
         let imageView = UIImageView(image: image)
         imageView.tintColor = UIColor.olive
         imageView.clipsToBounds = true
         imageView.contentMode = .scaleAspectFit
         imageView.layer.cornerRadius = 12
+        imageView.alpha = 0.90
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
