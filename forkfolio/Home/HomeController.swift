@@ -47,6 +47,9 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        spinnerStack.isHidden = false
+        spinner.startAnimating()
+        collectionView.isHidden = true
         NotificationCenter.default.addObserver(self, selector: #selector(handleRecipesLoaded), name: .recipesDidLoad, object: nil)
         navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
@@ -79,6 +82,9 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     }
     
     @objc func handleRecipesLoaded() {
+        spinnerStack.isHidden = true
+        spinner.stopAnimating()
+        collectionView.isHidden = false
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
     }
@@ -197,14 +203,37 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         return cv
     }()
     
+    let spinner: UIActivityIndicatorView = {
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.color = UIColor.brown
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        return spinner
+    }()
+
+    let spinnerLabel = ForkLabel.make(text: "Loading recipes...")
+
+    lazy var spinnerStack: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [spinner, spinnerLabel])
+        stack.axis = .vertical
+        stack.spacing = 12
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
+    }()
+    
     func setupUI() {
         view.addSubview(collectionView)
-
         NSLayoutConstraint.activate([
             collectionView.topAnchor.constraint(equalTo: view.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        
+        view.addSubview(spinnerStack)
+        NSLayoutConstraint.activate([
+            spinnerStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            spinnerStack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
     }
     
