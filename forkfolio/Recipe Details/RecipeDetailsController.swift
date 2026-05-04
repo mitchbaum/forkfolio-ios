@@ -10,7 +10,7 @@ import FirebaseAuth
 extension RecipeDetailsController: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }
-        if scrollView.contentOffset.y > 25 {
+        if scrollView.contentOffset.y > 20 {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
             navigationItem.title = recipe.title
         } else {

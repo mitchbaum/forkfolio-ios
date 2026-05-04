@@ -88,7 +88,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     func checkIfSignedIn() {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first else { return }
-        print("HIT")
         let newRoot = SignInController()
         let navController = UINavigationController(rootViewController: newRoot)
         UIView.transition(with: window,
@@ -191,6 +190,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         cv.keyboardDismissMode = .onDrag
         cv.showsVerticalScrollIndicator = false
         cv.showsHorizontalScrollIndicator = false
+        cv.alwaysBounceVertical = true
         cv.delegate = self
         cv.dataSource = self
         cv.register(RecipeCell.self, forCellWithReuseIdentifier: RecipeCell.reuseID)
