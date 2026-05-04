@@ -10,10 +10,12 @@ import FirebaseAuth
 extension RecipeDetailsController: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard let previousVC = navigationController?.viewControllers.dropLast().last else { return }
-        if scrollView.contentOffset.y > 10 {
+        if scrollView.contentOffset.y > 25 {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
+            navigationItem.title = recipe.title
         } else {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title ?? "", style: .plain, target: nil, action: nil)
+            navigationItem.title = nil
         }
     }
 }
@@ -40,7 +42,6 @@ class RecipeDetailsController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor.lightBg
-        navigationItem.title = recipe.title
 
         setupUI()
         configure(with: recipe)
@@ -48,14 +49,17 @@ class RecipeDetailsController: UIViewController {
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        stepsTableView.layoutIfNeeded()
-        stepsTableHeightConstraint.constant = stepsTableView.contentSize.height
+        
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         linkButton.addTarget(self, action: #selector(openUrl), for: .touchUpInside)
         shareButton.addTarget(self, action: #selector(openShare), for: .touchUpInside)
 
         ingredientsTableView.layoutIfNeeded()
         ingredientsTableHeightConstraint.constant = ingredientsTableView.contentSize.height
+        
+        stepsTableView.layoutIfNeeded()
+        stepsTableHeightConstraint.constant = stepsTableView.contentSize.height
+                
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -63,6 +67,7 @@ class RecipeDetailsController: UIViewController {
         if let previousVC = navigationController?.viewControllers.dropLast().last {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title, style: .plain, target: nil, action: nil)
         }
+        navigationController?.navigationBar.prefersLargeTitles = false
         assignedCookbooks = assignedCookbooks.compactMap { assigned in
             CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
         }
@@ -74,8 +79,9 @@ class RecipeDetailsController: UIViewController {
         if let previousVC = navigationController?.viewControllers.dropLast().last {
             previousVC.navigationItem.backBarButtonItem = UIBarButtonItem(title: previousVC.navigationItem.title, style: .plain, target: nil, action: nil)
         }
+        navigationController?.navigationBar.prefersLargeTitles = true
     }
-    
+
     func configure(with recipe: Recipe) {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if recipe.ownerId == uid {
@@ -83,7 +89,7 @@ class RecipeDetailsController: UIViewController {
             editButton.tintColor = UIColor.olive
             navigationItem.rightBarButtonItem = editButton
         }
-        navigationItem.title = recipe.title
+        titleLabel.text = recipe.title
         assignedCookbooks = recipe.cookbooks
         assignedLabelText()
         forkedByLabel.setAccentText(recipe.ownerName ?? "--")
@@ -91,8 +97,15 @@ class RecipeDetailsController: UIViewController {
         notesTextView.text = recipe.notes
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(named: "logo-simple"))
         privacyLabel.setAccent(text: recipe.isPrivate ? "Private" : "Public", icon: recipe.isPrivate ? "lock.fill" : "lock.open.fill")
-        ingredientsTableView.reloadData()
-        stepsTableView.reloadData()
+        DispatchQueue.main.async {
+            self.stepsTableView.reloadData()
+            self.ingredientsTableView.reloadData()
+            self.stepsTableView.layoutIfNeeded()
+            self.ingredientsTableView.layoutIfNeeded()
+            self.stepsTableHeightConstraint.constant = self.stepsTableView.contentSize.height
+            self.ingredientsTableHeightConstraint.constant = self.ingredientsTableView.contentSize.height
+            self.view.layoutIfNeeded()
+        }
         
     }
     
@@ -143,7 +156,7 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func openShare() {
-        let recipeUrl = URL(string: "\(Constants.API_URL)/recipe/\(recipe.id)")!
+        let recipeUrl = URL(string: "\(Constants.UI_URL)/recipe/\(recipe.id)")!
         let activityItems: [Any] = ["Check out this recipe on Forkfolio: \(recipe.title)", recipeUrl]
         let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
         if let popover = activityVC.popoverPresentationController {
@@ -182,7 +195,8 @@ class RecipeDetailsController: UIViewController {
         return imageView
     }()
     
-    let forkedByLabel = ForkLabel.accent(text: "Fake Person", icon: "logo-simple", isSystemIcon: false)
+    let titleLabel = ForkLabel.makeBigGloock(text: "--")
+    let forkedByLabel = ForkLabel.accent(text: "--", icon: "logo-simple", isSystemIcon: false)
     let forkedDate = ForkLabel.accent(text: "--", icon: "clock")
     let cookbookLabel = ForkLabel.accent(text: "--", icon: "books.vertical.fill")
     let privacyLabel = ForkLabel.accent(text: "Private", icon: "lock.fill")
@@ -235,8 +249,11 @@ class RecipeDetailsController: UIViewController {
     }()
     
     func setupUI() {
-        let scrollView = KeyboardAwareScrollView()
+        let scrollView = UIScrollView()
         scrollView.delegate = self
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.contentInsetAdjustmentBehavior = .never
+
         view.addSubview(scrollView)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
@@ -244,7 +261,9 @@ class RecipeDetailsController: UIViewController {
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
-        let contentView = scrollView.contentView
+        let contentView = UIView()
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(contentView)
         
         // Photo + details stack
         let photoStack = UIStackView(arrangedSubviews: [coverImage, buildRightStack()])
@@ -253,6 +272,7 @@ class RecipeDetailsController: UIViewController {
         photoStack.alignment = .fill
         photoStack.translatesAutoresizingMaskIntoConstraints = false
         
+        contentView.addSubview(titleLabel)
         contentView.addSubview(photoStack)
         contentView.addSubview(ingredientsLabel)
         contentView.addSubview(ingredientsTableView)
@@ -263,6 +283,7 @@ class RecipeDetailsController: UIViewController {
         
         ingredientsTableHeightConstraint = ingredientsTableView.heightAnchor.constraint(equalToConstant: 44)
         stepsTableHeightConstraint = stepsTableView.heightAnchor.constraint(equalToConstant: 44)
+
         NSLayoutConstraint.activate([
             // Content view
             contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
@@ -271,8 +292,12 @@ class RecipeDetailsController: UIViewController {
             contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
             contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
  
-            // Photo + title row
-            photoStack.topAnchor.constraint(equalTo: contentView.topAnchor),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            
+            // Photo
+            photoStack.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
             photoStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             photoStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             photoStack.heightAnchor.constraint(equalToConstant: 120),

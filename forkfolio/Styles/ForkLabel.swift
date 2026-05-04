@@ -50,6 +50,16 @@ struct ForkLabel {
         return label
     }
     
+    static func makeBigGloock(text: String, font: UIFont = UIFont(name: "Gloock-Regular", size: 22)!) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = UIColor.brown
+        label.font = font
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }
+    
     static func accent(text: String, fontStyle: String = "Regular", icon: String? = nil, isSystemIcon: Bool = true, iconSize: CGFloat = 16, color: UIColor = .secondaryLabel ) -> UIView {
         let label = UILabel()
         label.text = text

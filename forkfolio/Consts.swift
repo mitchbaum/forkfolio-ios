@@ -4,8 +4,13 @@
 //
 //  Created by Mitch Baumgartner on 4/25/26.
 //
-let prod = "https://forkfolio-production-3f87.up.railway.app"
-let dev = "http://localhost:3003"
+let prodApi = "https://forkfolio-production-3f87.up.railway.app"
+let prodUi = "https://my-forkfolio.vercel.app/"
+
+let devApi = "http://localhost:3003"
+let devUi = "http://localhost:5173"
+
 enum Constants {
-    static let API_URL = dev
+    static let API_URL = devApi
+    static let UI_URL = devUi
 }
