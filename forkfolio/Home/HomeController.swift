@@ -84,9 +84,9 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     @objc func handleRecipesLoaded() {
         spinnerStack.isHidden = true
         spinner.stopAnimating()
-        collectionView.isHidden = false
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
+        updateEmptyState()
     }
     
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
@@ -103,6 +103,12 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             window.rootViewController = navController
             window.makeKeyAndVisible()
         })
+    }
+    
+    func updateEmptyState() {
+        let isEmpty = RecipeStore.shared.recipes.isEmpty
+        emptyStateView.isHidden = !isEmpty
+        collectionView.isHidden = isEmpty
     }
     
     @objc func sortTapped() {
@@ -144,6 +150,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             recipes.sort { $0.createdAt > $1.createdAt }
         }
         collectionView.reloadData()
+        updateEmptyState()
     }
 
     var lastContentOffset: CGFloat = 0
@@ -221,6 +228,26 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         return stack
     }()
     
+    let emptyStateView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.isHidden = true
+        return view
+    }()
+
+    let emptyStateImage: UIImageView = {
+        let imageView = UIImageView(image: UIImage(named: "logo-simple"))
+        imageView.tintColor = UIColor.brown
+        imageView.contentMode = .scaleAspectFit
+        imageView.alpha = 0.4
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+
+    let emptyStateLabel = ForkLabel.accent(text: "No recipes yet")
+    let emptyStateSubLabel = ForkLabel.accent(text: "Use the menu below to fork your first recipe")
+
+    
     func setupUI() {
         view.addSubview(collectionView)
         NSLayoutConstraint.activate([
@@ -234,6 +261,28 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         NSLayoutConstraint.activate([
             spinnerStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             spinnerStack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+        
+        emptyStateView.addSubview(emptyStateImage)
+        emptyStateView.addSubview(emptyStateLabel)
+        emptyStateView.addSubview(emptyStateSubLabel)
+        view.addSubview(emptyStateView)
+
+        NSLayoutConstraint.activate([
+            emptyStateView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            
+            emptyStateImage.topAnchor.constraint(equalTo: emptyStateView.topAnchor),
+            emptyStateImage.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
+            emptyStateImage.widthAnchor.constraint(equalToConstant: 80),
+            emptyStateImage.heightAnchor.constraint(equalToConstant: 80),
+            
+            emptyStateLabel.topAnchor.constraint(equalTo: emptyStateImage.bottomAnchor, constant: 12),
+            emptyStateLabel.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
+            
+            emptyStateSubLabel.topAnchor.constraint(equalTo: emptyStateLabel.bottomAnchor, constant: 12),
+            emptyStateSubLabel.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
+            emptyStateSubLabel.bottomAnchor.constraint(equalTo: emptyStateView.bottomAnchor),
         ])
     }
     

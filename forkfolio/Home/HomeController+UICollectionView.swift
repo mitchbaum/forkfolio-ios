@@ -31,6 +31,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                             self.filteredRecipes.removeAll { $0.id == recipe.id }
                         }
                         collectionView.deleteItems(at: [indexPath])
+                        self.updateEmptyState()
                     } else {
                         Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete recipe")
                     }

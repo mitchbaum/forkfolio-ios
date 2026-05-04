@@ -37,19 +37,6 @@ extension CookbooksController {
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return isSearching ? filteredCookbooks.count : cookbooks.count
     }
-    
-    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        let label = UILabel()
-        if cookbooks.count == 0 {
-            label.text = "\n\n\n Tap the plus button to create a cookbook!"
-        }
-        label.textColor = UIColor.brown
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.contentMode = .scaleToFill
- 
-        return label
-    }
  
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: CookbookCell.reuseID, for: indexPath) as! CookbookCell
@@ -95,6 +82,7 @@ extension CookbooksController {
                             self.cookbooks.remove(at: indexPath.row)
                             tableView.deleteRows(at: [indexPath], with: .automatic)
                             completion(true)
+                            self.updateEmptyState()
                         } else {
                             Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete cookbook")
                             completion(false)

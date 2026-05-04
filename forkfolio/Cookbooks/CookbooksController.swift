@@ -59,6 +59,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         super.viewWillAppear(animated)
         cookbooks = CookbookStore.shared.cookbooks
         applySort()
+        updateEmptyState()
     }
     
     @objc func handleAddCookbook() {
@@ -102,12 +103,14 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
                 cookbooks.sort { $0.createdAt > $1.createdAt }
             }
         tableView.reloadData()
+        updateEmptyState()
     }
     
     func updateSearchResults(for searchController: UISearchController) {
         guard let query = searchController.searchBar.text?.lowercased() else { return }
         filteredCookbooks = cookbooks.filter { $0.title.lowercased().contains(query) }
         tableView.reloadData()
+        updateEmptyState()
     }
     
     func setupSearch() {
@@ -125,5 +128,41 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = true
         definesPresentationContext = true
+    }
+    
+    func updateEmptyState() {
+        guard cookbooks.isEmpty else {
+            tableView.backgroundView = nil
+            return
+        }
+
+        let emptyStateImage: UIImageView = {
+            let imageView = UIImageView(image: UIImage(systemName: "text.book.closed.fill"))
+            imageView.tintColor = UIColor.brown
+            imageView.contentMode = .scaleAspectFit
+            imageView.alpha = 0.4
+            imageView.translatesAutoresizingMaskIntoConstraints = false
+            return imageView
+        }()
+
+        let emptyStateLabel = ForkLabel.accent(text: "No cookbooks yet")
+        let emptyStateSubLabel = ForkLabel.accent(text: "Tap + to open your first cookbook")
+
+        let stack = UIStackView(arrangedSubviews: [emptyStateImage, emptyStateLabel, emptyStateSubLabel])
+        stack.axis = .vertical
+        stack.spacing = 12
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let container = UIView()
+        container.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: container.centerYAnchor, constant: 10),
+            emptyStateImage.widthAnchor.constraint(equalToConstant: 60),
+            emptyStateImage.heightAnchor.constraint(equalToConstant: 60),
+        ])
+
+        tableView.backgroundView = container
     }
 }

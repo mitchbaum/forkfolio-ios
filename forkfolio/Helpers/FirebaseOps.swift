@@ -35,7 +35,7 @@ class FirebaseOps {
         Task {
             await RecipeStore.shared.fetch()
             await CookbookStore.shared.fetch()
-
+            NotificationCenter.default.post(name: .recipesDidLoad, object: nil)
             await MainActor.run {
                 guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                       let window = windowScene.windows.first else { return }
