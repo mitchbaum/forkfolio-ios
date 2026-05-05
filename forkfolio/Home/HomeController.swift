@@ -47,10 +47,8 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        spinnerStack.isHidden = false
-        spinner.startAnimating()
-        collectionView.isHidden = true
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRecipesLoaded), name: .recipesDidLoad, object: nil)
+        spinnerLabel.isHidden = true
+        NotificationCenter.default.addObserver(self, selector: #selector(fetchRecipesAndCookbooks), name: .initFetchRecipesAndCookbooks, object: nil)
         navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -81,8 +79,27 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         applyLocalSort()
     }
     
-    @objc func handleRecipesLoaded() {
+    
+    @objc func fetchRecipesAndCookbooks() {
+        emptyStateView.isHidden = true
+        spinnerStack.isHidden = false
+        spinner.startAnimating()
+        spinnerLabel.isHidden = false
+        collectionView.isHidden = true
+
+        
+        Task {
+            await RecipeStore.shared.refresh()
+            await CookbookStore.shared.fetch()
+            recipesLoaded()
+            applyLocalSort()
+        }
+    }
+    
+    func recipesLoaded() {
         spinnerStack.isHidden = true
+        emptyStateView.isHidden = true
+        spinnerLabel.isHidden = true
         spinner.stopAnimating()
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
@@ -106,6 +123,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     }
     
     func updateEmptyState() {
+        print("scene: updateEmptyState")
         let isEmpty = RecipeStore.shared.recipes.isEmpty
         emptyStateView.isHidden = !isEmpty
         collectionView.isHidden = isEmpty
@@ -150,7 +168,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             recipes.sort { $0.createdAt > $1.createdAt }
         }
         collectionView.reloadData()
-        updateEmptyState()
     }
 
     var lastContentOffset: CGFloat = 0

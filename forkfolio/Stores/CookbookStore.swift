@@ -30,6 +30,7 @@ class CookbookStore {
     }
     
     func setRecipes(_ cookbookId: Int, _ recipes: [Recipe]) {
+        print("cookbook setRecipes cookbookId:", cookbookId, "recipes count: ", recipes.count)
         if let index = cookbooks.firstIndex(where: { $0.id == cookbookId}) {
             cookbooks[index].recipes = recipes
         }

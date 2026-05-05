@@ -33,9 +33,6 @@ class FirebaseOps {
     
     static func transitionToHome(on viewController: UIViewController) {
         Task {
-            await RecipeStore.shared.fetch()
-            await CookbookStore.shared.fetch()
-            NotificationCenter.default.post(name: .recipesDidLoad, object: nil)
             await MainActor.run {
                 guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                       let window = windowScene.windows.first else { return }
@@ -48,6 +45,13 @@ class FirebaseOps {
                                   animations: {
                     window.rootViewController = mainTabBarController
                 })
+                
+                // Access the HomeController at tab index 0
+                if let navController = mainTabBarController.viewControllers?.first as? UINavigationController,
+                   let homeController = navController.viewControllers.first as? HomeController {
+                    homeController.fetchRecipesAndCookbooks()
+                }
+                
             }
         }
     }
