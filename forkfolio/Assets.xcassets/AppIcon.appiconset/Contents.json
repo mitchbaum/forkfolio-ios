@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "iTunesArtwork-1024 1.png",
+      "filename" : "iTunesArtwork-1024.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -47,19 +47,19 @@
       "size" : "29x29"
     },
     {
-      "filename" : "Icon-29@2x.png",
+      "filename" : "AppleWatch-Icon-29@2x.png",
       "idiom" : "iphone",
       "scale" : "2x",
       "size" : "29x29"
     },
     {
-      "filename" : "Icon-29@3x.png",
+      "filename" : "AppleWatch-Icon-29@3x.png",
       "idiom" : "iphone",
       "scale" : "3x",
       "size" : "29x29"
     },
     {
-      "filename" : "Icon-40@2x.png",
+      "filename" : "AppleWatch-Icon-40@2x.png",
       "idiom" : "iphone",
       "scale" : "2x",
       "size" : "40x40"
@@ -95,7 +95,7 @@
       "size" : "60x60"
     },
     {
-      "filename" : "iTunesArtwork-1024.png",
+      "filename" : "iTunesArtwork-1024 1.png",
       "idiom" : "ios-marketing",
       "scale" : "1x",
       "size" : "1024x1024"
