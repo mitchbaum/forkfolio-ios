@@ -92,7 +92,15 @@ class RecipeDetailsController: UIViewController {
         titleLabel.text = recipe.title
         assignedCookbooks = recipe.cookbooks
         assignedLabelText()
-        forkedByLabel.setAccentText(recipe.ownerName ?? "--")
+        Task {
+            if let ownerName = recipe.ownerName {
+                forkedByLabel.setAccentText(ownerName)
+            } else {
+                let ownerName = await owner()
+                forkedByLabel.setAccentText(ownerName)
+            }
+        }
+       
         forkedDate.setAccentText(recipe.createdAt.formatted(date: .long, time: .omitted))
         notesTextView.text = recipe.notes
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(named: "logo-simple"))
@@ -107,6 +115,22 @@ class RecipeDetailsController: UIViewController {
             self.view.layoutIfNeeded()
         }
         
+    }
+    
+    func owner() async -> String {
+        if let details = AccountDetailsStore.shared.accountDetails {
+            return details.displayName
+        } else {
+            guard let uid = Auth.auth().currentUser?.uid else { return "--" }
+
+            let (success, _, user) = await AccountDetailsStore.shared.fetchAccount(uid)
+
+            if success {
+                return user?.name ?? "--"
+            } else {
+                return "--"
+            }
+        }
     }
     
     @objc private func assignCookbook() {

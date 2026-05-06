@@ -5,6 +5,7 @@
 //  Created by Mitch Baumgartner on 4/2/26.
 //
 struct AccountDetails  {
+    var displayName: String
     var createdCount: Int
     var forkedCount: Int
 }
@@ -19,11 +20,26 @@ class AccountDetailsStore {
         case starred
     }
     
-    func initialize(_ createdCount: Int, _ forkedCount: Int) {
+    func fetchAccount(_ firebaseId: String) async -> (Bool, String?, User?) {
+        let (success, error, user) = await usersApi.fetchMe(firebaseId: firebaseId)
+        if success {
+            self.initialize(user?.name ?? "--", user?.createdCount ?? 0, user?.forkedCount ?? 0)
+        }
+        return (success, error, user)
+    }
+    
+    func initialize(_ displayName: String, _ createdCount: Int, _ forkedCount: Int) {
         accountDetails = AccountDetails(
+            displayName: displayName,
             createdCount: createdCount,
             forkedCount: forkedCount
         )
+    }
+    
+    func updateName(_ displayName: String) {
+        guard var deets = accountDetails else { return }
+        deets.displayName = displayName
+        accountDetails = deets
     }
     
     func add(_ type: RecipeType) {

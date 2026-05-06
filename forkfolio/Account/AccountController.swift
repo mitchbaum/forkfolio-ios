@@ -79,14 +79,12 @@ class AccountController: BaseFormViewController {
     
     func handleFetchAccount() async  {
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let (success, error, user) = await usersApi.fetchMe(firebaseId: uid)
+        let (success, error, user) = await AccountDetailsStore.shared.fetchAccount(uid)
         if let errorMessage = error {
-            print("Error:", errorMessage)
             Utilities.showDialog(on: self, title: "Account Details Error", message: errorMessage)
         }
         if success {
             self.account = user
-            AccountDetailsStore.shared.initialize(user?.createdCount ?? 00, user?.forkedCount ?? 00)
             updateAccountDetails()
         } else {
             self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date(), createdCount: 12, forkedCount: 56)
@@ -131,6 +129,7 @@ class AccountController: BaseFormViewController {
         editAccountController.onSave = { [weak self] resUser in
             self?.account?.name = resUser.name
             self?.account?.username = resUser.username
+            AccountDetailsStore.shared.updateName(resUser.name)
             self?.updateUI()
         }
         self.present(navController, animated: true, completion: nil)
