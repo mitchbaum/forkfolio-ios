@@ -333,7 +333,7 @@ class RecipeCreateController: BaseFormViewController {
             let loadingAlert = await MainActor.run {
                 Utilities.showLoadingDialog(on: self, message: "Importing Recipe...")
             }
-            let (success, error, res) = await recipesApi.generateRecipe(recipeUrl: url)
+            let (_, error, res) = await recipesApi.generateRecipe(recipeUrl: url)
             await MainActor.run {
                 loadingAlert.dismiss(animated: true) {
                     if let errorMessage = error {
@@ -548,8 +548,8 @@ class RecipeCreateController: BaseFormViewController {
         contentView.addSubview(notesLabel)
         contentView.addSubview(notesTextView)
  
-        ingredientsTableHeightConstraint = ingredientsTableView.heightAnchor.constraint(equalToConstant: 44)
-        stepsTableHeightConstraint = stepsTableView.heightAnchor.constraint(equalToConstant: 44)
+        ingredientsTableHeightConstraint = ingredientsTableView.heightAnchor.constraint(equalToConstant: CGFloat(ingredients.count * 44))
+        stepsTableHeightConstraint = stepsTableView.heightAnchor.constraint(equalToConstant: CGFloat(steps.count * 44))
 
         NSLayoutConstraint.activate([
             // Content view
