@@ -97,13 +97,17 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     }
     
     func recipesLoaded() {
-        spinnerStack.isHidden = true
-        emptyStateView.isHidden = true
-        spinnerLabel.isHidden = true
-        spinner.stopAnimating()
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
-        updateEmptyState()
+        Task {
+            try? await Task.sleep(for: .seconds(0.50)) // hacky - but waiting for the cell.configure.loadImage() function to finsih before showing collecitonview cards. Avoids placeholder image flash.
+            updateEmptyState()
+            spinnerStack.isHidden = true
+            emptyStateView.isHidden = true
+            spinnerLabel.isHidden = true
+            spinner.stopAnimating()
+        }
+        
     }
     
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
