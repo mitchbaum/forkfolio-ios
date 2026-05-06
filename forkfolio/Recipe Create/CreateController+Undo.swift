@@ -1,0 +1,47 @@
+//
+//  CreateController+Undo.swift
+//  forkfolio
+//
+//  Created by Mitch Baumgartner on 5/6/26.
+//
+import UIKit
+
+extension RecipeCreateController {
+    func saveUndoState() {
+        let state: [String: Any] = [
+            "title": titleTextField.text ?? "",
+            "notes": notesTextView.text ?? "",
+            "ingredients": ingredients,
+            "steps": steps
+        ]
+        undoStack.append(state)
+    }
+    
+    func restoreUndoState(_ state: [String: Any]) {
+        titleTextField.text = state["title"] as? String
+        notesTextView.text = state["notes"] as? String
+        ingredients = state["ingredients"] as? [String] ?? []
+        steps = state["steps"] as? [String] ?? []
+        // reload table views etc
+        ingredientsTableView.reloadData()
+        stepsTableView.reloadData()
+    }
+    
+    @objc func undoTapped() {
+        guard let last = undoStack.popLast() else { return }
+        restoreUndoState(last)
+        ingredientsTableView.reloadData()
+        stepsTableView.reloadData()
+        updateTableHeights()
+    }
+    
+    func updateTableHeights() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.ingredientsTableHeightConstraint.constant = self.ingredientsTableView.contentSize.height
+            self.stepsTableHeightConstraint.constant = self.stepsTableView.contentSize.height
+            UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseInOut) {
+                self.view.layoutIfNeeded()
+            }
+        }
+    }
+}

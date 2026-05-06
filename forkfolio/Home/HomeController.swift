@@ -123,7 +123,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     }
     
     func updateEmptyState() {
-        print("scene: updateEmptyState")
         let isEmpty = RecipeStore.shared.recipes.isEmpty
         emptyStateView.isHidden = !isEmpty
         collectionView.isHidden = isEmpty

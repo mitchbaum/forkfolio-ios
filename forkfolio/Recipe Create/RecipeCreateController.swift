@@ -68,11 +68,13 @@ class RecipeCreateController: BaseFormViewController {
     var ingredients: [String] = [""]
     var steps: [String] = [""]
     var assignedCookbooks: [Cookbook] = []
+    var undoStack: [[String: Any]] = []
     
     var onSave: ((Recipe) -> Void)?
 
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    
 
     init(editing: Recipe?) {
         self.editingRecipe = editing
@@ -90,8 +92,11 @@ class RecipeCreateController: BaseFormViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "\(editingRecipe != nil ? "Edit" : "Create") Recipe"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(handleClear))
+        let clearButton = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(handleClear))
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(saveTapped))
+        let undoButton = UIBarButtonItem(image: UIImage(systemName: "arrow.uturn.backward.circle"), style: .plain, target: self, action: #selector(undoTapped))
+        undoButton.tintColor = UIColor.olive
+        navigationItem.leftBarButtonItems = [clearButton, undoButton]
         photoButton.addTarget(self, action: #selector(photoTapped), for: .touchUpInside)
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         importButton.addTarget(self, action: #selector(handleOpenImportOptions), for: .touchUpInside)
@@ -263,6 +268,7 @@ class RecipeCreateController: BaseFormViewController {
     
     @objc private func addIngredient() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        saveUndoState()
         ingredients.append("")
         let newIndex = IndexPath(row: ingredients.count - 1, section: 0)
         ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
@@ -496,8 +502,8 @@ class RecipeCreateController: BaseFormViewController {
     }()
  
  
-    private var ingredientsTableHeightConstraint: NSLayoutConstraint!
-    private var stepsTableHeightConstraint: NSLayoutConstraint!
+    var ingredientsTableHeightConstraint: NSLayoutConstraint!
+    var stepsTableHeightConstraint: NSLayoutConstraint!
 
     func setupUI() {
         let scrollView = KeyboardAwareScrollView()
@@ -649,10 +655,30 @@ class RecipeCreateController: BaseFormViewController {
             }
             self.ingredientsTableHeightConstraint?.constant = ingredientsHeight
             self.stepsTableHeightConstraint?.constant = stepsHeight
-           
+            
             UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
         }
     }
+    
+    func addUndoToolbar(to textView: UITextView) {
+        let toolbar = UIToolbar()
+        toolbar.sizeToFit()
+        
+        let undoButton = UIBarButtonItem(image: UIImage(systemName: "arrow.uturn.backward"),
+                                         style: .plain,
+                                         target: textView.undoManager,
+                                         action: #selector(UndoManager.undo))
+        let redoButton = UIBarButtonItem(image: UIImage(systemName: "arrow.uturn.forward"),
+                                         style: .plain,
+                                         target: textView.undoManager,
+                                         action: #selector(UndoManager.redo))
+        let spacer = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+        let doneButton = UIBarButtonItem(title: "Done", style: .done, target: textView, action: #selector(UITextField.resignFirstResponder))
+        
+        toolbar.items = [undoButton, redoButton, spacer, doneButton]
+        textView.inputAccessoryView = toolbar
+    }
+    
     @objc func handleCancel() {
         dismiss(animated: true, completion: nil)
     }

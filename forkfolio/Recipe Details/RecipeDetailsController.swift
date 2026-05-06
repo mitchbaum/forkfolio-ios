@@ -190,7 +190,6 @@ class RecipeDetailsController: UIViewController {
     }
 
     @objc func editTapped() {
-        print("edit tapped passing this recipe:", recipe)
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in

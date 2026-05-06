@@ -18,6 +18,7 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
             if editingRecipe != nil || recipeUrl != nil {
                 cell.textField.textColor = UIColor.brown
             }
+            addUndoToolbar(to: cell.textField)
             cell.textField.text = steps[indexPath.row]
             cell.textField.tag = indexPath.row
             cell.showsReorderControl = true
@@ -31,12 +32,13 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
                     self?.updateTableHeight()
                 }
             }
-            cell.onDelete = { [weak self] in
-                guard let self, self.steps.count > 1 else { return }
-                self.steps.remove(at: indexPath.row)
-                tableView.deleteRows(at: [indexPath], with: .automatic)
-                // Reload remaining cells to fix step numbers
-                tableView.reloadData()
+            cell.onDelete = { [weak self, weak cell] in
+                guard let self, let cell = cell else { return }
+                guard let currentIndexPath = tableView.indexPath(for: cell) else { return }
+                guard self.steps.count > 1 else { return }
+                saveUndoState()
+                self.steps.remove(at: currentIndexPath.row)
+                tableView.deleteRows(at: [currentIndexPath], with: .fade)
                 self.updateTableHeight()
             }
             cell.configure(index: indexPath.row)
@@ -46,6 +48,7 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
             if editingRecipe != nil || recipeUrl != nil {
                 cell.textField.textColor = UIColor.brown
             }
+            addUndoToolbar(to: cell.textField)
             cell.textField.text = ingredients[indexPath.row]
             cell.textField.tag = indexPath.row
             cell.showsReorderControl = true
@@ -59,10 +62,13 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
                     self?.updateTableHeight()
                 }
             }
-            cell.onDelete = { [weak self] in
-                guard let self, self.ingredients.count > 1 else { return }
-                self.ingredients.remove(at: indexPath.row)
-                tableView.deleteRows(at: [indexPath], with: .automatic)
+            cell.onDelete = { [weak self, weak cell] in
+                guard let self, let cell = cell else { return }
+                guard let currentIndexPath = tableView.indexPath(for: cell) else { return }
+                guard self.ingredients.count > 1 else { return }
+                saveUndoState()
+                self.ingredients.remove(at: currentIndexPath.row)
+                tableView.deleteRows(at: [currentIndexPath], with: .fade)
                 self.updateTableHeight()
             }
             cell.configure(index: indexPath.row)
