@@ -92,6 +92,7 @@ class RecipeDetailsController: UIViewController {
         titleLabel.text = recipe.title
         assignedCookbooks = recipe.cookbooks
         assignedLabelText()
+        linkButton.isHidden = recipe.sourceUrl == nil
         Task {
             if let ownerName = recipe.ownerName {
                 forkedByLabel.setAccentText(ownerName)

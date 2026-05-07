@@ -333,6 +333,12 @@ class RecipeCreateController: BaseFormViewController {
             let loadingAlert = await MainActor.run {
                 Utilities.showLoadingDialog(on: self, message: "Importing Recipe...")
             }
+            Task {
+                try? await Task.sleep(for: .seconds(6)) // concurrent task, will not pause execution of fetch if fetch returns in less than 6 seconds
+                await MainActor.run {
+                    loadingAlert.message = "Digging a little deeper..."
+                }
+            }
             let (_, error, res) = await recipesApi.generateRecipe(recipeUrl: url)
             await MainActor.run {
                 loadingAlert.dismiss(animated: true) {
