@@ -6,6 +6,8 @@
 //
 
 import UIKit
+import FirebaseAuth
+
 // Define the notification name
 extension Notification.Name {
     static let initFetchRecipesAndCookbooks = Notification.Name("initFetchRecipesAndCookbooks")
@@ -37,30 +39,49 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
     
-    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-              let url = userActivity.webpageURL,
+    // custom url scheme
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url,
               let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
-              let recipeIdString = components.path.split(separator: "/").last,
+              let recipeIdString = components.queryItems?.first(where: { $0.name == "id" })?.value,
               let recipeId = Int(recipeIdString)
         else { return }
 
         navigateToRecipe(recipeId: recipeId)
     }
     
+    // universal links
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL,
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
+              let recipeIdString = components.queryItems?.first(where: { $0.name == "id" })?.value,
+              let recipeId = Int(recipeIdString)
+        else { return }
+        
+        navigateToRecipe(recipeId: recipeId)
+    }
+    
     func navigateToRecipe(recipeId: Int) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let tabBarController = windowScene.windows.first?.rootViewController as? UITabBarController,
-              let navController = tabBarController.viewControllers?.first as? UINavigationController,
-              let homeVC = navController.viewControllers.first as? HomeController
+              let navController = tabBarController.viewControllers?.first as? UINavigationController
         else { return }
 
         tabBarController.selectedIndex = 0
 
         Task {
-            let (success, _, res) = await recipesApi.fetchRecipe(recipeId: recipeId)
+            let recipe: Recipe
+            if let index = RecipeStore.shared.recipes.firstIndex(where: { $0.id == recipeId }) {
+                recipe = RecipeStore.shared.recipes[index]
+            } else {
+                guard let uid = Auth.auth().currentUser?.uid else { return } // user signed in
+                let (success, _, res) = await recipesApi.fetchRecipe(recipeId: recipeId, userId: uid)
+                guard success else { return }
+                recipe = res!
+            }
+            
             await MainActor.run {
-                guard success, let recipe = res else { return }
                 let detailVC = RecipeDetailsController(recipe: recipe)
                 navController.popToRootViewController(animated: false)
                 navController.pushViewController(detailVC, animated: true)

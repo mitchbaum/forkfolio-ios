@@ -18,8 +18,8 @@ struct Pagination: Decodable {
     let hasMore: Bool
 }
 class recipesApi {
-    static func fetchRecipe(recipeId: Int) async -> (success: Bool, error: String?, recipe: Recipe?) {
-        guard let url = URL(string: "\(Constants.API_URL)/recipe/\(recipeId)") else { return (false, "Invalid URL", nil)}
+    static func fetchRecipe(recipeId: Int, userId: String) async -> (success: Bool, error: String?, recipe: Recipe?) {
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/\(recipeId)?firebaseId=\(userId)") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
