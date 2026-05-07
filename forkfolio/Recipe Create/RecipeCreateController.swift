@@ -64,6 +64,7 @@ class RecipeCreateController: BaseFormViewController {
 
     var editingRecipe: Recipe?
     var recipeUrl: String?
+    var imageUrl: String?
     var selectedImage: UIImage?
     var ingredients: [String] = [""]
     var steps: [String] = [""]
@@ -133,6 +134,7 @@ class RecipeCreateController: BaseFormViewController {
     
     func loadImage(with imageUrl: String?) {
         guard let urlString = imageUrl, let url = URL(string: urlString) else { return }
+        self.imageUrl = urlString
         // Fetch image asynchronously
         URLSession.shared.dataTask(with: url) { data, response, error in
             guard let data = data, error == nil, let image = UIImage(data: data) else { return }
@@ -177,28 +179,31 @@ class RecipeCreateController: BaseFormViewController {
             if let recipe = self.editingRecipe {
                 (success, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
             } else {
-                (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: nil, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipeUrl, cookbooks: cookbookIds)
+                (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipeUrl, cookbooks: cookbookIds)
             }
-            // upload image
-            let imageData = selectedImage?.jpegData(compressionQuality: 0.1)
-            var (fbSuccess, fbError, fbRes): (Bool, String?, String?) = (false, nil, nil)
-            if success, let imageData {
-                (fbSuccess, fbError, fbRes) = await FirebaseOps.uploadRecipeImage(on: self, imageData: imageData, recipeId: "\(res!.id)")
-                if fbSuccess, var updatedRecipe = res {
-                    updatedRecipe.imageUrl = fbRes
-                    res = updatedRecipe
+            // upload image to firebase if there's image data and there is not a source url defined.
+            if let imageData = selectedImage?.jpegData(compressionQuality: 0.1), res?.sourceUrl == nil {
+                var (fbSuccess, fbError, fbRes): (Bool, String?, String?) = (false, nil, nil)
+                if success {
+                    (fbSuccess, fbError, fbRes) = await FirebaseOps.uploadRecipeImage(on: self, imageData: imageData, recipeId: "\(res!.id)")
+                    if fbSuccess, var updatedRecipe = res {
+                        updatedRecipe.imageUrl = fbRes
+                        res = updatedRecipe
+                    }
+                    if let fbError {
+                        print("Error updating imageUrl to Firebase storage: \(fbError)")
+                    }
                 }
-                if let fbError {
-                    print("Error updating imageUrl to Firebase storage: \(fbError)")
+                // update image url and recipe source url (if imported from website)
+                if success && fbRes != nil {
+                    let (_, error) = await recipesApi.updateImageUrl(recipeId: res!.id, imageUrl: fbRes!)
+                    if let error {
+                        print("Eroor updating imageUrl: \(error)")
+                    }
                 }
             }
-            // update image url and recipe source url (if imported from website)
-            if success && fbRes != nil {
-                let (_, error) = await recipesApi.updateImageUrl(recipeId: res!.id, imageUrl: fbRes!)
-                if let error {
-                    print("Eroor updating imageUrl: \(error)")
-                }
-            }
+            
+            
 
             await MainActor.run {
                 loadingAlert.dismiss(animated: true) {

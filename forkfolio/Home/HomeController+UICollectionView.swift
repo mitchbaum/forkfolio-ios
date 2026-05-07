@@ -23,10 +23,14 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                 let (success, error) = await recipesApi.deleteRecipe(recipeId: recipe.id)
                 await MainActor.run {
                     if success {
+                        Task {
+                            await FirebaseOps.deleteRecipeImage(recipeId: recipe.id)
+                        }
                         RecipeStore.shared.remove(recipe)
                         AccountDetailsStore.shared.remove(.forked)
                         CookbookStore.shared.recipeDeletedOrUnstarred(recipe)
                         self.recipes.removeAll { $0.id == recipe.id }
+                        
                         if self.isSearching {
                             self.filteredRecipes.removeAll { $0.id == recipe.id }
                         }

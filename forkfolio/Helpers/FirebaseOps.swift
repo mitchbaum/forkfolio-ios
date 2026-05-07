@@ -11,6 +11,21 @@ import FirebaseStorage
 
 class FirebaseOps {
     
+    static func deleteRecipeImage(recipeId: Int) async -> (fbSuccess: Bool, fbError: String?) {
+        do {
+            let storage = Storage.storage()
+            let storageRef = storage.reference()
+            let imageRef = storageRef.child("recipes/\(recipeId).jpg")
+            
+            try await imageRef.delete()
+            
+            return (true, nil)
+        } catch {
+            return (false, "Failed to delete image: \(error.localizedDescription)")
+        }
+    }
+    
+    
     static func uploadRecipeImage(on viewController: UIViewController, imageData: Data, recipeId: String) async -> (fbSuccess: Bool, fbError: String?, fbRes: String?) {
         guard !imageData.isEmpty else { return (false, "Image data is empty", nil) }
         
