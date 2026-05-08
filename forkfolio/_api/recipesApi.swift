@@ -39,6 +39,25 @@ class recipesApi {
             return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
+    static func searchRecipes(query: String) async -> [Recipe] {
+        guard let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+        let url = URL(string: "\(Constants.API_URL)/recipe/search?q=\(encoded)") else { return [] }
+        
+        var request = URLRequest(url: url)
+        await request.addAuthToken()
+        
+        do {
+                let (data, _) = try await URLSession.shared.data(for: request)
+                let recipes = try JSONDecoder.api.decode([Recipe].self, from: data)
+                return recipes
+            } catch is CancellationError {
+                print("cancellation error")
+                return []
+            } catch {
+                print("Search error:", error.localizedDescription)
+                return []
+            }
+    }
     static func fetchRecipes(page: Int = 1, limit: Int = 8, sort: String? = nil) async -> (success: Bool, error: String?, res: PaginatedResponse<Recipe>?) {
         var urlString = "\(Constants.API_URL)/recipe?page=\(page)&limit=\(limit)"
         if let sort { urlString += "&sort=\(sort)" }

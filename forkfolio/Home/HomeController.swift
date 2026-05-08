@@ -42,6 +42,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     var isSearching: Bool {
         return searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
     }
+    var searchTask: Task<Void, Never>? = nil
     
     var selectedSort: RecipeSort = .newestFirst
     
@@ -205,10 +206,26 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         }
     }
     
+    
     func updateSearchResults(for searchController: UISearchController) {
-        guard let query = searchController.searchBar.text?.lowercased() else { return }
-        filteredRecipes = recipes.filter { $0.title.lowercased().contains(query) }
-        collectionView.reloadData()
+        let query = searchController.searchBar.text ?? ""
+        searchTask?.cancel()
+        guard !query.isEmpty else {
+            filteredRecipes = []
+            collectionView.reloadData()
+            return
+        }
+        
+        searchTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            
+            let results = await recipesApi.searchRecipes(query: query)
+            await MainActor.run {
+                filteredRecipes = results
+                collectionView.reloadData()
+            }
+        }
     }
     
     lazy var collectionView: UICollectionView = {
