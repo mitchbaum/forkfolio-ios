@@ -29,6 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             self.window = window
             window.overrideUserInterfaceStyle = .light
             window.makeKeyAndVisible()
+            UIApplication.shared.isIdleTimerDisabled = UserDefaults.standard.bool(forKey: "cookModeOn")
             
             Task {
                 await MainActor.run {

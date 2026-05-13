@@ -63,11 +63,11 @@ class AccountController: BaseFormViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "My Account"
+        cookModeToggle.isOn = UserDefaults.standard.bool(forKey: "cookModeOn")
         
         Task {
             await handleFetchAccount()
         }
-        
         setupUI()
     }
     
@@ -211,6 +211,11 @@ class AccountController: BaseFormViewController {
         print("layout view is", sender.isOn)
     }
 
+    @objc func handleCookModeToggle(_ sender: UISwitch) {
+        print("cookmode is", sender.isOn)
+        UserDefaults.standard.set(sender.isOn, forKey: "cookModeOn")
+        UIApplication.shared.isIdleTimerDisabled = sender.isOn
+    }
 
     
     let cardNameLabel: UILabel = {
@@ -227,6 +232,9 @@ class AccountController: BaseFormViewController {
     
     let myRecipesLayoutLabel = ForkLabel.make(text: "My Recipes Card View")
     lazy var myRecipesLayoutToggle = AccountRow.toggle(target: self, action: #selector(handleMyRecipesLayoutToggle))
+    
+    let cookModeLabel = ForkLabel.make(text: "Cook Mode")
+    lazy var cookModeToggle = AccountRow.toggle(target: self, action: #selector(handleCookModeToggle))
     
     let cardUsernameAccentLabel = ForkLabel.accent(text: "@username", fontStyle: "Light")
     let createdCountLabel = ForkLabel.accent(text: "-- Recipes Created", fontStyle: "Light")
@@ -320,6 +328,7 @@ class AccountController: BaseFormViewController {
         
        // let darkModeRow = AccountRow.row(darkModeLabel, darkModeToggle)
        // let myRecipesLayoutRow = AccountRow.row(myRecipesLayoutLabel, myRecipesLayoutToggle)
+        let cookModeRow = AccountRow.row(cookModeLabel, cookModeToggle)
         let displayNameRow = AccountRow.row(nameLabel, nameAccentLabel, nameChevron)
         let usernameRow = AccountRow.row(usernameLabel, usernameAccentLabel, usernameChevron)
         let emailRow = AccountRow.row(emailLabel, emailAccentLabel, emailChevron)
@@ -328,7 +337,7 @@ class AccountController: BaseFormViewController {
         
         
         // bottom options stack
-        let optionsStack = UIStackView(arrangedSubviews: [displayNameRow, usernameRow, emailRow, passwordRow, logoutRow])
+        let optionsStack = UIStackView(arrangedSubviews: [cookModeRow, displayNameRow, usernameRow, emailRow, passwordRow, logoutRow])
         optionsStack.axis = .vertical
         optionsStack.spacing = 12
         optionsStack.alignment = .fill
