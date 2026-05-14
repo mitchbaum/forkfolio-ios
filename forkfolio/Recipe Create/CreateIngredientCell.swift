@@ -61,12 +61,13 @@ class CreateIngredientCell: UITableViewCell {
     }
     
     func configure(index: Int) {
+        let isSection = textField.font?.isBold == true
         if textField.text.isEmpty {
-            textField.text = "e.g. 1 cup flour"
-            textField.textColor = UIColor.olive
-        }
-        if textField.font?.isBold == true && textField.text == "SEC:" {
-            textField.text = "e.g. Sauce"
+            if isSection {
+                textField.text = "e.g. Sauce"
+            } else {
+                textField.text = "e.g. 1 cup flour"
+            }
             textField.textColor = UIColor.olive
         }
     }

@@ -376,34 +376,53 @@ class RecipeCreateController: BaseFormViewController {
         print("recipe is private", sender.isOn)
     }
     
+    var isAddingIngredient = false
     func addIngredient(section: Bool) {
+        guard !isAddingIngredient else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        isAddingIngredient = true
+        defer { isAddingIngredient = false }
         saveUndoState()
-        if (section == true) {
-            ingredients.append("SEC:")
+        let newRow: Int
+        if section {
+            ingredients.insert("SEC:", at: 0)
+            newRow = 0
         } else {
             ingredients.append("")
+            newRow = steps.count - 1
         }
-        let newIndex = IndexPath(row: ingredients.count - 1, section: 0)
-        ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
+        
+        let newIndex = IndexPath(row: newRow, section: 0)
+        ingredientsTableView.performBatchUpdates {
+            ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
+        }
         updateTableHeight()
-
     }
     
     @objc func addIngredientButtonTapped() {
         addIngredient(section: false)
     }
 
-    
+    var isAddingStep = false
     func addStep(section: Bool) {
+        guard !isAddingStep else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        if (section == true) {
-            steps.append("SEC:")
+        isAddingStep = true
+        defer { isAddingStep = false }
+        saveUndoState()
+        let newRow: Int
+        if section {
+            steps.insert("SEC:", at: 0)
+            newRow = 0
         } else {
             steps.append("")
+            newRow = steps.count - 1
         }
-        let newIndex = IndexPath(row: steps.count - 1, section: 0)
-        stepsTableView.insertRows(at: [newIndex], with: .automatic)
+        
+        let newIndex = IndexPath(row: newRow, section: 0)
+        stepsTableView.performBatchUpdates {
+            stepsTableView.insertRows(at: [newIndex], with: .automatic)
+        }
         updateTableHeight()
     }
     
