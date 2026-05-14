@@ -32,6 +32,24 @@ extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDele
     
     func textViewDidEndEditing(_ textView: UITextView) {
         Utilities.textViewDidEndEditing(textView)
+        switch textView.accessibilityIdentifier {
+            case "steps":
+                if textView.accessibilityHint == "section" {
+                    steps[textView.tag] = "SEC:\(textView.text ?? "")"
+                } else {
+                    steps[textView.tag] = textView.text
+                }
+
+            case "ingredients":
+                if textView.accessibilityHint == "section" {
+                    ingredients[textView.tag] = "SEC:\(textView.text ?? "")"
+                } else {
+                    ingredients[textView.tag] = textView.text
+                }
+
+            default:
+                break
+        }
     }
     
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
@@ -271,21 +289,6 @@ class RecipeCreateController: BaseFormViewController {
         }
     }
     
-    @objc private func addIngredient() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        saveUndoState()
-        ingredients.append("")
-        let newIndex = IndexPath(row: ingredients.count - 1, section: 0)
-        ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
-        updateTableHeight()
- 
-//        // Focus the new cell's text field
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-//            if let cell = self.ingredientsTableView.cellForRow(at: newIndex) as? CreateIngredientCell {
-//                cell.textField.becomeFirstResponder()
-//            }
-//        }
-    }
     
     @objc func handleOpenImportOptions() {
         let url = UIAlertAction(title: "URL", style: .default) { action in
@@ -372,15 +375,42 @@ class RecipeCreateController: BaseFormViewController {
     @objc func handlePrivacyToggle(_ sender: UISwitch) {
         print("recipe is private", sender.isOn)
     }
+    
+    func addIngredient(section: Bool) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        saveUndoState()
+        if (section == true) {
+            ingredients.append("SEC:")
+        } else {
+            ingredients.append("")
+        }
+        let newIndex = IndexPath(row: ingredients.count - 1, section: 0)
+        ingredientsTableView.insertRows(at: [newIndex], with: .automatic)
+        updateTableHeight()
+
+    }
+    
+    @objc func addIngredientButtonTapped() {
+        addIngredient(section: false)
+    }
 
     
-    @objc private func addStep() {
+    func addStep(section: Bool) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        steps.append("")
+        if (section == true) {
+            steps.append("SEC:")
+        } else {
+            steps.append("")
+        }
         let newIndex = IndexPath(row: steps.count - 1, section: 0)
         stepsTableView.insertRows(at: [newIndex], with: .automatic)
         updateTableHeight()
     }
+    
+    @objc func addStepButtonTapped() {
+        addStep(section: false)
+    }
+    
 
     func clearForm() {
         editingRecipe = nil
@@ -441,7 +471,20 @@ class RecipeCreateController: BaseFormViewController {
         config.cornerStyle = .fixed
         config.background.cornerRadius = 11
         let btn = UIButton(configuration: config)
-        btn.addTarget(self, action: #selector(addIngredient), for: .touchUpInside)
+        btn.addTarget(self, action: #selector(addIngredientButtonTapped), for: .touchUpInside)
+        btn.menu = UIMenu(children: [
+            UIAction(
+                title: "Add Section",
+                image: UIImage(systemName: "plus.rectangle.on.rectangle")
+            ) { [weak self] _ in
+                self?.addIngredient(section: true)
+            }
+        ])
+
+        // IMPORTANT:
+        // false = tap still works normally
+        // long press shows menu
+        btn.showsMenuAsPrimaryAction = false
         btn.translatesAutoresizingMaskIntoConstraints = false
         return btn
     }()
@@ -474,7 +517,20 @@ class RecipeCreateController: BaseFormViewController {
         config.cornerStyle = .fixed
         config.background.cornerRadius = 11
         let btn = UIButton(configuration: config)
-        btn.addTarget(self, action: #selector(addStep), for: .touchUpInside)
+        btn.addTarget(self, action: #selector(addStepButtonTapped), for: .touchUpInside)
+        btn.menu = UIMenu(children: [
+            UIAction(
+                title: "Add Section",
+                image: UIImage(systemName: "plus.rectangle.on.rectangle")
+            ) { [weak self] _ in
+                self?.addStep(section: true)
+            }
+        ])
+
+        // IMPORTANT:
+        // false = tap still works normally
+        // long press shows menu
+        btn.showsMenuAsPrimaryAction = false
         btn.translatesAutoresizingMaskIntoConstraints = false
         return btn
     }()

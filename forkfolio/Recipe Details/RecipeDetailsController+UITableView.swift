@@ -18,7 +18,10 @@ extension RecipeDetailsController: UITableViewDataSource, UITableViewDelegate {
         if tableView === stepsTableView {
             let cell = tableView.dequeueReusableCell(withIdentifier: DetailsStepCell.reuseID, for: indexPath) as! DetailsStepCell
             let step = recipe.steps[indexPath.row]
-            cell.configure(index: indexPath.row + 1, step: step)
+            // count how many SEC: headers appear before this row
+            let sectionCount = recipe.steps[0..<indexPath.row].filter { $0.hasPrefix("SEC:") }.count
+            let stepNumber = indexPath.row - sectionCount + 1
+            cell.configure(index: stepNumber, step: step)
             return cell
         } else {
             let cell = tableView.dequeueReusableCell(withIdentifier: DetailsIngredientCell.reuseID, for: indexPath) as! DetailsIngredientCell

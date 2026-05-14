@@ -65,6 +65,10 @@ class CreateIngredientCell: UITableViewCell {
             textField.text = "e.g. 1 cup flour"
             textField.textColor = UIColor.olive
         }
+        if textField.font?.isBold == true && textField.text == "SEC:" {
+            textField.text = "e.g. Sauce"
+            textField.textColor = UIColor.olive
+        }
     }
  
     required init?(coder: NSCoder) { fatalError() }

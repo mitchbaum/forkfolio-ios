@@ -28,7 +28,9 @@ class DetailsIngredientCell: UITableViewCell {
     }()
 
     private var isChecked = false
-
+    private var sectionLeading: NSLayoutConstraint!
+    private var ingredientLeading: NSLayoutConstraint!
+    
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
@@ -39,6 +41,8 @@ class DetailsIngredientCell: UITableViewCell {
         contentView.addSubview(ingredientLabel)
 
         checkbox.addTarget(self, action: #selector(toggleCheck), for: .touchUpInside)
+        sectionLeading = ingredientLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor)
+        ingredientLeading = ingredientLabel.leadingAnchor.constraint(equalTo: checkbox.trailingAnchor, constant: 8)
 
         NSLayoutConstraint.activate([
             checkbox.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -46,7 +50,7 @@ class DetailsIngredientCell: UITableViewCell {
             checkbox.widthAnchor.constraint(equalToConstant: 32),
             checkbox.heightAnchor.constraint(equalToConstant: 32),
 
-            ingredientLabel.leadingAnchor.constraint(equalTo: checkbox.trailingAnchor, constant: 8),
+            ingredientLeading,
             ingredientLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             ingredientLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
             ingredientLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
@@ -56,9 +60,22 @@ class DetailsIngredientCell: UITableViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(ingredient: String) {
-        ingredientLabel.text = ingredient
-        isChecked = false
-        updateCheckbox()
+        if ingredient.hasPrefix("SEC:") {
+            let sectionTitle = ingredient.replacingOccurrences(of: "SEC:", with: "").trimmingCharacters(in: .whitespaces)
+            checkbox.isHidden = true
+            ingredientLabel.font = UIFont(name: "SourceSansPro-Light", size: 15)
+            ingredientLabel.text = sectionTitle
+            ingredientLeading.isActive = false
+            sectionLeading.isActive = true
+        } else {
+            ingredientLabel.text = ingredient
+            isChecked = false
+            ingredientLabel.font = .systemFont(ofSize: 15, weight: .regular)
+            updateCheckbox()
+            checkbox.isHidden = false
+            sectionLeading.isActive = false
+            ingredientLeading.isActive = true
+        }
     }
 
     @objc private func toggleCheck() {
@@ -100,6 +117,9 @@ class DetailsStepCell: UITableViewCell {
         lbl.translatesAutoresizingMaskIntoConstraints = false
         return lbl
     }()
+    
+    private var sectionLeading: NSLayoutConstraint!
+    private var stepLeading: NSLayoutConstraint!
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -109,23 +129,40 @@ class DetailsStepCell: UITableViewCell {
 
         contentView.addSubview(numberLabel)
         contentView.addSubview(stepLabel)
+        
+        sectionLeading = stepLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor)
+        stepLeading = stepLabel.leadingAnchor.constraint(equalTo: numberLabel.trailingAnchor, constant: 8)
 
         NSLayoutConstraint.activate([
-            numberLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            numberLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
-            numberLabel.widthAnchor.constraint(equalToConstant: 24),
+                numberLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+                numberLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+                numberLabel.widthAnchor.constraint(equalToConstant: 24),
+                numberLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -12),
 
-            stepLabel.leadingAnchor.constraint(equalTo: numberLabel.trailingAnchor, constant: 8),
-            stepLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            stepLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
-            stepLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
-        ])
+                stepLeading,
+                stepLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+                stepLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+                stepLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
+            ])
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(index: Int, step: String) {
-        numberLabel.text = "\(index)."
-        stepLabel.text = step
+        if step.hasPrefix("SEC:") {
+            let sectionTitle = step.replacingOccurrences(of: "SEC:", with: "").trimmingCharacters(in: .whitespaces)
+            numberLabel.isHidden = true
+            stepLabel.font = UIFont(name: "SourceSansPro-Light", size: 15)
+            stepLabel.text = sectionTitle
+            stepLeading.isActive = false
+            sectionLeading.isActive = true
+        } else {
+            numberLabel.isHidden = false
+            numberLabel.text = "\(index)."
+            stepLabel.font = .systemFont(ofSize: 15, weight: .regular)
+            stepLabel.text = step
+            sectionLeading.isActive = false
+            stepLeading.isActive = true
+        }
     }
 }

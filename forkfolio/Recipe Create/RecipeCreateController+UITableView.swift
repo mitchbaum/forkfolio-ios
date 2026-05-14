@@ -6,7 +6,7 @@
 //
 import UIKit
 
-extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
+extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate {
  
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         tableView === stepsTableView ? steps.count : ingredients.count
@@ -18,9 +18,20 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
             if editingRecipe != nil || recipeUrl != nil {
                 cell.textField.textColor = UIColor.brown
             }
+            cell.textField.delegate = self
             addUndoToolbar(to: cell.textField)
             cell.textField.text = steps[indexPath.row]
             cell.textField.tag = indexPath.row
+            if cell.textField.text.hasPrefix("SEC:") {
+                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+                cell.textField.text = String(cell.textField.text.dropFirst(4)).trimmingCharacters(in: .whitespaces) // hide prefix visually
+                cell.textField.accessibilityHint = "section"
+            } else {
+                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .regular)
+                cell.textField.text = cell.textField.text
+                cell.textField.accessibilityHint = nil
+            }
+            cell.textField.accessibilityIdentifier = "steps"
             cell.showsReorderControl = true
             cell.onTextChanged = { [weak self] text in
                 self?.steps[indexPath.row] = text
@@ -49,8 +60,19 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate {
                 cell.textField.textColor = UIColor.brown
             }
             addUndoToolbar(to: cell.textField)
+            cell.textField.delegate = self
             cell.textField.text = ingredients[indexPath.row]
             cell.textField.tag = indexPath.row
+            if cell.textField.text.hasPrefix("SEC:") {
+                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+                cell.textField.text = String(cell.textField.text.dropFirst(4)).trimmingCharacters(in: .whitespaces) // hide prefix visually
+                cell.textField.accessibilityHint = "section"
+            } else {
+                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .regular)
+                cell.textField.text = cell.textField.text
+                cell.textField.accessibilityHint = nil
+            }
+            cell.textField.accessibilityIdentifier = "ingredients"
             cell.showsReorderControl = true
             cell.onTextChanged = { [weak self] text in
                 self?.ingredients[indexPath.row] = text

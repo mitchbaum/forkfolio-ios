@@ -64,6 +64,11 @@ class CreateStepsCell: UITableViewCell {
             textField.text = "e.g. Preheat oven to 350 F"
             textField.textColor = UIColor.olive
         }
+        if textField.font?.isBold == true && textField.text == "SEC:" {
+            textField.text = "e.g. Sauce"
+            textField.textColor = UIColor.olive
+        }
+
     }
  
     required init?(coder: NSCoder) { fatalError() }

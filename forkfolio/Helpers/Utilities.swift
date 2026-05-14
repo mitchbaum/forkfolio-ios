@@ -5,7 +5,11 @@
 //  Created by Mitch Baumgartner on 2/2/26.
 //
 import UIKit
-
+extension UIFont {
+    var isBold: Bool {
+        fontDescriptor.symbolicTraits.contains(.traitBold)
+    }
+}
 extension UITextField {
     func setLeftPaddingPoints(_ amount:CGFloat){
         let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: amount, height: self.frame.size.height))
