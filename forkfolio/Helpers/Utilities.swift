@@ -110,4 +110,50 @@ class Utilities {
             textView.textColor = UIColor.olive
         }
     }
+    
+    static func showToast(on viewController: UIViewController, message: String) {
+        let container = UIView()
+        container.backgroundColor = UIColor.lightBg
+        container.layer.borderColor = UIColor.olive.cgColor
+        container.layer.borderWidth = 1.0
+        container.layer.cornerRadius = 11
+        container.clipsToBounds = true
+        container.alpha = 0
+        container.translatesAutoresizingMaskIntoConstraints = false
+
+        let label = UILabel()
+        label.text = message
+        label.textColor = UIColor.olive
+        label.textAlignment = .center
+        label.font = UIFont(name: "SourceSansPro-Regular", size: 14)
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        container.addSubview(label)
+        viewController.view.addSubview(container)
+
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: container.topAnchor, constant: 10),
+            label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10),
+            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 48),
+            label.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -48),
+
+            container.centerXAnchor.constraint(equalTo: viewController.view.centerXAnchor),
+            container.topAnchor.constraint(equalTo: viewController.view.safeAreaLayoutGuide.topAnchor, constant: 0),
+            container.leadingAnchor.constraint(greaterThanOrEqualTo: viewController.view.leadingAnchor, constant: 20),
+            container.trailingAnchor.constraint(lessThanOrEqualTo: viewController.view.trailingAnchor, constant: -20),
+        ])
+
+        UIView.animate(withDuration: 0.3) {
+            container.alpha = 1
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            UIView.animate(withDuration: 0.5, animations: {
+                container.alpha = 0
+            }) { _ in
+                container.removeFromSuperview()
+            }
+        }
+    }
 }

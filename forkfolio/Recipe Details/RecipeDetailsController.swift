@@ -88,6 +88,16 @@ class RecipeDetailsController: UIViewController {
             let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))
             editButton.tintColor = UIColor.olive
             navigationItem.rightBarButtonItem = editButton
+        } else {
+            // check if recipe is in forked list for curr user
+            Task {
+                let isForked = await forkedApi.isForked(recipeId: recipe.id)
+                let action = isForked ? #selector(unForkTapped) : #selector(forkTapped)
+                let forkButton = UIBarButtonItem(title: isForked ? "Unfork" : "Fork", style: .done, target: self, action: action)
+                forkButton.tintColor = UIColor.olive
+                navigationItem.rightBarButtonItem = forkButton
+                cookbookButton.isHidden = !isForked
+            }
         }
         titleLabel.text = recipe.title
         assignedCookbooks = recipe.cookbooks
@@ -177,11 +187,13 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func openUrl() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         guard let urlString = recipe.sourceUrl, let url = URL(string: urlString) else { return }
         UIApplication.shared.open(url)
     }
     
     @objc func openShare() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let recipeUrl = URL(string: "\(Constants.UI_URL)/recipe?id=\(recipe.id)")!
         let activityItems: [Any] = ["Check out this recipe on Forkfolio: \(recipe.title)", recipeUrl]
         let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
@@ -192,6 +204,7 @@ class RecipeDetailsController: UIViewController {
     }
 
     @objc func editTapped() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in
@@ -207,6 +220,41 @@ class RecipeDetailsController: UIViewController {
         }
         self.present(navController, animated: true, completion: nil)
     }
+    
+    @objc func forkTapped() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Task {
+            let (success, error) = await forkedApi.createForked(recipeId: recipe.id)
+            if let errorMessage = error {
+                Utilities.showDialog(on: self, title: "Failed to Fork Recipe", message: errorMessage)
+                return
+            }
+            if success {
+                Utilities.showToast(on: self, message: "Recipe Forked!")
+                cookbookButton.isHidden = false
+                let forkButton = UIBarButtonItem(title: "Unfork", style: .done, target: self, action: #selector(unForkTapped))
+                navigationItem.rightBarButtonItem = forkButton
+            }
+        }
+    }
+    
+    @objc func unForkTapped() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Task {
+            let (success, error) = await forkedApi.removeFork(recipeId: recipe.id)
+            if let errorMessage = error {
+                Utilities.showDialog(on: self, title: "Failed to Unfork Recipe", message: errorMessage)
+                return
+            }
+            if success {
+                Utilities.showToast(on: self, message: "Recipe Unforked!")
+                cookbookButton.isHidden = true
+                let forkButton = UIBarButtonItem(title: "Fork", style: .done, target: self, action: #selector(forkTapped))
+                navigationItem.rightBarButtonItem = forkButton
+            }
+        }
+    }
+    
     
     let coverImage: UIImageView = {
         let image = UIImage(named: "logo-simple")

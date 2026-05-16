@@ -174,6 +174,7 @@ class RecipeCreateController: BaseFormViewController {
     }
     
     @objc private func saveTapped() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         guard let title = titleTextField.text, !title.isEmpty else {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Recipe title cannot be blank")
         }
