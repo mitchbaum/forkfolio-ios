@@ -27,7 +27,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                             await FirebaseOps.deleteRecipeImage(recipeId: recipe.id)
                         }
                         RecipeStore.shared.remove(recipe)
-                        AccountDetailsStore.shared.remove(.forked)
+                        AccountDetailsStore.shared.remove(.create)
                         CookbookStore.shared.recipeDeletedOrUnstarred(recipe)
                         self.recipes.removeAll { $0.id == recipe.id }
                         

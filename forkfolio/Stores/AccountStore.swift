@@ -16,8 +16,8 @@ class AccountDetailsStore {
     private init() {}
     
     enum RecipeType {
-        case forked
-        case starred
+        case create
+        case fork
     }
     
     func fetchAccount(_ firebaseId: String) async -> (Bool, String?, User?) {
@@ -45,9 +45,9 @@ class AccountDetailsStore {
     func add(_ type: RecipeType) {
         guard var deets = accountDetails else { return }
         switch type {
-            case .forked:
+            case .create:
                 deets.createdCount += 1
-            case .starred:
+            case .fork:
                 deets.forkedCount += 1
         }
         accountDetails = deets
@@ -57,9 +57,9 @@ class AccountDetailsStore {
     func remove(_ type: RecipeType) {
         guard var deets = accountDetails else { return }
         switch type {
-            case .forked:
+            case .create:
                 deets.createdCount -= 1
-            case .starred:
+            case .fork:
             deets.forkedCount -= 1
         }
         accountDetails = deets
