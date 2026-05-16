@@ -88,20 +88,23 @@ class RecipeDetailsController: UIViewController {
             let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))
             editButton.tintColor = UIColor.olive
             navigationItem.rightBarButtonItem = editButton
+            assignedCookbooks = recipe.cookbooks
+            assignedLabelText()
         } else {
             // check if recipe is in forked list for curr user
             Task {
-                let isForked = await forkedApi.isForked(recipeId: recipe.id)
+                let (_, _, cookbooks) = await forkedApi.isForked(recipeId: recipe.id)
+                let isForked = cookbooks != nil
                 let action = isForked ? #selector(unForkTapped) : #selector(forkTapped)
                 let forkButton = UIBarButtonItem(title: isForked ? "Unfork" : "Fork", style: .done, target: self, action: action)
                 forkButton.tintColor = UIColor.olive
                 navigationItem.rightBarButtonItem = forkButton
                 cookbookButton.isHidden = !isForked
+                assignedCookbooks = cookbooks ?? []
+                assignedLabelText()
             }
         }
         titleLabel.text = recipe.title
-        assignedCookbooks = recipe.cookbooks
-        assignedLabelText()
         linkButton.isHidden = recipe.sourceUrl == nil
         shareButton.isHidden = recipe.isPrivate
         Task {
@@ -251,6 +254,8 @@ class RecipeDetailsController: UIViewController {
                 cookbookButton.isHidden = true
                 let forkButton = UIBarButtonItem(title: "Fork", style: .done, target: self, action: #selector(forkTapped))
                 navigationItem.rightBarButtonItem = forkButton
+                assignedCookbooks = []
+                assignedLabelText()
             }
         }
     }

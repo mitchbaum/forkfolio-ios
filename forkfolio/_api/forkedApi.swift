@@ -8,8 +8,8 @@
 import UIKit
 
 class forkedApi {
-    static func isForked(recipeId: Int) async -> Bool {
-        guard let url = URL(string: "\(Constants.API_URL)/fork/exists/\(recipeId)") else { return false}
+    static func isForked(recipeId: Int) async -> (success: Bool, error: String?, cookbooks: [Cookbook]?) {
+        guard let url = URL(string: "\(Constants.API_URL)/fork/exists/\(recipeId)") else { return (false, "Invalid URL", nil)}
         
         do {
             var request = URLRequest(url: url)
@@ -20,13 +20,27 @@ class forkedApi {
             let (data, response) = try await URLSession.shared.data(for: request)
             
             guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                return false
+                return (false, "Server error", nil)
+            }
+            
+            if httpResponse.statusCode == 200 {
+                let cookbooks = try JSONDecoder.api.decode([Cookbook].self, from: data)
+                return (true, nil, cookbooks)
             }
                         
-            return (try? JSONDecoder().decode(Bool.self, from: data)) ?? false
+            // Parse error message from response body
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let errorMsg = json?["error"] as? String
+            
+            switch httpResponse.statusCode {
+                case 404:
+                    return (false, errorMsg ?? "Recipe not found in forked list.", nil)
+                default:
+                    return (false, errorMsg ?? "Unknown error occurred", nil)
+            }
         } catch {
             print("isForked api error:", error.localizedDescription)
-            return false
+            return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
     
