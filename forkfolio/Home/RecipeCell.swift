@@ -20,7 +20,7 @@ extension UIView {
 class RecipeCell: UICollectionViewCell {
     static let reuseID = "RecipeCell"
     var onDelete: (() -> Void)?
-    var onUnstar: (() -> Void)?
+    var onUnfork: (() -> Void)?
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -48,8 +48,14 @@ class RecipeCell: UICollectionViewCell {
                 self.parentViewController?.present(alert, animated: true)
             }
         } else {
-            action = UIAction(title: "Unstar", image: UIImage(systemName: "star.slash")) { [weak self] _ in
-                self?.onUnstar?()
+            action = UIAction(title: "Unfork", image: UIImage(systemName: "bookmark.slash")) { [weak self] _ in
+                guard let self else { return }
+                let alert = UIAlertController(title: "Unfork Recipe", message: "Are you sure you want to unfork this recipe?", preferredStyle: .actionSheet)
+                alert.addAction(UIAlertAction(title: "Unfork", style: .destructive) { _ in
+                    self.onUnfork?()
+                })
+                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+                self.parentViewController?.present(alert, animated: true)
             }
         }
         

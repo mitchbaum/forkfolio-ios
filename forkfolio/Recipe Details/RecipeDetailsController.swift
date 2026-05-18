@@ -237,6 +237,8 @@ class RecipeDetailsController: UIViewController {
                 cookbookButton.isHidden = false
                 let forkButton = UIBarButtonItem(title: "Unfork", style: .done, target: self, action: #selector(unForkTapped))
                 navigationItem.rightBarButtonItem = forkButton
+                RecipeStore.shared.resetPagination()
+                RecipeStore.shared.add(recipe)
                 AccountDetailsStore.shared.add(.fork)
             }
         }

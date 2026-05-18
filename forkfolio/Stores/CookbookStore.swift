@@ -59,7 +59,7 @@ class CookbookStore {
         
     }
     
-    func recipeDeletedOrUnstarred(_ recipe: Recipe) {
+    func recipeDeletedOrUnfork(_ recipe: Recipe) {
         for cb in recipe.cookbooks {
             if let cbIndex = cookbooks.firstIndex(where: { $0.id == cb.id }) {
                 cookbooks[cbIndex].recipes?.removeAll { $0.id == recipe.id }

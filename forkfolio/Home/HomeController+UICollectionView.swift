@@ -28,7 +28,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                         }
                         RecipeStore.shared.remove(recipe)
                         AccountDetailsStore.shared.remove(.create)
-                        CookbookStore.shared.recipeDeletedOrUnstarred(recipe)
+                        CookbookStore.shared.recipeDeletedOrUnfork(recipe)
                         self.recipes.removeAll { $0.id == recipe.id }
                         
                         if self.isSearching {
@@ -42,9 +42,27 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                 }
             }
         }
-        cell.onUnstar = { [weak self] in
+        cell.onUnfork = { [weak self] in
             guard let self else { return }
-            // call your unstar API
+            Task {
+                let (success, error) = await forkedApi.removeFork(recipeId: recipe.id)
+                if let errorMessage = error {
+                    Utilities.showDialog(on: self, title: "Failed to Unfork Recipe", message: errorMessage)
+                    return
+                }
+                if success {
+                    RecipeStore.shared.remove(recipe)
+                    AccountDetailsStore.shared.remove(.fork)
+                    CookbookStore.shared.recipeDeletedOrUnfork(recipe)
+                    self.recipes.removeAll { $0.id == recipe.id }
+                    
+                    if self.isSearching {
+                        self.filteredRecipes.removeAll { $0.id == recipe.id }
+                    }
+                    collectionView.deleteItems(at: [indexPath]) // this line is the problem
+                    self.updateEmptyState()
+                }
+            }
         }
         return cell
     }
