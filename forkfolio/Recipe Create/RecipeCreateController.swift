@@ -52,6 +52,19 @@ extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDele
         }
     }
     
+    func textViewDidChange(_ textView: UITextView) {
+        textView.invalidateIntrinsicContentSize()
+        
+        // find which tableview this belongs to
+        let tableView = textView.accessibilityIdentifier == "steps" ? stepsTableView : ingredientsTableView
+        
+        UIView.performWithoutAnimation {
+            tableView.beginUpdates()
+            tableView.endUpdates()
+            updateTableHeight()
+        }
+    }
+    
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         dismiss(animated: true)
         guard let result = results.first else { return }
@@ -174,6 +187,7 @@ class RecipeCreateController: BaseFormViewController {
     }
     
     @objc private func saveTapped() {
+        view.endEditing(true)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         guard let title = titleTextField.text, !title.isEmpty else {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Recipe title cannot be blank")

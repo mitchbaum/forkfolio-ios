@@ -36,13 +36,6 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
             cell.onTextChanged = { [weak self] text in
                 self?.steps[indexPath.row] = text
             }
-            cell.onHeightChanged = { [weak self] in
-                UIView.performWithoutAnimation {
-                    tableView.beginUpdates()
-                    tableView.endUpdates()
-                    self?.updateTableHeight()
-                }
-            }
             cell.onDelete = { [weak self, weak cell] in
                 guard let self, let cell = cell else { return }
                 guard let currentIndexPath = tableView.indexPath(for: cell) else { return }
@@ -76,13 +69,6 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
             cell.showsReorderControl = true
             cell.onTextChanged = { [weak self] text in
                 self?.ingredients[indexPath.row] = text
-            }
-            cell.onHeightChanged = { [weak self] in
-                UIView.performWithoutAnimation {
-                    tableView.beginUpdates()
-                    tableView.endUpdates()
-                    self?.updateTableHeight()
-                }
             }
             cell.onDelete = { [weak self, weak cell] in
                 guard let self, let cell = cell else { return }
