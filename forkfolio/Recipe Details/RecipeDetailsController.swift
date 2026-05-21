@@ -129,7 +129,6 @@ class RecipeDetailsController: UIViewController {
             self.ingredientsTableHeightConstraint.constant = self.ingredientsTableView.contentSize.height
             self.view.layoutIfNeeded()
         }
-        
     }
     
     func owner() async -> String {
@@ -220,6 +219,7 @@ class RecipeDetailsController: UIViewController {
             CookbookStore.shared.updateRecipes(editedRecipe)
             self?.recipe = editedRecipe
             self?.configure(with: editedRecipe)
+            
         }
         self.present(navController, animated: true, completion: nil)
     }
