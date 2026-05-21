@@ -138,7 +138,12 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         vc.onSelect = { [weak self] newSort in
             self?.selectedSort = newSort
             UserDefaults.standard.set(newSort.rawValue, forKey: "recipeSort")
-            self?.applyServerSort()
+            if self?.recipeOverride != nil {
+                self?.applyLocalSort()
+            } else {
+                self?.applyServerSort()
+            }
+            
         }
         let nav = UINavigationController(rootViewController: vc)
 
