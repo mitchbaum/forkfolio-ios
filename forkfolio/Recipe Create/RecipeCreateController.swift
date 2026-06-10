@@ -405,7 +405,7 @@ class RecipeCreateController: BaseFormViewController {
             newRow = 0
         } else {
             ingredients.append("")
-            newRow = steps.count - 1
+            newRow = ingredients.count - 1
         }
         
         let newIndex = IndexPath(row: newRow, section: 0)

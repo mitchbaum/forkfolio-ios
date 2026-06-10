@@ -107,7 +107,7 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
         return UITableView.automaticDimension
     }
     func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 44
+        return 300
     }
 }
  
