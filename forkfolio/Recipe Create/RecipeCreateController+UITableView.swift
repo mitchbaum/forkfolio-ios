@@ -90,7 +90,13 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
     }
     
     func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
-        tableView === stepsTableView ? steps.swapAt(sourceIndexPath.row, destinationIndexPath.row) : ingredients.swapAt(sourceIndexPath.row, destinationIndexPath.row)
+        if tableView === stepsTableView {
+            let item = steps.remove(at: sourceIndexPath.row)
+            steps.insert(item, at: destinationIndexPath.row)
+        } else {
+            let item = ingredients.remove(at: sourceIndexPath.row)
+            ingredients.insert(item, at: destinationIndexPath.row)
+        }
     }
     
     // removes editing icon to left of cell when reordering
