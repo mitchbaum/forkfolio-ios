@@ -132,6 +132,7 @@ class RecipeCreateController: BaseFormViewController {
         photoButton.addTarget(self, action: #selector(photoTapped), for: .touchUpInside)
         cookbookButton.addTarget(self, action: #selector(assignCookbook), for: .touchUpInside)
         importButton.addTarget(self, action: #selector(handleOpenImportOptions), for: .touchUpInside)
+        notesClearBtn.addTarget(self, action: #selector(clearNotes), for: .touchUpInside)
         ingredientsTableView.setEditing(true, animated: false)
         stepsTableView.setEditing(true, animated: false)
         notesTextView.delegate = self
@@ -417,6 +418,11 @@ class RecipeCreateController: BaseFormViewController {
     @objc func addIngredientButtonTapped() {
         addIngredient(section: false)
     }
+    
+    @objc func clearNotes() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        notesTextView.text = ""
+    }
 
     var isAddingStep = false
     func addStep(section: Bool) {
@@ -588,6 +594,7 @@ class RecipeCreateController: BaseFormViewController {
     }()
     
     let notesLabel = ForkLabel.makeBig(text: "Notes")
+    let notesClearBtn = ForkButton.noFill(title: "Clear")
     let notesTextView: UITextView = {
         let textView = UITextView()
         textView.text = "e.g. Really good with warm bread."
@@ -639,6 +646,12 @@ class RecipeCreateController: BaseFormViewController {
         stepsHeader.distribution = .fill
         stepsHeader.spacing = 8
         stepsHeader.translatesAutoresizingMaskIntoConstraints = false
+        
+        let notesHeader = UIStackView(arrangedSubviews: [notesLabel, notesClearBtn])
+        notesHeader.axis = .horizontal
+        notesHeader.alignment = .center
+        notesHeader.distribution = .equalSpacing
+        notesHeader.translatesAutoresizingMaskIntoConstraints = false
  
         contentView.addSubview(photoStack)
         contentView.addSubview(selectedPhotoView)
@@ -646,7 +659,7 @@ class RecipeCreateController: BaseFormViewController {
         contentView.addSubview(ingredientsTableView)
         contentView.addSubview(stepsHeader)
         contentView.addSubview(stepsTableView)
-        contentView.addSubview(notesLabel)
+        contentView.addSubview(notesHeader)
         contentView.addSubview(notesTextView)
  
         ingredientsTableHeightConstraint = ingredientsTableView.heightAnchor.constraint(equalToConstant: CGFloat(ingredients.count * 44))
@@ -692,10 +705,11 @@ class RecipeCreateController: BaseFormViewController {
             stepsTableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             stepsTableHeightConstraint,
             
-            notesLabel.topAnchor.constraint(equalTo: stepsTableView.bottomAnchor, constant: 28),
-            notesLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            notesHeader.topAnchor.constraint(equalTo: stepsTableView.bottomAnchor, constant: 28),
+            notesHeader.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            notesHeader.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             
-            notesTextView.topAnchor.constraint(equalTo: notesLabel.bottomAnchor, constant: 10),
+            notesTextView.topAnchor.constraint(equalTo: notesHeader.bottomAnchor, constant: 10),
             notesTextView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             notesTextView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             notesTextView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
