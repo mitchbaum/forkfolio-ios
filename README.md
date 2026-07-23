@@ -1,10 +1,8 @@
 <img width="128" alt="Forkfolio" src="https://github.com/user-attachments/assets/49d9253f-7cc1-4f85-8261-5b56db9e83d8" />
 
-
-
 # Forkfolio iOS App
 
-_Swift, UIKit, Postgres_
+_Svelte · UIKit · PostgreSQL_
 
 ## Purpose
 
