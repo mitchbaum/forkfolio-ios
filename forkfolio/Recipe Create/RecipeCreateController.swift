@@ -311,12 +311,8 @@ class RecipeCreateController: BaseFormViewController {
             self.showImportAlert(viewController: self, title: "Import Recipe", message: "Paste a recipe URL below")
         }
         
-        // change color of alert text
-        url.setValue(UIColor.olive, forKey: "titleTextColor")
-        
-        let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .alert)
         let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
-        cancelAction.setValue(UIColor.olive, forKey: "titleTextColor")
 
         optionMenu.addAction(url)
         optionMenu.addAction(cancelAction)

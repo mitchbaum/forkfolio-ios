@@ -80,7 +80,7 @@ class SignInController: BaseFormViewController {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.alignment = .center
-        stack.spacing = 22
+        stack.spacing = 21
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
     }()
@@ -116,10 +116,10 @@ class SignInController: BaseFormViewController {
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
         logoContainer.addSubview(logInImageView)
         NSLayoutConstraint.activate([
-            logInImageView.topAnchor.constraint(equalTo: logoContainer.topAnchor, constant: 8),
+            logInImageView.topAnchor.constraint(equalTo: logoContainer.topAnchor, constant: 25),
             logInImageView.centerXAnchor.constraint(equalTo: logoContainer.centerXAnchor),
-            logInImageView.widthAnchor.constraint(equalToConstant: 130),
-            logInImageView.heightAnchor.constraint(equalToConstant: 130),
+            logInImageView.widthAnchor.constraint(equalToConstant: 90),
+            logInImageView.heightAnchor.constraint(equalToConstant: 90),
 
             logoContainer.heightAnchor.constraint(equalToConstant: 145)
         ])
@@ -127,7 +127,7 @@ class SignInController: BaseFormViewController {
         headerStack.addArrangedSubview(logoContainer)
         contentView.addSubview(headerStack)
         NSLayoutConstraint.activate([
-            headerStack.centerXAnchor.constraint(equalTo: contentView.centerXAnchor, constant: -8),
+            headerStack.centerXAnchor.constraint(equalTo: contentView.centerXAnchor, constant: -10),
             headerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 160)
         ])
         
