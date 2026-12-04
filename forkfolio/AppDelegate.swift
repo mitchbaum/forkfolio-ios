@@ -16,6 +16,10 @@ class CustomNavigationController: UINavigationController {
 
 func setupNavigationBarAppearance() {
     let appearance = UINavigationBarAppearance()
+    if #unavailable(iOS 26.0) {
+        appearance.configureWithOpaqueBackground() // removes translucency
+        appearance.backgroundColor = UIColor.lightBg
+    }
     appearance.shadowColor = .clear
     
     if let largeFont = UIFont(name: "Gloock-Regular", size: 32) {
