@@ -184,6 +184,7 @@ class RecipeCreateController: BaseFormViewController {
     
     func clearImage() {
         selectedImage = nil
+        imageUrl = nil
         photoButton.configuration = .photoButtonDefault()
     }
     
@@ -232,7 +233,7 @@ class RecipeCreateController: BaseFormViewController {
                 if success && fbRes != nil {
                     let (_, error) = await recipesApi.updateImageUrl(recipeId: res!.id, imageUrl: fbRes!)
                     if let error {
-                        print("Eroor updating imageUrl: \(error)")
+                        print("Error updating imageUrl: \(error)")
                     }
                 }
             }
