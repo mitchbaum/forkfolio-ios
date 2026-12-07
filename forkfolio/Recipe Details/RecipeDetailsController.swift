@@ -195,14 +195,8 @@ class RecipeDetailsController: UIViewController {
     }
     
     @objc func openShare() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let recipeUrl = URL(string: "\(Constants.UI_URL)/recipe?id=\(recipe.id)")!
-        let activityItems: [Any] = ["Check out this recipe on Forkfolio: \(recipe.title)", recipeUrl]
-        let activityVC = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-        if let popover = activityVC.popoverPresentationController {
-            popover.sourceView = view
-        }
-        present(activityVC, animated: true)
+        guard let url = URL(string: "\(Constants.UI_URL)/recipe?id=\(recipe.id)") else { return }
+        share([url])
     }
 
     @objc func editTapped() {
@@ -284,7 +278,7 @@ class RecipeDetailsController: UIViewController {
     let privacyLabel = ForkLabel.accent(text: "Private", icon: "lock.fill")
     let cookbookButton = ForkButton.fill(title: nil, imageName: "books.vertical.fill")
     let linkButton = ForkButton.fill(title: nil, imageName: "cursorarrow.rays")
-    let shareButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.up.fill")
+    let shareButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.up")
     
     let ingredientsLabel = ForkLabel.makeBig(text: "Ingredients")
     lazy var ingredientsTableView: UITableView = {

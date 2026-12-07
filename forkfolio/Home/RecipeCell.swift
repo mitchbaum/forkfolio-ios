@@ -35,12 +35,12 @@ class RecipeCell: UICollectionViewCell {
         textOverlay.text = recipe.title
         coverImage.loadImage(from: recipe.imageUrl, placeholder: UIImage(named: "logo-simple"))
         
-        let action: UIAction
+        let destructiveAction: UIAction
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if recipe.ownerId == uid {
-            action = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+            destructiveAction = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
                 guard let self else { return }
-                let alert = UIAlertController(title: "Delete Recipe", message: "Are you sure you want to delete this recipe? This action cannot be undone.", preferredStyle: .actionSheet)
+                let alert = UIAlertController(title: "Delete Recipe", message: "Are you sure you want to delete \(recipe.title)? This action cannot be undone.", preferredStyle: .actionSheet)
                 alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
                     self.onDelete?()
                 })
@@ -48,9 +48,9 @@ class RecipeCell: UICollectionViewCell {
                 self.parentViewController?.present(alert, animated: true)
             }
         } else {
-            action = UIAction(title: "Unfork", image: UIImage(systemName: "bookmark.slash")) { [weak self] _ in
+            destructiveAction = UIAction(title: "Unfork", image: UIImage(systemName: "bookmark.slash")) { [weak self] _ in
                 guard let self else { return }
-                let alert = UIAlertController(title: "Unfork Recipe", message: "Are you sure you want to unfork this recipe?", preferredStyle: .actionSheet)
+                let alert = UIAlertController(title: "Unfork Recipe", message: "Are you sure you want to unfork \(recipe.title)?", preferredStyle: .actionSheet)
                 alert.addAction(UIAlertAction(title: "Unfork", style: .destructive) { _ in
                     self.onUnfork?()
                 })
@@ -59,7 +59,14 @@ class RecipeCell: UICollectionViewCell {
             }
         }
         
-        menuButton.menu = UIMenu(children: [action])
+        let shareAction: UIAction = UIAction(title: "Share Recipe", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
+            guard let self else { return }
+            guard let url = URL(string: "\(Constants.UI_URL)/recipe?id=\(recipe.id)") else { return }
+            self.parentViewController?.share([url], from: self.menuButton)
+        }
+        
+        
+        menuButton.menu = UIMenu(children: [shareAction, destructiveAction])
         menuButton.showsMenuAsPrimaryAction = true
     }
     

@@ -5,6 +5,14 @@
 //  Created by Mitch Baumgartner on 2/2/26.
 //
 import UIKit
+extension UIViewController {
+    func share(_ items: [Any], from sourceView: UIView? = nil) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.popoverPresentationController?.sourceView = sourceView ?? view
+        present(vc, animated: true)
+    }
+}
 extension UIFont {
     var isBold: Bool {
         fontDescriptor.symbolicTraits.contains(.traitBold)
