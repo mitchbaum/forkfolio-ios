@@ -265,7 +265,7 @@ class RecipeCreateController: BaseFormViewController {
         for cb in recipe.cookbooks {
             CookbookStore.shared.update(cb)
         }
-        return recipeAddedAlert(viewController: self, title: "Recipe Saved!", message: "Select an option below")
+        return recipeAddedAlert(viewController: self, title: "Recipe Saved!", message: "Select an option below", recipe: recipe)
     }
     
     @objc private func handleClear() {
@@ -333,17 +333,18 @@ class RecipeCreateController: BaseFormViewController {
         viewController.present(alert, animated: true)
     }
     
-    func recipeAddedAlert(viewController: UIViewController, title: String, message: String) {
+    func recipeAddedAlert(viewController: UIViewController, title: String, message: String, recipe: Recipe) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Add Another", style: .default) { _ in
             self.clearForm()
         })
-        alert.addAction(UIAlertAction(title: "My Recipes", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "View Recipe", style: .default) { _ in
             self.clearForm()
-            if let tabBarController = self.tabBarController {
-                tabBarController.selectedIndex = 0 // index of home tab
-            }
-            
+            guard let tabBar = viewController.tabBarController, let homeNav = tabBar.viewControllers?.first as? UINavigationController else { return }
+            tabBar.selectedIndex = 0
+            homeNav.popToRootViewController(animated: false)
+            homeNav.pushViewController(RecipeDetailsController(recipe: recipe), animated: false)
+
         })
         viewController.present(alert, animated: true)
     }
