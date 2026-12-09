@@ -22,14 +22,16 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
             addUndoToolbar(to: cell.textField)
             cell.textField.text = steps[indexPath.row]
             cell.textField.tag = indexPath.row
-            if cell.textField.text.hasPrefix("SEC:") {
-                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-                cell.textField.text = String(cell.textField.text.dropFirst(4)).trimmingCharacters(in: .whitespaces) // hide prefix visually
-                cell.textField.accessibilityHint = "section"
-            } else {
-                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .regular)
-                cell.textField.text = cell.textField.text
-                cell.textField.accessibilityHint = nil
+            cell.configureHeader(with: steps[indexPath.row])
+            cell.onSetHeader = { [weak self] text in
+                guard let self, self.steps.indices.contains(indexPath.row) else { return }
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty, !Utilities.isPlaceholder(text: text) else { return }
+                let wasHeader = self.steps[indexPath.row].hasPrefix("SEC:")
+                let newRaw = wasHeader ? text : "SEC:\(text)"
+
+                self.steps[indexPath.row] = newRaw
+                cell.configureHeader(with: newRaw)
             }
             cell.textField.accessibilityIdentifier = "steps"
             cell.showsReorderControl = true
@@ -56,15 +58,18 @@ extension RecipeCreateController: UITableViewDataSource, UITableViewDelegate, UI
             cell.textField.delegate = self
             cell.textField.text = ingredients[indexPath.row]
             cell.textField.tag = indexPath.row
-            if cell.textField.text.hasPrefix("SEC:") {
-                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-                cell.textField.text = String(cell.textField.text.dropFirst(4)).trimmingCharacters(in: .whitespaces) // hide prefix visually
-                cell.textField.accessibilityHint = "section"
-            } else {
-                cell.textField.font = UIFont.systemFont(ofSize: 16, weight: .regular)
-                cell.textField.text = cell.textField.text
-                cell.textField.accessibilityHint = nil
+            cell.configureHeader(with: ingredients[indexPath.row])
+            cell.onSetHeader = { [weak self] text in
+                guard let self, self.ingredients.indices.contains(indexPath.row) else { return }
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty, !Utilities.isPlaceholder(text: text) else { return }
+                let wasHeader = self.ingredients[indexPath.row].hasPrefix("SEC:")
+                let newRaw = wasHeader ? text : "SEC:\(text)"
+
+                self.ingredients[indexPath.row] = newRaw
+                cell.configureHeader(with: newRaw)
             }
+            
             cell.textField.accessibilityIdentifier = "ingredients"
             cell.showsReorderControl = true
             cell.onTextChanged = { [weak self] text in

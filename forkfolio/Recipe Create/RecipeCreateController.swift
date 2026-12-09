@@ -159,7 +159,7 @@ class RecipeCreateController: BaseFormViewController {
             notesTextView.text = notes
             notesTextView.textColor = UIColor.brown
         } else {
-            notesTextView.text = "Begin typing..."
+            notesTextView.text = Utilities.EMPTY_PLACEHOLDER
             notesTextView.textColor = UIColor.olive
         }
     }
@@ -202,7 +202,7 @@ class RecipeCreateController: BaseFormViewController {
         guard !filledSteps.isEmpty else {
             return Utilities.showDialog(on: self, title: "Save Failed", message: "Please add at least one step.")
         }
-        let notes = notesTextView.text == "e.g. Really good with warm bread." || notesTextView.text == "Begin typing..." ? nil : notesTextView.text ?? nil
+        let notes = Utilities.isPlaceholder(text: notesTextView.text) ? nil : notesTextView.text ?? nil
         
         Task {
             let loadingAlert = await MainActor.run {
@@ -459,7 +459,7 @@ class RecipeCreateController: BaseFormViewController {
         privacyToggle.isOn = false
         ingredients = [""]
         steps = [""]
-        notesTextView.text = "Begin typing..."
+        notesTextView.text = Utilities.EMPTY_PLACEHOLDER
         notesTextView.textColor = UIColor.olive
         ingredientsTableView.reloadData()
         stepsTableView.reloadData()
@@ -488,7 +488,7 @@ class RecipeCreateController: BaseFormViewController {
      
     let titleTextField = ForkTextField.make(placeholder: "Title")
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
-    let importButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.down.fill")
+    let importButton = ForkButton.fill(title: nil, imageName: "square.and.arrow.down")
 
     let privacyLabel = ForkLabel.make(text: "Private")
     lazy var privacyToggle: UISwitch = {
@@ -594,7 +594,7 @@ class RecipeCreateController: BaseFormViewController {
     let notesClearBtn = ForkButton.noFill(title: "Clear")
     let notesTextView: UITextView = {
         let textView = UITextView()
-        textView.text = "e.g. Really good with warm bread."
+        textView.text = Utilities.NOTE_PLACEHOLDER
         textView.textColor = UIColor.olive
         textView.backgroundColor = UIColor.lightBg
         textView.tintColor = UIColor.olive

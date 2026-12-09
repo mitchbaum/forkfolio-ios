@@ -18,6 +18,8 @@ extension CreateIngredientCell: UITextViewDelegate {
         onTextChanged?(textView.text)
         onHeightChanged?()
     }
+    
+
 }
 
 class CreateIngredientCell: UITableViewCell {
@@ -25,7 +27,8 @@ class CreateIngredientCell: UITableViewCell {
  
     var onTextChanged: ((String) -> Void)?
     var onHeightChanged: (() -> Void)?
- 
+    
+
     let textField: UITextView = {
         let tv = UITextView()
         tv.textContainerInset = UIEdgeInsets(top: 13, left: 0, bottom: 13, right: 0)
@@ -48,8 +51,18 @@ class CreateIngredientCell: UITableViewCell {
         btn.translatesAutoresizingMaskIntoConstraints = false
         return btn
     }()
+    
+    let setSectionButton: UIButton = {
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: "plus.rectangle.on.rectangle")
+        config.baseForegroundColor = UIColor.olive
+        let btn = UIButton(configuration: config)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
+    }()
  
     var onDelete: (() -> Void)?
+    var onSetHeader:  ((String) -> Void)?
  
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -64,21 +77,31 @@ class CreateIngredientCell: UITableViewCell {
         let isSection = textField.font?.isBold == true
         if textField.text.isEmpty {
             if isSection {
-                textField.text = "e.g. Sauce"
+                textField.text = Utilities.HEADER_PLACEHOLDER
             } else {
-                textField.text = "e.g. 1 cup flour"
+                textField.text = Utilities.INGREDIENT_PLACEHOLDER
             }
             textField.textColor = UIColor.olive
         }
     }
+    
+    func configureHeader(with raw: String) {
+        let isHeader = raw.hasPrefix("SEC:")
+        textField.text = isHeader ? String(raw.dropFirst(4)).trimmingCharacters(in: .whitespaces) : raw
+        textField.font = .systemFont(ofSize: 16, weight: isHeader ? .bold : .regular)
+        textField.accessibilityHint = isHeader ? "section" : nil
+    }
+ 
  
     required init?(coder: NSCoder) { fatalError() }
  
     private func setupViews() {
         contentView.addSubview(deleteButton)
         contentView.addSubview(textField)
+        contentView.addSubview(setSectionButton)
  
         deleteButton.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
+        setSectionButton.addTarget(self, action: #selector(setHeaderTapped), for: .touchUpInside)
  
         NSLayoutConstraint.activate([
             deleteButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
@@ -87,14 +110,23 @@ class CreateIngredientCell: UITableViewCell {
             deleteButton.heightAnchor.constraint(equalToConstant: 32),
  
             textField.leadingAnchor.constraint(equalTo: deleteButton.trailingAnchor, constant: 8),
-            textField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             textField.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             textField.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            textField.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            textField.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            
+            setSectionButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -8),
+            setSectionButton.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            setSectionButton.widthAnchor.constraint(equalToConstant: 32),
+            setSectionButton.heightAnchor.constraint(equalToConstant: 32),
+            textField.trailingAnchor.constraint(equalTo: setSectionButton.leadingAnchor, constant: -8),
         ])
     }
  
     @objc private func deleteTapped() {
         onDelete?()
+    }
+    
+    @objc private func setHeaderTapped() {
+        onSetHeader?(textField.text ?? "")
     }
 }

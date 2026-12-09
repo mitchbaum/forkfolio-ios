@@ -70,6 +70,13 @@ extension JSONDecoder {
 }
 
 class Utilities {
+    // placeholder text
+    static let EMPTY_PLACEHOLDER = "Begin typing..."
+    static let INGREDIENT_PLACEHOLDER = "e.g. 1 cup flour"
+    static let HEADER_PLACEHOLDER = "e.g. Sauce"
+    static let STEP_PLACEHOLDER = "e.g. Preheat oven to 350 F"
+    static let NOTE_PLACEHOLDER = "e.g. Really good with warm bread."
+    
     static func animateView(_ viewToAnimate: UIView) {
         UIView.animate(withDuration: 0.10, delay: 0, usingSpringWithDamping: 0.3, initialSpringVelocity: 0.6, options: .curveEaseIn, animations: {
             viewToAnimate.transform = CGAffineTransform(scaleX: 0.90, y: 0.90)
@@ -114,9 +121,14 @@ class Utilities {
     
     static func textViewDidEndEditing(_ textView: UITextView) {
         if textView.text.isEmpty {
-            textView.text = "Begin typing..."
+            textView.text = EMPTY_PLACEHOLDER
             textView.textColor = UIColor.olive
         }
+    }
+    
+    static func isPlaceholder(text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [EMPTY_PLACEHOLDER, INGREDIENT_PLACEHOLDER, HEADER_PLACEHOLDER, STEP_PLACEHOLDER, NOTE_PLACEHOLDER].contains(trimmed)
     }
     
     static func showToast(on viewController: UIViewController, message: String) {
