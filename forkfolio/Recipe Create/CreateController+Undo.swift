@@ -9,6 +9,9 @@ import UIKit
 extension RecipeCreateController {
     func saveUndoState() {
         let state: [String: Any] = [
+            "selectedImage": selectedImage ?? NSNull(),
+            "imageUrl": imageUrl ?? "",
+            "userChosenImage": userChosenImage,
             "title": titleTextField.text ?? "",
             "notes": notesTextView.text ?? "",
             "ingredients": ingredients,
@@ -18,6 +21,8 @@ extension RecipeCreateController {
     }
     
     func restoreUndoState(_ state: [String: Any]) {
+        imageUrl = state["imageUrl"] as? String
+        userChosenImage = state["userChosenImage"] as? Bool ?? false
         titleTextField.text = state["title"] as? String
         notesTextView.text = state["notes"] as? String
         ingredients = state["ingredients"] as? [String] ?? []
@@ -25,6 +30,11 @@ extension RecipeCreateController {
         // reload table views etc
         ingredientsTableView.reloadData()
         stepsTableView.reloadData()
+        if imageUrl == nil {
+            selectedImage = state["selectedImage"] as? UIImage
+        } else {
+            loadImage(with: imageUrl)
+        }
     }
     
     @objc func undoTapped() {

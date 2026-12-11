@@ -104,7 +104,7 @@ class recipesApi {
             return (false, "Network error: \(error.localizedDescription)", nil)
         }
     }
-    static func updateImageUrl(recipeId: Int, imageUrl: String) async -> (success: Bool, error: String?) {
+    static func updateImageUrl(recipeId: Int, imageUrl: String?) async -> (success: Bool, error: String?) {
         guard let url = URL(string: "\(Constants.API_URL)/recipe/edit/\(recipeId)/imageUrl") else { return (false, "Invalid URL") }
         
         do {
@@ -115,7 +115,7 @@ class recipesApi {
             
             // Create JSON body matching your API's expected structure
             let body: [String: Any] = [
-                "imageUrl": imageUrl as Any, // as Any defaults to null
+                "imageUrl": imageUrl ?? NSNull(),
             ]
             
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -195,7 +195,7 @@ class recipesApi {
             // Create JSON body matching your API's expected structure
             var body: [String: Any] = [
                 "title": title,
-                "imageUrl": imageUrl as Any, // as Any defaults to null
+                "imageUrl": imageUrl as Any, // as Any drops the value if null
                 "isPrivate": isPrivate,
             ]
             
@@ -206,7 +206,6 @@ class recipesApi {
             if !ingredients!.isEmpty { body["ingredients"] = ingredients }
             if !steps!.isEmpty { body["steps"] = steps }
             if !cookbooks!.isEmpty { body["cookbooks"] = cookbooks }
-            
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse else { return (false, "Invalid response from server", nil) }

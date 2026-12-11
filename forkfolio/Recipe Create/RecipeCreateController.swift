@@ -71,13 +71,16 @@ extension RecipeCreateController: UITextViewDelegate, PHPickerViewControllerDele
         result.itemProvider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
             guard let image = object as? UIImage else { return }
             DispatchQueue.main.async {
+                self?.saveUndoState()
                 self?.selectedImage = image
+                self?.imageUrl = nil
                 var config = UIButton.Configuration.plain()
                 config.background.image = image
                 config.background.imageContentMode = .scaleAspectFill
                 self?.photoButton.configuration = config
                 self?.photoButton.clipsToBounds = true
                 self?.photoButton.layer.cornerRadius = 11
+                self?.userChosenImage = true
             }
         }
     }
@@ -95,8 +98,13 @@ class RecipeCreateController: BaseFormViewController {
 
     var editingRecipe: Recipe?
     var recipeUrl: String?
-    var imageUrl: String?
-    var selectedImage: UIImage?
+    var imageUrl: String?{
+        didSet { updateDeleteButton() }
+    }
+    var selectedImage: UIImage? {
+        didSet { updateDeleteButton() }
+    }
+    var userChosenImage: Bool = false
     var ingredients: [String] = [""]
     var steps: [String] = [""]
     var assignedCookbooks: [Cookbook] = []
@@ -152,6 +160,7 @@ class RecipeCreateController: BaseFormViewController {
             CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
         }
         assignedButtonText()
+        updateDeleteButton()
     }
     
     func configureNotesTextView(with notes: String?) {
@@ -183,6 +192,7 @@ class RecipeCreateController: BaseFormViewController {
     }
     
     func clearImage() {
+        userChosenImage = false
         selectedImage = nil
         imageUrl = nil
         photoButton.configuration = .photoButtonDefault()
@@ -212,12 +222,12 @@ class RecipeCreateController: BaseFormViewController {
             guard let uid = Auth.auth().currentUser?.uid else { return }
             var (success, error, res): (Bool, String?, Recipe?)
             if let recipe = self.editingRecipe {
-                (success, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: recipe.imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
+                (success, error, res) = await recipesApi.updateRecipe(recipeId: recipe.id, title: title, imageUrl: imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipe.sourceUrl, cookbooks: cookbookIds)
             } else {
                 (success, error, res) = await recipesApi.createRecipe(ownerId: uid, title: title, imageUrl: imageUrl, ingredients: filledIngredients, steps: filledSteps, notes: notes, isPrivate: privacyToggle.isOn, recipeUrl: recipeUrl, cookbooks: cookbookIds)
             }
             // upload image to firebase if there's image data and there is not a source url defined.
-            if let imageData = selectedImage?.jpegData(compressionQuality: 0.1), res?.sourceUrl == nil {
+            if let imageData = selectedImage?.jpegData(compressionQuality: 0.1), userChosenImage == true {
                 var (fbSuccess, fbError, fbRes): (Bool, String?, String?) = (false, nil, nil)
                 if success {
                     (fbSuccess, fbError, fbRes) = await FirebaseOps.uploadRecipeImage(on: self, imageData: imageData, recipeId: "\(res!.id)")
@@ -236,8 +246,26 @@ class RecipeCreateController: BaseFormViewController {
                         print("Error updating imageUrl: \(error)")
                     }
                 }
+            } else if selectedImage == nil && imageUrl == nil { // image is completely gone, remove url from db and remove image from firebase
+                var (fbSuccess, fbError): (Bool, String?) = (false, nil)
+                if success {
+                    (fbSuccess, fbError) = await FirebaseOps.deleteRecipeImage(recipeId: res!.id)
+                    if fbSuccess, var updatedRecipe = res {
+                        updatedRecipe.imageUrl = nil
+                        res = updatedRecipe
+                    }
+                    if let fbError {
+                        print("Error deleting image from Firebase storage: \(fbError)")
+                    }
+                }
+                // set imageUrl to null
+                if success && fbSuccess {
+                    let (_, error) = await recipesApi.updateImageUrl(recipeId: res!.id, imageUrl: nil)
+                    if let error {
+                        print("Error clearing imageUrl: \(error)")
+                    }
+                }
             }
-            
             
 
             await MainActor.run {
@@ -449,6 +477,11 @@ class RecipeCreateController: BaseFormViewController {
         addStep(section: false)
     }
     
+    @objc func clearImageButtonTapped() {
+        saveUndoState()
+        clearImage()
+    }
+    
 
     func clearForm() {
         editingRecipe = nil
@@ -486,6 +519,22 @@ class RecipeCreateController: BaseFormViewController {
         iv.translatesAutoresizingMaskIntoConstraints = false
         return iv
     }()
+    
+    lazy var deleteButton: UIButton = {
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: "minus.circle.fill")
+        config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            paletteColors: [.white, .systemRed]  // [minus sign, circle]
+        )
+        let btn = UIButton(configuration: config)
+        btn.addTarget(self, action: #selector(clearImageButtonTapped), for: .touchUpInside)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        return btn
+    }()
+    
+    private func updateDeleteButton() {
+        deleteButton.isHidden = selectedImage == nil && (imageUrl ?? "").isEmpty
+    }
      
     let titleTextField = ForkTextField.make(placeholder: "Title")
     let cookbookButton = ForkButton.fill(title: "Assign", imageName: "books.vertical.fill")
@@ -653,6 +702,7 @@ class RecipeCreateController: BaseFormViewController {
  
         contentView.addSubview(photoStack)
         contentView.addSubview(selectedPhotoView)
+        contentView.addSubview(deleteButton)
         contentView.addSubview(ingredientsHeader)
         contentView.addSubview(ingredientsTableView)
         contentView.addSubview(stepsHeader)
@@ -684,6 +734,12 @@ class RecipeCreateController: BaseFormViewController {
             selectedPhotoView.leadingAnchor.constraint(equalTo: photoStack.leadingAnchor),
             selectedPhotoView.widthAnchor.constraint(equalToConstant: 120),
             selectedPhotoView.heightAnchor.constraint(equalToConstant: 120),
+            // remove photo button top left corner
+            deleteButton.topAnchor.constraint(equalTo: photoStack.topAnchor, constant: 4),
+            deleteButton.leadingAnchor.constraint(equalTo: photoStack.leadingAnchor, constant: 4),
+            deleteButton.widthAnchor.constraint(equalToConstant: 32),
+            deleteButton.heightAnchor.constraint(equalToConstant: 32),
+            
             
             // Ingredients section
             ingredientsHeader.topAnchor.constraint(equalTo: selectedPhotoView.bottomAnchor, constant: 16),
