@@ -38,6 +38,7 @@ extension RecipeCreateController {
     }
     
     @objc func undoTapped() {
+        view.endEditing(true)
         guard let last = undoStack.popLast() else { return }
         restoreUndoState(last)
         ingredientsTableView.reloadData()
