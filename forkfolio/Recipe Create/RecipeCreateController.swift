@@ -151,6 +151,7 @@ class RecipeCreateController: BaseFormViewController {
             privacyToggle.isOn = editingRecipe?.isPrivate == true
             loadImage(with: recipe.imageUrl)
         }
+        updateDeleteButton()
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -160,7 +161,6 @@ class RecipeCreateController: BaseFormViewController {
             CookbookStore.shared.cookbooks.first(where: { $0.id == assigned.id })
         }
         assignedButtonText()
-        updateDeleteButton()
     }
     
     func configureNotesTextView(with notes: String?) {
