@@ -32,6 +32,7 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         return searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
     }
     var selectedSort: CookbooksSort = .newestFirst
+    let refresher = UIRefreshControl()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -46,7 +47,8 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         tableView.backgroundColor = UIColor.lightBg
         tableView.separatorColor = .clear
         tableView.register(CookbookCell.self, forCellReuseIdentifier: CookbookCell.reuseID)
-
+        refresher.addTarget(self, action: #selector(handleRefresh), for: .valueChanged)
+        tableView.refreshControl = refresher
         
         if let saved = UserDefaults.standard.string(forKey: "cookbooksSort"),
            let sort = CookbooksSort(rawValue: saved) {
@@ -57,6 +59,10 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        initCookbooks()
+    }
+    
+    func initCookbooks() {
         cookbooks = CookbookStore.shared.cookbooks
         applySort()
         updateEmptyState()
@@ -111,6 +117,14 @@ class CookbooksController: UITableViewController, UISearchResultsUpdating {
         filteredCookbooks = cookbooks.filter { $0.title.lowercased().contains(query) }
         tableView.reloadData()
         updateEmptyState()
+    }
+    
+    @objc private func handleRefresh() {
+        Task {
+            defer { refresher.endRefreshing() }
+            await CookbookStore.shared.fetch()
+            initCookbooks()
+        }
     }
     
     func setupSearch() {

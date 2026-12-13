@@ -45,11 +45,13 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     var searchTask: Task<Void, Never>? = nil
     
     var selectedSort: RecipeSort = .newestFirst
+    private let refreshControl = UIRefreshControl()
     
     override func viewDidLoad() {
         super.viewDidLoad()
         spinnerLabel.isHidden = true
         NotificationCenter.default.addObserver(self, selector: #selector(fetchRecipesAndCookbooks), name: .initFetchRecipesAndCookbooks, object: nil)
+        refreshControl.addTarget(self, action: #selector(handleRefresh), for: .valueChanged)
         navigationItem.title = controllerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -59,6 +61,8 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         navigationItem.rightBarButtonItem = sortButton
         view.backgroundColor = UIColor.lightBg
         collectionView.delegate = self
+        collectionView.refreshControl = refreshControl
+        collectionView.alwaysBounceVertical = true
 
         if let saved = UserDefaults.standard.string(forKey: "recipeSort"),
            let sort = RecipeSort(rawValue: saved) {
@@ -75,7 +79,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             checkIfSignedIn()
             return
         }
-        // if signed in then asssign recipes
+        // if signed in then assign recipes
         recipes = recipeOverride ?? RecipeStore.shared.recipes
         applyLocalSort()
     }
@@ -108,7 +112,15 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             spinnerLabel.isHidden = true
             spinner.stopAnimating()
         }
-        
+    }
+    
+    @objc private func handleRefresh() {
+        Task {
+            defer { refreshControl.endRefreshing() }
+            await RecipeStore.shared.refresh()
+            recipesLoaded()
+            applyLocalSort()
+        }
     }
     
     deinit { NotificationCenter.default.removeObserver(self) } // cleanup notification to prevent memory leaks/crashes, this gets called as part of the deallocation memory process by the system
