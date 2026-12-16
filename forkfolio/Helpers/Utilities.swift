@@ -5,6 +5,7 @@
 //  Created by Mitch Baumgartner on 2/2/26.
 //
 import UIKit
+import FirebaseAuth
 extension UIViewController {
     func share(_ items: [Any], from sourceView: UIView? = nil) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -175,5 +176,43 @@ class Utilities {
                 container.removeFromSuperview()
             }
         }
+    }
+    
+    static func clearLastRecipe(id: Int) {
+        guard let lastId = UserDefaults.standard.object(forKey: "lastRecipeId") as? Int else { return }
+        if lastId != id { return }
+        UserDefaults.standard.removeObject(forKey: "lastRecipeId")
+    }
+    
+    private static let lastButtonTag = 9001
+    // Adds or removes the "last recipe" button depending on whether lastRecipeId is set.
+    static func updateLastRecipeButton(for viewController: UIViewController, target: Any?, action: Selector) {
+       let item = viewController.navigationItem
+       var items = item.rightBarButtonItems ?? []
+
+       // Always remove any existing instance first so this is safe to call repeatedly
+       items.removeAll { $0.tag == lastButtonTag }
+
+       if UserDefaults.standard.object(forKey: "lastRecipeId") != nil {
+           let button = UIBarButtonItem(image: UIImage(systemName: "book.pages"), style: .plain, target: target, action: action)
+           button.tintColor = .olive
+           button.tag = lastButtonTag
+           items.insert(button, at: 0)
+       }
+
+       item.rightBarButtonItems = items
+    }
+    
+    
+    static func findRecipeById(id: Int) async -> Recipe? {
+        // Check the local store first
+        if let recipe = RecipeStore.shared.recipes.first(where: { $0.id == id }) {
+            return recipe
+        }
+
+        // Fall back to the server
+        guard let uid = Auth.auth().currentUser?.uid else { return nil }
+        let (success, _, recipe) = await recipesApi.fetchRecipe(recipeId: id, userId: uid)
+        return success ? recipe : nil
     }
 }

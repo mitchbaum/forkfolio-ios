@@ -72,16 +72,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabBarController.selectedIndex = 0
 
         Task {
-            let recipe: Recipe
-            if let index = RecipeStore.shared.recipes.firstIndex(where: { $0.id == recipeId }) {
-                recipe = RecipeStore.shared.recipes[index]
-            } else {
-                guard let uid = Auth.auth().currentUser?.uid else { return } // user signed in
-                let (success, _, res) = await recipesApi.fetchRecipe(recipeId: recipeId, userId: uid)
-                guard success else { return }
-                recipe = res!
-            }
-            
+            guard let recipe = await Utilities.findRecipeById(id: recipeId) else { return }
             await MainActor.run {
                 let detailVC = RecipeDetailsController(recipe: recipe)
                 navController.popToRootViewController(animated: false)

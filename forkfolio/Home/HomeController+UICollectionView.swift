@@ -36,6 +36,8 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                         }
                         collectionView.deleteItems(at: [indexPath])
                         self.updateEmptyState()
+                        Utilities.clearLastRecipe(id: recipe.id)
+                        Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(self.lastTapped))
                     } else {
                         Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete recipe")
                     }
@@ -61,6 +63,8 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                     }
                     collectionView.deleteItems(at: [indexPath]) // this line is the problem
                     self.updateEmptyState()
+                    Utilities.clearLastRecipe(id: recipe.id)
+                    Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(self.lastTapped))
                 }
             }
         }
@@ -80,6 +84,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
         let recipe = isSearching ? filteredRecipes[indexPath.item] : recipes[indexPath.item]
         let detailVC = RecipeDetailsController(recipe: recipe)
         navigationController?.pushViewController(detailVC, animated: true)
+        UserDefaults.standard.set(recipe.id, forKey: "lastRecipeId")
     }
     
     func collectionView(_ collectionView: UICollectionView, viewForFooterInSection section: Int) -> UIView? {

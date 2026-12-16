@@ -372,6 +372,7 @@ class RecipeCreateController: BaseFormViewController {
             tabBar.selectedIndex = 0
             homeNav.popToRootViewController(animated: false)
             homeNav.pushViewController(RecipeDetailsController(recipe: recipe), animated: false)
+            UserDefaults.standard.set(recipe.id, forKey: "lastRecipeId")
 
         })
         viewController.present(alert, animated: true)

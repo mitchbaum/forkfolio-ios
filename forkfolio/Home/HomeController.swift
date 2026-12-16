@@ -58,7 +58,8 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         navigationItem.backBarButtonItem = UIBarButtonItem(title: controllerTitle, style: .plain, target: nil, action: nil)
         let sortButton = UIBarButtonItem(image: UIImage(systemName: "chevron.up.chevron.down"), style: .plain, target: self, action: #selector(sortTapped))
         sortButton.tintColor = UIColor.olive
-        navigationItem.rightBarButtonItem = sortButton
+        navigationItem.rightBarButtonItems = [sortButton]
+        Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(lastTapped))
         view.backgroundColor = UIColor.lightBg
         collectionView.delegate = self
         collectionView.refreshControl = refreshControl
@@ -81,6 +82,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         }
         // if signed in then assign recipes
         recipes = recipeOverride ?? RecipeStore.shared.recipes
+        Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(lastTapped))
         applyLocalSort()
     }
     
@@ -143,6 +145,17 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         let isEmpty = RecipeStore.shared.recipes.isEmpty
         emptyStateView.isHidden = !isEmpty
         collectionView.isHidden = isEmpty
+    }
+    
+    @objc func lastTapped() {
+        Task {
+            let recipeId = UserDefaults.standard.integer(forKey: "lastRecipeId")
+            guard let recipe = await Utilities.findRecipeById(id: recipeId) else { return }
+            await MainActor.run {
+                let detailVC = RecipeDetailsController(recipe: recipe)
+                navigationController?.pushViewController(detailVC, animated: true)
+            }
+        }
     }
     
     @objc func sortTapped() {
