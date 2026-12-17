@@ -28,6 +28,7 @@ class RecipeDetailsController: UIViewController {
     var assignedCookbooks: [Cookbook] = []
     private var ingredientsTableHeightConstraint: NSLayoutConstraint!
     private var stepsTableHeightConstraint: NSLayoutConstraint!
+    private let refreshControl = UIRefreshControl()
 
     
     init(recipe: Recipe) {
@@ -83,6 +84,7 @@ class RecipeDetailsController: UIViewController {
     }
 
     func configure(with recipe: Recipe) {
+        self.recipe = recipe
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if recipe.ownerId == uid {
             let editButton = UIBarButtonItem(image: UIImage(systemName: "square.and.pencil"), style: .plain, target: self, action: #selector(editTapped))
@@ -258,6 +260,14 @@ class RecipeDetailsController: UIViewController {
         }
     }
     
+    @objc private func handleRefresh() {
+        Task {
+            defer { refreshControl.endRefreshing() }
+            guard let newRecipeData = await Utilities.findRecipeById(id: recipe.id, forceServer: true) else { return }
+            configure(with: newRecipeData)
+        }
+    }
+    
     
     let coverImage: UIImageView = {
         let image = UIImage(named: "logo-simple")
@@ -329,6 +339,8 @@ class RecipeDetailsController: UIViewController {
         scrollView.delegate = self
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.refreshControl = refreshControl
+        refreshControl.addTarget(self, action: #selector(handleRefresh), for: .valueChanged)
 
         view.addSubview(scrollView)
         NSLayoutConstraint.activate([

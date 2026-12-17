@@ -204,9 +204,9 @@ class Utilities {
     }
     
     
-    static func findRecipeById(id: Int) async -> Recipe? {
+    static func findRecipeById(id: Int, forceServer: Bool = false) async -> Recipe? {
         // Check the local store first
-        if let recipe = RecipeStore.shared.recipes.first(where: { $0.id == id }) {
+        if forceServer == false, let recipe = RecipeStore.shared.recipes.first(where: { $0.id == id }) {
             return recipe
         }
 
