@@ -106,14 +106,12 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     func recipesLoaded() {
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
-        Task {
-            try? await Task.sleep(for: .seconds(0.0)) // hacky - but waiting for the cell.configure.loadImage() function to finsih before showing collecitonview cards. Avoids placeholder image flash.
-            updateEmptyState()
-            spinnerStack.isHidden = true
-            emptyStateView.isHidden = true
-            spinnerLabel.isHidden = true
-            spinner.stopAnimating()
-        }
+        updateEmptyState()
+        spinnerStack.isHidden = true
+        emptyStateView.isHidden = true
+        spinnerLabel.isHidden = true
+        spinner.stopAnimating()
+        
     }
     
     @objc private func handleRefresh() {
