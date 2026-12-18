@@ -96,8 +96,8 @@ class HomeController: UIViewController, UISearchResultsUpdating {
 
         
         Task {
-            await RecipeStore.shared.refresh()
-            await CookbookStore.shared.fetch()
+            await RecipeStore.shared.initFetch()
+            await CookbookStore.shared.load()
             recipesLoaded()
             applyLocalSort()
         }
@@ -107,7 +107,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         recipes = RecipeStore.shared.recipes
         collectionView.reloadData()
         Task {
-            try? await Task.sleep(for: .seconds(0.50)) // hacky - but waiting for the cell.configure.loadImage() function to finsih before showing collecitonview cards. Avoids placeholder image flash.
+            try? await Task.sleep(for: .seconds(0.0)) // hacky - but waiting for the cell.configure.loadImage() function to finsih before showing collecitonview cards. Avoids placeholder image flash.
             updateEmptyState()
             spinnerStack.isHidden = true
             emptyStateView.isHidden = true
@@ -119,7 +119,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     @objc private func handleRefresh() {
         Task {
             defer { refreshControl.endRefreshing() }
-            await RecipeStore.shared.refresh()
+            await RecipeStore.shared.initFetch() // TODO: refresh doesnt requery the server anymore (change after cache concept was done)
             recipesLoaded()
             applyLocalSort()
         }
@@ -182,7 +182,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     func applyServerSort() {
         Task {
-            await RecipeStore.shared.refresh()
+            await RecipeStore.shared.initFetch()
             recipes = RecipeStore.shared.recipes
             await MainActor.run {
                 collectionView.reloadData()

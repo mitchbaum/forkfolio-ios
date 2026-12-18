@@ -75,18 +75,20 @@ extension CookbooksController {
             alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
                 Task {
                     let (success, error) = await cookbooksApi.deleteCookbook(cookbookId: cookbook.id)
-                    await MainActor.run {
-                        if success {
-                            RecipeStore.shared.removeCookbook(cookbook)
-                            CookbookStore.shared.remove(cookbook)
-                            self.cookbooks.remove(at: indexPath.row)
-                            tableView.deleteRows(at: [indexPath], with: .automatic)
-                            completion(true)
-                            self.updateEmptyState()
-                        } else {
+                    guard success else {
+                        await MainActor.run {
                             Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete cookbook")
                             completion(false)
                         }
+                        return
+                    }
+                    await RecipeStore.shared.removeCookbook(cookbook)
+                    await MainActor.run {
+                        CookbookStore.shared.remove(cookbook)
+                        self.cookbooks.remove(at: indexPath.row)
+                        tableView.deleteRows(at: [indexPath], with: .automatic)
+                        completion(true)
+                        self.updateEmptyState()
                     }
                 }
             })

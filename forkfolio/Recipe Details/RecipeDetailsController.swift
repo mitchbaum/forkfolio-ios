@@ -172,7 +172,7 @@ class RecipeDetailsController: UIViewController {
             return
         }
         guard let res else { return }
-        RecipeStore.shared.update(res)
+        await RecipeStore.shared.update(res)
         let cookbooksToUpdate = res.cookbooks + (res.unassignedCookbooks ?? [])
         for cb in cookbooksToUpdate {
             CookbookStore.shared.update(cb)
@@ -207,7 +207,9 @@ class RecipeDetailsController: UIViewController {
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in
             RecipeStore.shared.resetPagination()
-            RecipeStore.shared.update(editedRecipe)
+            Task {
+                await RecipeStore.shared.update(editedRecipe)
+            }
             let cookbooksToUpdate = editedRecipe.cookbooks + (editedRecipe.unassignedCookbooks ?? [])
             for cb in cookbooksToUpdate {
                 CookbookStore.shared.update(cb)

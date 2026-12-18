@@ -288,7 +288,9 @@ class RecipeCreateController: BaseFormViewController {
     
     func handleNewRecipeAdded(_ recipe: Recipe) {
         RecipeStore.shared.resetPagination()
-        RecipeStore.shared.add(recipe)
+        Task {
+            await RecipeStore.shared.add(recipe)
+        }
         AccountDetailsStore.shared.add(.create)
         for cb in recipe.cookbooks {
             CookbookStore.shared.update(cb)

@@ -21,26 +21,27 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
             guard let self else { return }
             Task {
                 let (success, error) = await recipesApi.deleteRecipe(recipeId: recipe.id)
-                await MainActor.run {
-                    if success {
-                        Task {
-                            await FirebaseOps.deleteRecipeImage(recipeId: recipe.id)
-                        }
-                        RecipeStore.shared.remove(recipe)
-                        AccountDetailsStore.shared.remove(.create)
-                        CookbookStore.shared.recipeDeletedOrUnfork(recipe)
-                        self.recipes.removeAll { $0.id == recipe.id }
-                        
-                        if self.isSearching {
-                            self.filteredRecipes.removeAll { $0.id == recipe.id }
-                        }
-                        collectionView.deleteItems(at: [indexPath])
-                        self.updateEmptyState()
-                        Utilities.clearLastRecipe(id: recipe.id)
-                        Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(self.lastTapped))
-                    } else {
+                guard success else {
+                    await MainActor.run {
                         Utilities.showDialog(on: self, title: "Error", message: error ?? "Failed to delete recipe")
                     }
+                    return
+                }
+                Task {
+                    await FirebaseOps.deleteRecipeImage(recipeId: recipe.id)
+                }
+                await RecipeStore.shared.remove(recipe)
+                await MainActor.run {
+                    AccountDetailsStore.shared.remove(.create)
+                    CookbookStore.shared.recipeDeletedOrUnfork(recipe)
+                    self.recipes.removeAll { $0.id == recipe.id }
+                    
+                    if self.isSearching {
+                        self.filteredRecipes.removeAll { $0.id == recipe.id }
+                    }
+                    collectionView.deleteItems(at: [indexPath])
+                    self.updateEmptyState()
+                    Utilities.clearLastRecipe(id: recipe.id)
                 }
             }
         }
@@ -53,7 +54,7 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                     return
                 }
                 if success {
-                    RecipeStore.shared.remove(recipe)
+                    await RecipeStore.shared.remove(recipe)
                     AccountDetailsStore.shared.remove(.fork)
                     CookbookStore.shared.recipeDeletedOrUnfork(recipe)
                     self.recipes.removeAll { $0.id == recipe.id }

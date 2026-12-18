@@ -7,8 +7,23 @@
 
 class CookbookStore {
     static let shared = CookbookStore()
-    var cookbooks: [Cookbook] = []
+    var cookbooks: [Cookbook] = [] {
+        didSet { persist() } // fires on every mutation
+    }
     private init() {}
+    
+    private func persist() {
+        let snapshot = cookbooks
+        Task { await CookbookCache.shared.save(snapshot) }
+    }
+    
+    func load() async {
+        if let cached = await CookbookCache.shared.load() {
+            cookbooks = cached
+        } else {
+            await fetch()
+        }
+    }
     
     func fetch() async {
         let (success, _, res) = await cookbooksApi.fetchCookbooks()
