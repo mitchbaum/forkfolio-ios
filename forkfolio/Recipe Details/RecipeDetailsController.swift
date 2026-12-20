@@ -257,6 +257,7 @@ class RecipeDetailsController: UIViewController {
                 navigationItem.rightBarButtonItem = forkButton
                 assignedCookbooks = []
                 assignedLabelText()
+                RecipeStore.shared.remove(recipe)
                 AccountDetailsStore.shared.remove(.fork)
             }
         }
