@@ -259,6 +259,7 @@ class RecipeDetailsController: UIViewController {
                 assignedLabelText()
                 RecipeStore.shared.remove(recipe)
                 AccountDetailsStore.shared.remove(.fork)
+                CookbookStore.shared.recipeDeletedOrUnfork(recipe)
             }
         }
     }

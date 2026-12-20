@@ -35,7 +35,10 @@ enum RecipeSort: String, CaseIterable {
 
 class HomeController: UIViewController, UISearchResultsUpdating {
     var controllerTitle: String = "My Recipes"
-    var recipes: [Recipe] = RecipeStore.shared.recipes
+    var recipes: [Recipe] {
+        get { RecipeStore.shared.recipes }
+        set { RecipeStore.shared.recipes = newValue }
+    }
     var recipeOverride: [Recipe]? = nil // if opening cookbook, pass different recipes array to this controller
     var filteredRecipes: [Recipe] = []
     var searchController: UISearchController!
@@ -100,6 +103,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             await CookbookStore.shared.load()
             recipesLoaded()
             applyLocalSort()
+            await checkForUpdates()
         }
     }
     
@@ -112,6 +116,46 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         spinnerLabel.isHidden = true
         spinner.stopAnimating()
         
+    }
+    
+    func checkForUpdates() async {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        let forkedIds: [Int] = recipes.filter { $0.ownerId != uid }.map(\.id)
+        guard !forkedIds.isEmpty else { return }
+
+        let checkStart = Date()
+        let lastCheck = (UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date)?.addingTimeInterval(-60) ?? Date(timeIntervalSince1970: 0)
+        let (success, _, updated) = await recipesApi.fetchUpdates(recipeIds: forkedIds, since: lastCheck)
+        guard success else { return }
+        if !updated.isEmpty {
+            // 1. Merge: keep the user's local cookbook membership
+            var merged: [Recipe] = []
+            for var recipe in updated {
+                if let local = recipes.first(where: { $0.id == recipe.id }) {
+                    recipe.cookbooks = local.cookbooks
+                } else if let cached = await RecipeCache.shared.get(recipe.id) {
+                    recipe.cookbooks = cached.cookbooks
+                }
+                merged.append(recipe)
+            }
+            
+            // 2. Cache the merged copies
+            await RecipeCache.shared.setAll(updated)
+            
+            // 3. Update memory + cookbooks, tracking changed rows
+            var changed: [IndexPath] = []
+            for recipe in merged {
+                if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
+                    recipes[index] = recipe
+                    changed.append(IndexPath(item: index, section: 0))
+                }
+                CookbookStore.shared.updateRecipes(recipe)
+            }
+            
+            // 4. Refresh UI
+            collectionView.reloadItems(at: changed)
+        }
+        UserDefaults.standard.set(checkStart, forKey: "lastUpdateCheck")
     }
     
     @objc private func handleRefresh() {

@@ -18,6 +18,35 @@ struct Pagination: Decodable {
     let hasMore: Bool
 }
 class recipesApi {
+    static func fetchUpdates(recipeIds: [Int], since: Date) async -> (success: Bool, error: String?, recipes: [Recipe]) {
+        guard !recipeIds.isEmpty else { return (true, nil, []) }
+        guard let url = URL(string: "\(Constants.API_URL)/recipe/updates") else { return (false, "Invalid URL", []) }
+        
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            await request.addAuthToken()
+
+            let body: [String: Any] = [
+                "ids": recipeIds,
+                "since": ISO8601DateFormatter().string(from: since)
+            ]
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                return (false, json?["error"] as? String ?? "Server error", [])
+            }
+
+            let recipes = try JSONDecoder.api.decode([Recipe].self, from: data)
+            return (true, nil, recipes)
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)", [])
+        }
+    }
     static func fetchRecipe(recipeId: Int, userId: String) async -> (success: Bool, error: String?, recipe: Recipe?) {
         guard let url = URL(string: "\(Constants.API_URL)/recipe/\(recipeId)?firebaseId=\(userId)") else { return (false, "Invalid URL", nil)}
         
