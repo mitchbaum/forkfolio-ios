@@ -35,11 +35,20 @@ enum RecipeSort: String, CaseIterable {
 
 class HomeController: UIViewController, UISearchResultsUpdating {
     var controllerTitle: String = "My Recipes"
-    var recipes: [Recipe] {
-        get { RecipeStore.shared.recipes }
-        set { RecipeStore.shared.recipes = newValue }
-    }
     var recipeOverride: [Recipe]? = nil // if opening cookbook, pass different recipes array to this controller
+    private var isCookbookMode: Bool { recipeOverride != nil }
+    var recipes: [Recipe] {
+        get { recipeOverride ?? RecipeStore.shared.recipes }
+        set { // WRITE: newValue is whatever was assigned (e.g. recipes[i] = x or recipes = list).
+            if isCookbookMode {
+                // Cookbook mode: save to the local override so the home feed is untouched.
+                recipeOverride = newValue
+            } else {
+                // Home mode: save to the shared store so every screen sees the change.
+                RecipeStore.shared.recipes = newValue
+            }
+        }
+    }
     var filteredRecipes: [Recipe] = []
     var searchController: UISearchController!
     var isSearching: Bool {
@@ -83,8 +92,6 @@ class HomeController: UIViewController, UISearchResultsUpdating {
             checkIfSignedIn()
             return
         }
-        // if signed in then assign recipes
-        recipes = recipeOverride ?? RecipeStore.shared.recipes
         Utilities.updateLastRecipeButton(for: self, target: self, action: #selector(lastTapped))
         applyLocalSort()
     }
@@ -161,6 +168,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     @objc private func handleRefresh() {
         Task {
             defer { refreshControl.endRefreshing() }
+            guard !isCookbookMode else { return }   // cookbook recipes are already loaded, pull to refresh would load home recipes in cookbook
             await RecipeStore.shared.initFetch() // TODO: refresh doesnt requery the server anymore (change after cache concept was done)
             recipesLoaded()
             applyLocalSort()
