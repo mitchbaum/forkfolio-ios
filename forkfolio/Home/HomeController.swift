@@ -288,24 +288,18 @@ class HomeController: UIViewController, UISearchResultsUpdating {
     
     
     func updateSearchResults(for searchController: UISearchController) {
-        let query = searchController.searchBar.text ?? ""
-        searchTask?.cancel()
+        let query = (searchController.searchBar.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else {
             filteredRecipes = []
             collectionView.reloadData()
             return
         }
-        
-        searchTask = Task {
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            
-            let results = await recipesApi.searchRecipes(query: query)
-            await MainActor.run {
-                filteredRecipes = results
-                collectionView.reloadData()
-            }
+
+        let words = query.split(separator: " ").map(String.init) // handles multi-word queries like "chicken soup" matches "soup with chicken"
+        filteredRecipes = recipes.filter { recipe in
+            words.allSatisfy { recipe.title.localizedCaseInsensitiveContains($0) }
         }
+        collectionView.reloadData()
     }
     
     lazy var collectionView: UICollectionView = {

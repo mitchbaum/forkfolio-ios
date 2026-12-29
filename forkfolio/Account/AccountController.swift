@@ -87,7 +87,7 @@ class AccountController: BaseFormViewController {
             self.account = user
             updateAccountDetails()
         } else {
-            self.account = User(id: 1, firebaseId: "1t6751wXFvP9uFN8hh0GAK3iR2z2", email: "fake@email.com", username: "notreal123", name: "Fake Person", createdAt: Date(), updatedAt: Date(), createdCount: 12, forkedCount: 56)
+            self.account = User(id: 1, firebaseId: "-", email: "--", username: "--", name: "--", createdAt: Date(), updatedAt: Date(), createdCount: 0, forkedCount: 0)
         }
         // Update UI on main thread
         DispatchQueue.main.async {
