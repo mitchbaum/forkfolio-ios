@@ -39,7 +39,6 @@ class AccountDetailsStore {
         if let user, user.firebaseId == uid {
             return (true, nil, user)
         }
-        print("loadUser: hitting API. stored user:", user as Any)
         let (success, error, fetched) = await usersApi.fetchMe(firebaseId: uid)
         if success, let fetched { user = fetched }
         return (success, error, success ? fetched : nil)
@@ -67,8 +66,6 @@ class AccountDetailsStore {
             user?.forkedCount = all.filter { $0.ownerId != uid }.count
         } else {
             // more recipes on server, get true count from server
-            print("refreshCounts: hitting API. stored user:", user as Any)
-            print("RecipeStore.shared.hasMore", RecipeStore.shared.hasMore)
             let (success, _, fresh) = await usersApi.fetchMe(firebaseId: uid)
             if success, let fresh {
                 user?.createdCount = fresh.createdCount

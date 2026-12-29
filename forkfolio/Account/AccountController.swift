@@ -204,7 +204,6 @@ class AccountController: BaseFormViewController {
     }
 
     @objc func handleCookModeToggle(_ sender: UISwitch) {
-        print("cookmode is", sender.isOn)
         UserDefaults.standard.set(sender.isOn, forKey: "cookModeOn")
         UIApplication.shared.isIdleTimerDisabled = sender.isOn
     }

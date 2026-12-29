@@ -58,7 +58,6 @@ class RecipeStore {
     }
     
     func resetPagination() {
-        print("resetting pagination")
         hasMore = true
         currentPage = 0
     }
