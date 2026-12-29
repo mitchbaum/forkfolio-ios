@@ -282,7 +282,7 @@ class HomeController: UIViewController, UISearchResultsUpdating {
         Task {
             await RecipeStore.shared.fetchNextPage()
             recipes = RecipeStore.shared.recipes
-            await MainActor.run { collectionView.reloadData() }
+            await MainActor.run { applyLocalSort() }
         }
     }
     

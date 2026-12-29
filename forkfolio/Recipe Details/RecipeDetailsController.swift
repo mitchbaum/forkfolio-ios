@@ -139,7 +139,7 @@ class RecipeDetailsController: UIViewController {
         } else {
             guard let uid = Auth.auth().currentUser?.uid else { return "--" }
 
-            let (success, _, user) = await AccountDetailsStore.shared.fetchAccount(uid)
+            let (success, _, user) = await AccountDetailsStore.shared.loadUser(uid: uid)
 
             if success {
                 return user?.name ?? "--"
@@ -206,7 +206,6 @@ class RecipeDetailsController: UIViewController {
         let recipeCreateController = RecipeCreateController(editing: recipe)
         let navController = CustomNavigationController(rootViewController: recipeCreateController)
         recipeCreateController.onSave = { [weak self] editedRecipe in
-            RecipeStore.shared.resetPagination()
             Task {
                 await RecipeStore.shared.update(editedRecipe)
             }
@@ -235,9 +234,7 @@ class RecipeDetailsController: UIViewController {
                 cookbookButton.isHidden = false
                 let forkButton = UIBarButtonItem(title: "Unfork", style: .done, target: self, action: #selector(unForkTapped))
                 navigationItem.rightBarButtonItem = forkButton
-                RecipeStore.shared.resetPagination()
                 RecipeStore.shared.add(recipe)
-                AccountDetailsStore.shared.add(.fork)
             }
         }
     }
@@ -258,7 +255,6 @@ class RecipeDetailsController: UIViewController {
                 assignedCookbooks = []
                 assignedLabelText()
                 RecipeStore.shared.remove(recipe)
-                AccountDetailsStore.shared.remove(.fork)
                 CookbookStore.shared.recipeDeletedOrUnfork(recipe)
             }
         }

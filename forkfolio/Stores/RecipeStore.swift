@@ -58,13 +58,14 @@ class RecipeStore {
     }
     
     func resetPagination() {
+        print("resetting pagination")
         hasMore = true
         currentPage = 0
     }
     
     func add(_ recipe: Recipe) async {
         recipes.append(recipe)
-        await RecipeCache.shared.set(recipe)
+        await RecipeCache.shared.addToFeed(recipe)
     }
     
     func update(_ recipe: Recipe) async {
@@ -76,7 +77,7 @@ class RecipeStore {
     
     func remove(_ recipe: Recipe) async {
         recipes.removeAll { $0.id == recipe.id }
-        await RecipeCache.shared.remove(recipe.id)
+        await RecipeCache.shared.removeFromFeed(recipe.id)
     }
     
     func removeCookbook(_ cookbook: Cookbook) async {

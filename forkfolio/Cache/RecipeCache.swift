@@ -65,10 +65,20 @@ actor RecipeCache { // actor type protects it's state from data race conditions.
         recipes[recipe.id] = recipe
         save()
     }
-
-    func remove(_ id: Int) {
-        recipes[id] = nil
+    
+    func addToFeed(_ recipe: Recipe) {
+        recipes[recipe.id] = recipe
+        feed.ids.removeAll { $0 == recipe.id }   // avoid duplicates
+        feed.ids.insert(recipe.id, at: 0)
         save()
+        saveFeed()
+    }
+
+    func removeFromFeed(_ id: Int) {
+        recipes[id] = nil
+        feed.ids.removeAll { $0 == id }
+        save()
+        saveFeed()
     }
     
     func removeCookbook(_ cookbook: Cookbook) {
@@ -118,6 +128,10 @@ actor RecipeCache { // actor type protects it's state from data race conditions.
         feed.sort = sort
 
         save()
+        saveFeed()
+    }
+    
+    private func saveFeed() {
         if let data = try? JSONEncoder().encode(feed) {
             try? data.write(to: feedURL, options: .atomic)
         }

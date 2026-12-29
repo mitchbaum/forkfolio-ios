@@ -64,41 +64,32 @@ class AccountController: BaseFormViewController {
         super.viewDidLoad()
         navigationItem.title = "My Account"
         cookModeToggle.isOn = UserDefaults.standard.bool(forKey: "cookModeOn")
-        
-        Task {
-            await handleFetchAccount()
-        }
         setupUI()
     }
     
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        updateAccountDetails()
-        updateUI()
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        Task { await loadAccount() }
     }
     
-    func handleFetchAccount() async  {
+    func loadAccount() async {
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        let (success, error, user) = await AccountDetailsStore.shared.fetchAccount(uid)
-        if let errorMessage = error {
-            Utilities.showDialog(on: self, title: "Account Details Error", message: errorMessage)
+        let (success, error, user) = await AccountDetailsStore.shared.loadUser(uid: uid)
+        guard success, let user else {
+            if let error { Utilities.showDialog(on: self, title: "Account Details Error", message: error) }
+            return
         }
-        if success {
-            self.account = user
-            updateAccountDetails()
-        } else {
-            self.account = User(id: 1, firebaseId: "-", email: "--", username: "--", name: "--", createdAt: Date(), updatedAt: Date(), createdCount: 0, forkedCount: 0)
+        
+        // show stored values right away on if the counts need a network call
+        if RecipeStore.shared.hasMore {
+            account = user
+            updateUI()
         }
-        // Update UI on main thread
-        DispatchQueue.main.async {
-            self.updateUI()
-        }
-
-    }
-    
-    func updateAccountDetails() {
-        account?.createdCount = AccountDetailsStore.shared.accountDetails?.createdCount ?? 00
-        account?.forkedCount = AccountDetailsStore.shared.accountDetails?.forkedCount ?? 00
+        
+        await AccountDetailsStore.shared.refreshCounts(uid: uid)
+        account = AccountDetailsStore.shared.user
+        updateUI()
+        
     }
     
     func updateUI() {
@@ -149,6 +140,7 @@ class AccountController: BaseFormViewController {
     }
     
     func navigateToSignIn() throws {
+        AccountDetailsStore.shared.clear()
         try? Auth.auth().signOut()
         let signInVC = SignInController()
         let nav = UINavigationController(rootViewController: signInVC)

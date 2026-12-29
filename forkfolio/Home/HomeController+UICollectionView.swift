@@ -32,7 +32,6 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                 }
                 await RecipeStore.shared.remove(recipe)
                 await MainActor.run {
-                    AccountDetailsStore.shared.remove(.create)
                     CookbookStore.shared.recipeDeletedOrUnfork(recipe)
                     self.recipes.removeAll { $0.id == recipe.id }
                     
@@ -55,7 +54,6 @@ extension HomeController: UICollectionViewDataSource, UICollectionViewDelegateFl
                 }
                 if success {
                     await RecipeStore.shared.remove(recipe)
-                    AccountDetailsStore.shared.remove(.fork)
                     CookbookStore.shared.recipeDeletedOrUnfork(recipe)
                     self.recipes.removeAll { $0.id == recipe.id }
                     
