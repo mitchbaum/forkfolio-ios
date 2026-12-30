@@ -132,10 +132,26 @@ class Utilities {
         return [EMPTY_PLACEHOLDER, INGREDIENT_PLACEHOLDER, HEADER_PLACEHOLDER, STEP_PLACEHOLDER, NOTE_PLACEHOLDER].contains(trimmed)
     }
     
-    static func showToast(on viewController: UIViewController, message: String) {
+    enum ToastStyle {
+        case success
+        case warning
+        case failure
+
+        var color: UIColor {
+            switch self {
+            case .success: return .olive
+            case .warning: return .systemOrange
+            case .failure: return .systemRed
+            }
+        }
+    }
+    
+    static func showToast(on viewController: UIViewController, message: String, style: ToastStyle = .success, duration: Int = 2000) {
+        let color = style.color
+        
         let container = UIView()
         container.backgroundColor = UIColor.lightBg
-        container.layer.borderColor = UIColor.olive.cgColor
+        container.layer.borderColor = color.cgColor
         container.layer.borderWidth = 1.0
         container.layer.cornerRadius = 11
         container.clipsToBounds = true
@@ -144,7 +160,7 @@ class Utilities {
 
         let label = UILabel()
         label.text = message
-        label.textColor = UIColor.olive
+        label.textColor = color
         label.textAlignment = .center
         label.font = UIFont(name: "SourceSansPro-Regular", size: 14)
         label.numberOfLines = 0
@@ -169,7 +185,7 @@ class Utilities {
             container.alpha = 1
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(duration)) {
             UIView.animate(withDuration: 0.5, animations: {
                 container.alpha = 0
             }) { _ in

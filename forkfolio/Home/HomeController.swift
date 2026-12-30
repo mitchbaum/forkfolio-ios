@@ -132,8 +132,12 @@ class HomeController: UIViewController, UISearchResultsUpdating {
 
         let checkStart = Date()
         let lastCheck = (UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date)?.addingTimeInterval(-60) ?? Date(timeIntervalSince1970: 0)
-        let (success, _, updated) = await recipesApi.fetchUpdates(recipeIds: forkedIds, since: lastCheck)
-        guard success else { return }
+        let (success, error, updated) = await recipesApi.fetchUpdates(recipeIds: forkedIds, since: lastCheck)
+        guard success else {
+            print("checkForUpdates error:", error ?? "unknown error")
+            Utilities.showToast(on: self, message: "Unable to check for forked recipe updates, we'll try again soon. No action is required.", style: .warning, duration: 5000)
+            return
+        }
         if !updated.isEmpty {
             // 1. Merge: keep the user's local cookbook membership
             var merged: [Recipe] = []
